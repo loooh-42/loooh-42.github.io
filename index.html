@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>⠀</title>
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#050506" />
   <style>
     * {
       box-sizing: border-box;
@@ -12,13 +12,12 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* overflow-x: clip сохраняет работоспособность position: sticky на мобильных */
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      background: #000;
-      color: #fff;
+      background: #050506;
+      color: #d8dcd6;
       overflow-x: clip;
       font-family: "Courier New", Consolas, monospace;
       scrollbar-width: none;
@@ -27,1236 +26,867 @@
       display: none;
     }
 
-    /* ================= СКРЫТЫЙ РАЗМЫТЫЙ СЧЁТЧИК ВЫСОТЫ ПРОКРУТКИ ================= */
-    #depth-ghost {
+    /* ================= ИНДИКАТОР ВЫСОТЫ: ГОРИЗОНТАЛЬНЫЙ, СЛЕВА СВЕРХУ, БЕЗ БЛЮРА ================= */
+    #depth-hud {
       position: fixed;
-      top: 50%;
-      right: -2vw;
-      transform: translateY(-50%) rotate(90deg);
-      transform-origin: center center;
-      z-index: 60;
+      top: 12px;
+      left: 12px;
+      z-index: 90;
       pointer-events: none;
       user-select: none;
-      font-family: Arial, Helvetica, sans-serif;
-      font-weight: 900;
-      font-size: clamp(78px, 26vw, 175px);
-      letter-spacing: -0.06em;
-      line-height: 0.85;
-      color: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-family: "Courier New", monospace;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+      color: rgba(235, 240, 232, 0.44);
       mix-blend-mode: difference;
-      filter: blur(5.5px);
-      transition: filter 0.35s ease, opacity 0.35s ease;
-      will-change: filter;
     }
-    body.scrolling #depth-ghost {
-      filter: blur(3.2px);
-      color: rgba(255, 255, 255, 0.28);
+    #depth-hud .sub {
+      font-size: 11px;
+      opacity: 0.72;
+      letter-spacing: 0.14em;
     }
 
-    /* ================= ЗЕРНО ПЛЁНКИ + ВСПОЛОХИ ТАПА ================= */
-    .film-grain {
+    /* ================= ЖИВОЙ ФОНОВЫЙ ШУМ И СРЕЗЫ (LOW-FPS CCTV) ================= */
+    #void-canvas {
       position: fixed;
-      inset: -10%;
-      width: 120%;
-      height: 120%;
-      z-index: 55;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 1;
       pointer-events: none;
-      opacity: 0.085;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      animation: grainShift 0.24s steps(3) infinite;
-    }
-    @keyframes grainShift {
-      0% { transform: translate(0, 0); }
-      33% { transform: translate(-2%, 1.5%); }
-      66% { transform: translate(1.5%, -2%); }
-      100% { transform: translate(0, 0); }
     }
 
-    .tap-flash {
+    .scanlines {
       position: fixed;
+      inset: 0;
       z-index: 80;
       pointer-events: none;
-      background: #fff;
-      mix-blend-mode: difference;
-      transform: translate(-50%, -50%);
-      animation: tapPop 0.22s steps(3) forwards;
-    }
-    @keyframes tapPop {
-      0% { width: 12px; height: 12px; opacity: 1; }
-      55% { width: 88px; height: 22px; opacity: 0.9; }
-      100% { width: 140px; height: 2px; opacity: 0; }
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.24) 0px,
+        rgba(0, 0, 0, 0.24) 1px,
+        transparent 1px,
+        transparent 3px
+      );
     }
 
-    /* ================= ОБЩАЯ СТРУКТУРА STICKY-АКТОВ ================= */
-    .act {
+    /* ================= ЧИСТИЛИЩЕ: ПЛОТНЫЙ КОНТЕЙНЕР БЕЗ СИММЕТРИИ ================= */
+    #pit {
       position: relative;
       width: 100%;
-    }
-    .sticky-stage {
-      position: sticky;
-      top: 0;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: #000;
+      min-height: 295dvh;
+      z-index: 5;
+      overflow-x: clip;
+      /* Запас сверху под будущую шапку */
+      padding-top: 56px;
     }
 
-    .photo-layer {
+    /* Общий класс рваного обломка-фрагмента */
+    .debris {
+      position: absolute;
+      overflow: hidden;
+      background: #0b0c0d;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      will-change: transform, filter;
+      user-select: none;
+    }
+
+    .debris .slot-media {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      filter: contrast(1.22) saturate(0.72);
+    }
+
+    .debris .fallback-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      user-select: none;
-      -webkit-user-drag: none;
-      will-change: transform, filter;
+      display: block;
     }
 
-    /* Мерцающие пиксельные артефакты */
-    .flicker-glyph {
-      position: absolute;
-      pointer-events: none;
-      user-select: none;
-      font-family: "Courier New", monospace;
-      font-weight: 700;
-      animation: erraticFlicker 2.8s steps(2) infinite;
+    /* Постоянное нервное мерцание и рваный сбой */
+    .flick-a { animation: flickA 3.1s steps(2) infinite; }
+    .flick-b { animation: flickB 1.9s steps(2) infinite; }
+    .flick-c { animation: flickC 4.7s steps(2) infinite; }
+
+    @keyframes flickA {
+      0%, 78%, 100% { opacity: 1; filter: none; }
+      80% { opacity: 0.35; filter: contrast(2.2); }
+      83% { opacity: 0.95; filter: hue-rotate(30deg); }
+      85% { opacity: 0.18; }
+      88% { opacity: 1; }
     }
-    @keyframes erraticFlicker {
-      0%, 72%, 100% { opacity: 0.85; }
-      74% { opacity: 0.08; }
-      78% { opacity: 1; }
-      82% { opacity: 0.15; }
-      86% { opacity: 0.9; }
+    @keyframes flickB {
+      0%, 64%, 100% { opacity: 0.96; }
+      66% { opacity: 0.22; }
+      69% { opacity: 1; }
+      91% { opacity: 0.55; }
+      93% { opacity: 1; }
+    }
+    @keyframes flickC {
+      0%, 88%, 100% { transform: translate(0, 0); }
+      90% { transform: translate(-4px, 1px); }
+      92% { transform: translate(5px, -1px); }
+      94% { transform: translate(0, 0); }
     }
 
-    /* ================= АКТ 1: НЕБО И ПОРТАЛ-ДВЕРЬ В ПОЛЕ ================= */
-    #act-1 {
-      height: 250dvh;
+    /* Кратковременный глитч-удар по конкретному обломку */
+    .debris.corrupted {
+      filter: invert(0.88) contrast(2.4) hue-rotate(110deg) !important;
+      border-color: #d9141e;
     }
 
-    #sky-img {
-      filter: contrast(1.16) saturate(1.22);
-    }
-
-    /* Слой портала: открывает реальное поле прямо внутри неба через clip-path */
-    #portal-reveal {
+    /* Слой RGB-расслоения поверх фрагмента */
+    .debris::after {
+      content: "";
       position: absolute;
       inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(72, 255, 114, 0.06) 49%,
+        rgba(217, 20, 30, 0.12) 50%,
+        transparent 52%
+      );
+      opacity: 0.65;
+    }
+
+    /* Мелкие технические метки-артефакты прямо на обломках */
+    .tag-raw {
+      position: absolute;
       z-index: 4;
-      clip-path: inset(23% 26% 24% 26%);
-      will-change: clip-path;
-    }
-    #portal-frame {
-      position: absolute;
-      top: 23%;
-      left: 26%;
-      right: 26%;
-      bottom: 24%;
-      z-index: 5;
-      border: 3px solid #160f0a;
-      box-shadow:
-        inset 0 0 0 2px #d7c7b0,
-        0 0 42px rgba(255, 255, 255, 0.45);
       pointer-events: none;
-      will-change: transform, opacity;
-    }
-
-    /* Мерцающий пиксельный треугольник внимания */
-    .warn-pixel {
-      position: absolute;
-      left: 8%;
-      bottom: 28%;
-      z-index: 7;
-      width: 46px;
-      height: 42px;
-      cursor: pointer;
-      image-rendering: pixelated;
-      animation: warnJitter 3.6s steps(2) infinite;
-    }
-    @keyframes warnJitter {
-      0%, 84%, 100% { transform: translate(0, 0); opacity: 1; }
-      86% { transform: translate(-4px, 2px); opacity: 0.3; }
-      89% { transform: translate(3px, -2px); opacity: 1; }
-      93% { transform: translate(0, 0); opacity: 0.2; }
-    }
-
-    /* Убегающее классическое окно Error */
-    .win-err {
-      position: absolute;
-      top: 13%;
-      right: 6%;
-      width: min(56vw, 218px);
-      z-index: 12;
-      background: #d4d0c8;
-      color: #000;
-      border-top: 2px solid #fff;
-      border-left: 2px solid #fff;
-      border-right: 2px solid #1a1a1a;
-      border-bottom: 2px solid #1a1a1a;
-      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
-      font-family: Tahoma, Arial, sans-serif;
-      font-size: 11.5px;
-      user-select: none;
-      transition: transform 0.08s steps(2);
-    }
-    .win-err.ghost {
-      pointer-events: none;
-      opacity: 0.72;
-    }
-    .win-err-bar {
-      background: linear-gradient(90deg, #0a246a, #3b6ea5);
-      color: #fff;
-      font-weight: 700;
-      padding: 3px 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-    }
-    .win-err-x {
-      background: #c74336;
-      color: #fff;
-      border: 1px solid #fff;
-      width: 15px;
-      height: 15px;
-      font-size: 10px;
+      font-size: 9px;
       line-height: 1;
-      display: grid;
-      place-items: center;
-      padding: 0;
-      cursor: pointer;
+      letter-spacing: 0.12em;
+      padding: 2px 4px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #c8d4c6;
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
-    .win-err-body {
-      padding: 10px 10px 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .win-err-ico {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-      background: #cc1414;
-      color: #fff;
-      font-weight: 900;
-      font-family: monospace;
-      display: grid;
-      place-items: center;
-      border: 1px solid #000;
-    }
-    .win-err-foot {
-      padding: 0 10px 10px;
-      display: flex;
-      justify-content: center;
-    }
-    .win-err-btn {
-      background: #d4d0c8;
-      color: #000;
-      border-top: 1px solid #fff;
-      border-left: 1px solid #fff;
-      border-right: 1px solid #000;
-      border-bottom: 1px solid #000;
-      padding: 4px 20px;
-      font-size: 11px;
-      cursor: pointer;
-    }
+    .tag-raw.red { color: #ff2a34; border-color: rgba(255, 42, 52, 0.5); }
+    .tag-raw.blue { background: #0018d8; color: #fff; border-color: #0018d8; }
 
-    /* Кратковременный синий разлом при тапе Fix */
-    #sky-bsod-flash {
+    /* ================= НЕУЮТНЫЕ РЕАЛИСТИЧНЫЕ ГЛАЗА ================= */
+    .eye-slit {
       position: absolute;
-      inset: 0;
-      z-index: 6;
-      pointer-events: none;
-      background: #0014cc;
-      color: #e6ecff;
-      padding: 18% 8%;
-      font-size: 11px;
-      line-height: 1.45;
-      clip-path: polygon(10% 30%, 90% 30%, 90% 62%, 10% 62%);
-      opacity: 0;
-      mix-blend-mode: hard-light;
-    }
-
-    /* ================= АКТ 2: ПОЛЕ + ИГРАБЕЛЬНЫЙ ПИКСЕЛЬНЫЙ БЕГУН ================= */
-    #act-2 {
-      height: 220dvh;
-      margin-top: -100dvh;
-    }
-    #act-2 .sticky-stage {
-      z-index: 10;
-      opacity: 0;
-      pointer-events: none;
-    }
-    #act-2.active .sticky-stage {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    #field-img {
-      filter: contrast(1.08) saturate(0.95) brightness(0.92);
-    }
-
-    /* Сияющий призрачный силуэт на поле */
-    .field-figure {
-      position: absolute;
-      left: 50%;
-      bottom: 14%;
-      transform: translateX(-50%);
-      width: 58px;
-      height: 128px;
-      z-index: 4;
-      pointer-events: none;
-      filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 40px rgba(255, 255, 220, 0.7));
-      will-change: transform;
-    }
-
-    /* Играбельный канвас пиксельного бегуна на линии горизонта */
-    #dino-canvas {
-      position: absolute;
-      left: 50%;
-      top: 22%;
-      transform: translateX(-50%);
-      width: min(92vw, 430px);
-      height: 110px;
-      z-index: 8;
-      cursor: pointer;
-      image-rendering: pixelated;
-    }
-
-    .dino-hint {
-      position: absolute;
-      top: calc(22% + 114px);
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 8;
-      font-size: 10px;
-      letter-spacing: 1.4px;
-      color: rgba(255, 255, 255, 0.72);
-      mix-blend-mode: difference;
-      pointer-events: none;
-      white-space: nowrap;
-    }
-
-    /* Створки-ножницы перехода в Акт 3 */
-    .shutter-left, .shutter-right {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 51%;
-      background: #000;
-      z-index: 20;
-      pointer-events: none;
-      will-change: transform;
-    }
-    .shutter-left { left: 0; transform: translateX(-101%); }
-    .shutter-right { right: 0; transform: translateX(101%); }
-
-    /* ================= АКТ 3: РЕДАКЦИОННАЯ СЕТКА + CV-ЛИНЗЫ ================= */
-    #act-3 {
-      height: 260dvh;
-      background: #ecece8;
-    }
-    #act-3 .sticky-stage {
-      background: #ecece8;
-      color: #000;
-    }
-
-    .editorial-grid {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      grid-template-rows: 54% 46%;
-      gap: 2px;
-      background: #000;
-      padding: 2px;
-    }
-
-    .ed-cell {
-      position: relative;
       overflow: hidden;
-      background: #111;
+      background: #020203;
+      border: 1px solid rgba(220, 230, 215, 0.28);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.9);
       will-change: transform;
     }
-    .ed-cell.span-row {
-      grid-row: 1 / span 2;
+    .eye-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
-    /* Эффект постера 2090: зелёный растр на половине макро-глаза */
-    .halftone-half {
+    /* ================= КРИВЫЕ ТЕКСТОВЫЕ ОБРЫВКИ / ДАМПЫ В ПУСТОТЕ ================= */
+    .dump-scrap {
       position: absolute;
-      inset: 0 50% 0 0;
-      background-image:
-        radial-gradient(rgba(0, 255, 65, 0.85) 1.2px, transparent 1.3px);
-      background-size: 5px 5px;
-      background-color: rgba(10, 120, 28, 0.48);
-      mix-blend-mode: hard-light;
       pointer-events: none;
-    }
-    .pixel-slice {
-      position: absolute;
-      top: 12%;
-      right: 0;
-      width: 46%;
-      height: 36%;
-      backdrop-filter: contrast(2.6) saturate(0) brightness(1.1);
-      border-left: 1px solid #00ff41;
-      border-bottom: 1px solid #00ff41;
-      pointer-events: none;
-    }
-
-    /* Вживляемые синие глитч-силуэты по тапу на перекрёстке */
-    .bsod-stamp {
-      position: absolute;
-      width: 44px;
-      height: 64px;
-      background: #0014ee;
-      color: rgba(255, 255, 255, 0.88);
-      font-size: 5px;
-      line-height: 1.15;
-      padding: 3px;
-      overflow: hidden;
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-      clip-path: polygon(35% 0%, 65% 0%, 72% 22%, 95% 42%, 82% 62%, 75% 100%, 54% 100%, 48% 72%, 38% 100%, 18% 100%, 24% 58%, 5% 40%, 28% 22%);
-      animation: stampFlick 0.35s steps(2);
-    }
-    @keyframes stampFlick {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
-      100% { opacity: 0.96; transform: translate(-50%, -50%) scale(1); }
-    }
-
-    /* Перетаскиваемые пальцем CV-рамки с живой оптикой (реф 2091) */
-    .cv-box {
-      position: absolute;
-      z-index: 25;
-      touch-action: none;
-      cursor: grab;
       user-select: none;
-      border: 1.5px solid #00ff41;
-      will-change: left, top;
-    }
-    .cv-box:active { cursor: grabbing; }
-
-    .cv-box .cv-tag {
-      position: absolute;
-      top: -1px;
-      left: -1px;
-      background: #00ff41;
-      color: #000;
-      font-family: "Courier New", monospace;
-      font-weight: 900;
       font-size: 10px;
-      padding: 1px 4px;
-      letter-spacing: 0.4px;
+      line-height: 1.28;
+      color: rgba(196, 214, 192, 0.42);
+      white-space: pre;
+      mix-blend-mode: screen;
+    }
+    .dump-scrap.bsod-block {
+      background: #0016c4;
+      color: rgba(235, 242, 255, 0.88);
+      padding: 6px 8px;
+      mix-blend-mode: normal;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .dump-scrap.red-wire {
+      border: 1px solid rgba(225, 22, 32, 0.65);
+      color: rgba(255, 42, 52, 0.75);
+      padding: 4px 6px;
+      background: rgba(12, 0, 2, 0.55);
+      mix-blend-mode: normal;
     }
 
-    .cv-green {
-      width: 128px;
-      height: 104px;
-      top: 14%;
-      left: 8%;
-      border-color: #00ff41;
-      backdrop-filter: contrast(2.5) hue-rotate(78deg) saturate(3.2);
-    }
-    .cv-blue {
-      width: 118px;
-      height: 124px;
-      top: 46%;
-      left: 52%;
-      border-color: #0033ff;
-      backdrop-filter: invert(1) contrast(1.9) saturate(1.8);
-    }
-    .cv-blue .cv-tag { background: #0033ff; color: #fff; }
+    /* ================= ПОЗИЦИИ ОБЛОМКОВ (ОБРЫВИСТО ПО БОКАМ, БЕЗ СЕТКИ) ================= */
 
-    .cv-red {
-      width: 136px;
-      height: 82px;
-      top: 69%;
-      left: 14%;
-      border-color: #ff1224;
-      backdrop-filter: grayscale(1) contrast(4.2) brightness(0.95);
-    }
-    .cv-red .cv-tag { background: #ff1224; color: #fff; }
-
-    /* ================= АКТ 4: НОЧНОЙ ДОЖДЬ + КИНЕТИЧЕСКИЕ ЛЕНТЫ + ПУЛЬТ ИСКАЖЕНИЙ ================= */
-    #act-4 {
-      height: 250dvh;
-      background: #000;
-    }
-    #act-4 .sticky-stage {
-      perspective: 1100px;
+    /* СЛОТ 1: Крупный левый край, срезан за экран */
+    #slot-1 {
+      top: 5dvh;
+      left: -10vw;
+      width: 72vw;
+      max-width: 340px;
+      height: 36dvh;
+      z-index: 8;
     }
 
-    #rain-wrap {
-      position: absolute;
-      inset: -4%;
-      will-change: transform, filter;
-    }
-
-    /* Бегущие полосы в духе brutalistwebsites / Stedelijk */
-    .marquee-strip {
-      position: absolute;
-      left: -10%;
-      width: 120%;
-      z-index: 12;
-      white-space: nowrap;
-      font-family: Arial, Helvetica, sans-serif;
-      font-weight: 900;
-      font-size: clamp(24px, 7.5vw, 48px);
-      letter-spacing: -0.04em;
-      padding: 4px 0;
-      pointer-events: none;
-      mix-blend-mode: difference;
-      color: #ffffff;
-      border-top: 1px solid rgba(255, 255, 255, 0.55);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.55);
-      will-change: transform;
-    }
-    #mq-1 { top: 15%; }
-    #mq-2 { top: 44%; font-family: "Courier New", monospace; font-size: clamp(14px, 4vw, 22px); }
-    #mq-3 { bottom: 24%; }
-
-    /* Интерактивный винтажный регулятор сигнала / искажения (реф 2089 Volume) */
-    .signal-widget {
-      position: absolute;
-      left: 14px;
-      bottom: 24px;
-      z-index: 25;
-      width: 192px;
-      background: #e4e4e4;
-      color: #000;
-      border-top: 2px solid #fff;
-      border-left: 2px solid #fff;
-      border-right: 2px solid #000;
-      border-bottom: 2px solid #000;
-      padding: 8px 10px 10px;
-      font-family: Tahoma, Arial, sans-serif;
-      user-select: none;
-    }
-    .signal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .audio-btn {
-      background: #c0c0c0;
-      border-top: 1px solid #fff;
-      border-left: 1px solid #fff;
-      border-right: 1px solid #000;
-      border-bottom: 1px solid #000;
-      padding: 2px 6px;
-      font-family: "Courier New", monospace;
-      font-size: 10px;
-      cursor: pointer;
-    }
-    .audio-btn.on {
-      background: #0000aa;
-      color: #fff;
-    }
-    .signal-bars {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 2px;
-      height: 22px;
-      touch-action: none;
-      cursor: ew-resize;
-      padding: 2px;
-      background: #fff;
-      border: 1px inset #777;
-    }
-    .sig-cell {
-      background: #d0d0d0;
-    }
-    .sig-cell.lit {
-      background: #0012aa;
-    }
-    .sig-cell.hot {
-      background: #ff0f20;
-    }
-
-    /* ================= АКТ 5: ТУМАН + ЭЛТ-СХЛОПЫВАНИЕ + ПЕРЕМОТКА ================= */
-    #act-5 {
-      height: 190dvh;
-      background: #000;
-    }
-    #fog-layer-2 {
-      mix-blend-mode: lighten;
-      opacity: 0.46;
-      filter: contrast(1.4) grayscale(1);
-    }
-
-    .crt-blade-top, .crt-blade-bot {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 50dvh;
-      background: #000;
-      z-index: 15;
-      pointer-events: none;
-      will-change: transform;
-    }
-    .crt-blade-top { top: 0; transform: translateY(-100%); }
-    .crt-blade-bot { bottom: 0; transform: translateY(100%); }
-
-    .crt-line {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: 2px;
-      background: #fff;
-      box-shadow: 0 0 18px #fff, 0 0 36px #00f0ff;
+    /* ГЛАЗ 1: Узкая прорезь справа, вырезает угол СЛОТА 1 */
+    #eye-1 {
+      top: 19dvh;
+      right: -5vw;
+      width: 58vw;
+      max-width: 260px;
+      height: 14dvh;
       z-index: 16;
-      opacity: 0;
-      pointer-events: none;
     }
 
-    #rewind-btn {
+    /* СЛОТ 2: Правый средний обломок, находит на центр */
+    #slot-2 {
+      top: 39dvh;
+      right: -12vw;
+      width: 74vw;
+      max-width: 350px;
+      height: 31dvh;
+      z-index: 10;
+    }
+
+    /* СЛОТ 3: Узкая вертикальная полоса слева (идеально под гифку или CCTV-видео) */
+    #slot-3 {
+      top: 56dvh;
+      left: -6vw;
+      width: 44vw;
+      max-width: 210px;
+      height: 38dvh;
+      z-index: 14;
+    }
+
+    /* СЛОТ 4: Вдавленный центр-право, накладывается на край 3-го */
+    #slot-4 {
+      top: 86dvh;
+      left: 26vw;
+      width: 82vw;
+      max-width: 380px;
+      height: 34dvh;
+      z-index: 9;
+    }
+
+    /* ГЛАЗ 2: Вертикально-квадратный, подсматривает слева */
+    #eye-2 {
+      top: 112dvh;
+      left: -4vw;
+      width: 48vw;
+      max-width: 210px;
+      height: 20dvh;
+      z-index: 17;
+    }
+
+    /* СЛОТ 5: Широкий рваный срез справа */
+    #slot-5 {
+      top: 132dvh;
+      right: -15vw;
+      width: 88vw;
+      max-width: 400px;
+      height: 33dvh;
+      z-index: 11;
+    }
+
+    /* СЛОТ 6: Левый тяжёлый блок (под видео-луп или мрачный кадр) */
+    #slot-6 {
+      top: 168dvh;
+      left: -9vw;
+      width: 76vw;
+      max-width: 350px;
+      height: 39dvh;
+      z-index: 12;
+    }
+
+    /* СЛОТ 7: Справа внахлёст, обрывисто уходит за край */
+    #slot-7 {
+      top: 196dvh;
+      right: -8vw;
+      width: 58vw;
+      max-width: 270px;
+      height: 30dvh;
+      z-index: 15;
+    }
+
+    /* ГЛАЗ 3: Большой тусклый глаз почти во всю ширину внизу чистилища */
+    #eye-3 {
+      top: 234dvh;
+      left: 7vw;
+      width: 96vw;
+      max-width: 430px;
+      height: 18dvh;
+      z-index: 13;
+    }
+
+    /* СЛОТ 8: Финальный обломок на дне */
+    #slot-8 {
+      top: 256dvh;
+      left: -12vw;
+      width: 78vw;
+      max-width: 360px;
+      height: 32dvh;
+      z-index: 10;
+    }
+
+    /* ================= СКРЕПКА НА ЗАДНЕМ ПЛАНЕ (В ПОТОКЕ СТРАНИЦЫ, УВОРАЧИВАЕТСЯ) ================= */
+    #clippy-anchor {
       position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 22;
-      background: transparent;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      padding: 12px 22px;
-      font-family: "Courier New", monospace;
-      font-size: 12px;
-      letter-spacing: 3px;
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      mix-blend-mode: difference;
-    }
-    #rewind-btn.ready {
-      pointer-events: auto;
+      top: 124dvh;
+      left: 54vw;
+      z-index: 6; /* ниже передних обломков (z-index 10–17), реально часть заднего фона */
+      width: 124px;
+      height: 100px;
+      transition: transform 0.14s steps(3);
+      will-change: transform;
+      filter: contrast(1.25) saturate(0.55) brightness(0.82);
     }
 
-    /* Аккуратная посадка реальной Скрепки (clippyjs) под экран смартфона */
-    .clippy {
-      z-index: 95 !important;
+    /* Принудительно отвязываем clippyjs от fixed-позиции */
+    #clippy-anchor .clippy {
+      position: relative !important;
+      top: 0 !important;
+      left: 0 !important;
+      margin: 0 !important;
+      z-index: 6 !important;
       image-rendering: pixelated;
-      touch-action: manipulation;
-      filter: drop-shadow(2px 4px 0 rgba(0, 0, 0, 0.45));
     }
     .clippy-balloon {
-      z-index: 96 !important;
-      font-family: "Courier New", monospace !important;
-      font-size: 11px !important;
-      border-radius: 0 !important;
-      border: 1.5px solid #000 !important;
-      background: #ffffd0 !important;
-      color: #000 !important;
-      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35) !important;
-      max-width: 170px !important;
+      display: none !important; /* никаких жёлтых «умных» подсказок поверх всего */
     }
   </style>
 </head>
 <body>
 
-  <!-- Еле заметный размытый индикатор глубины прокрутки -->
-  <div id="depth-ghost" aria-hidden="true">0000</div>
+  <!-- Горизонтальный индикатор высоты прокрутки: слева сверху, полупрозрачный, без блюра -->
+  <div id="depth-hud" aria-hidden="true">
+    <span id="depth-px">0000</span>
+    <span class="sub" id="depth-pct">00%</span>
+  </div>
 
-  <!-- Зерно реальной плёнки -->
-  <div class="film-grain" aria-hidden="true"></div>
+  <!-- Постоянный живой фоновый глитч-слой -->
+  <canvas id="void-canvas" aria-hidden="true"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
 
-  <!-- ================= АКТ 1: РЕАЛЬНОЕ НЕБО + ПОРТАЛ-ДВЕРЬ ================= -->
-  <section class="act" id="act-1">
-    <div class="sticky-stage">
-      <!-- Реальное фото облаков -->
-      <img id="sky-img" class="photo-layer"
-           src="https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=1400&q=85"
-           alt="" />
+  <!-- Единое пространство «чистилища» -->
+  <main id="pit">
 
-      <!-- Разрыв BSOD (вспыхивает при тапе по Fix) -->
-      <div id="sky-bsod-flash">
-        *** STOP: 0x0000007E (0xC0000005, 0x8053A8E2)<br>
-        A problem has been detected and reality has been shut down.<br>
-        disable BIOS memory options such as caching or shadowing...
-      </div>
-
-      <!-- Портал: внутри виден следующий реальный пейзаж, раскрывается скроллом -->
-      <div id="portal-reveal">
-        <img id="portal-field-img" class="photo-layer"
-             src="https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=1400&q=85"
-             alt="" />
-      </div>
-      <div id="portal-frame"></div>
-
-      <!-- Мерцающие вопросы в небе -->
-      <div class="flicker-glyph" style="top:8%; left:7%; font-size:13px; color:rgba(255,255,255,0.45); z-index:6;">???<br>&nbsp;&nbsp;???</div>
-      <div class="flicker-glyph" style="bottom:14%; right:9%; font-size:11px; color:rgba(255,255,255,0.65); z-index:6; animation-delay:0.9s;">// 000.404</div>
-
-      <!-- Пиксельный треугольник-предупреждение (кликабельный глитч) -->
-      <svg class="warn-pixel" id="warn-pixel" viewBox="0 0 16 15" shape-rendering="crispEdges">
-        <polygon points="8,0 16,15 0,15" fill="#000"/>
-        <polygon points="8,2 14,14 2,14" fill="#ffe600"/>
-        <rect x="7" y="5" width="2" height="5" fill="#000"/>
-        <rect x="7" y="11" width="2" height="2" fill="#000"/>
-      </svg>
-
-      <!-- Убегающее диалоговое окно Error -->
-      <div class="win-err" id="err-box">
-        <div class="win-err-bar">
-          <span>Error</span>
-          <button class="win-err-x" data-fix>×</button>
-        </div>
-        <div class="win-err-body">
-          <div class="win-err-ico">×</div>
-          <div>Click "Fix" to fix error.</div>
-        </div>
-        <div class="win-err-foot">
-          <button class="win-err-btn" data-fix>Fix</button>
-        </div>
-      </div>
+    <!-- СЛОТЫ МЕДИА (фото / gif / mp4) — автоматически подхватывают файлы из папки media/ -->
+    <div class="debris flick-a" id="slot-1" data-slot="0" data-speed="-0.14">
+      <canvas class="fallback-canvas"></canvas>
+      <span class="tag-raw" style="top:6px; right:8px;">CAM_01 // NO_SYNC</span>
     </div>
-  </section>
 
-  <!-- ================= АКТ 2: ПОЛЕ + ИГРАБЕЛЬНЫЙ ГОРИЗОНТ ================= -->
-  <section class="act" id="act-2">
-    <div class="sticky-stage" id="stage-2">
-      <img id="field-img" class="photo-layer"
-           src="https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=1400&q=85"
-           alt="" />
-
-      <!-- Играбельный пиксельный бегун прямо по небу над реальным полем -->
-      <canvas id="dino-canvas" width="380" height="100"></canvas>
-      <div class="dino-hint" id="dino-hint">[ TAP HORIZON ]</div>
-
-      <!-- Белый светящийся силуэт в траве -->
-      <svg class="field-figure" id="field-figure" viewBox="0 0 60 130">
-        <circle cx="30" cy="18" r="10" fill="#ffffff"/>
-        <path d="M14 42 C14 31 46 31 46 42 L48 74 L40 78 L38 126 L31 126 L30 88 L29 126 L22 126 L20 78 L12 74 Z" fill="#ffffff"/>
-      </svg>
-
-      <!-- Створки перехода -->
-      <div class="shutter-left" id="shutter-l"></div>
-      <div class="shutter-right" id="shutter-r"></div>
+    <div class="eye-slit flick-b" id="eye-1" data-speed="0.18">
+      <canvas class="eye-canvas" data-eye="0"></canvas>
     </div>
-  </section>
 
-  <!-- ================= АКТ 3: РЕДАКЦИОННЫЙ КОЛЛАЖ + ПЕРЕТАСКИВАЕМЫЕ CV-ЛИНЗЫ ================= -->
-  <section class="act" id="act-3">
-    <div class="sticky-stage" id="stage-3">
-      <div class="editorial-grid" id="ed-grid">
-        <!-- Левая колонка: реальный перекрёсток (тап вживляет синий сбой) -->
-        <div class="ed-cell span-row" id="cell-street">
-          <img class="photo-layer" id="street-img"
-               src="https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=1200&q=85"
-               alt="" style="filter: contrast(1.18) saturate(0.85);" />
-        </div>
+    <div class="dump-scrap bsod-block flick-b" style="top:34dvh; left:4vw; z-index:15;">*** STOP: 0x0000007E
+MEMORY_CORRUPTION_DETECTED
+disable caching or shadowing</div>
 
-        <!-- Правый верх: реальный макро-глаз + зелёный растр и пиксельный срез -->
-        <div class="ed-cell" id="cell-eye">
-          <img class="photo-layer" id="eye-img"
-               src="https://images.unsplash.com/photo-1657040540860-9744ac68a1d8?auto=format&fit=crop&w=1000&q=85"
-               alt="" style="filter: contrast(1.25);" />
-          <div class="halftone-half"></div>
-          <div class="pixel-slice"></div>
-        </div>
-
-        <!-- Правый низ: бруталистский бетон -->
-        <div class="ed-cell" id="cell-concrete">
-          <img class="photo-layer" id="concrete-img"
-               src="https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=1000&q=85"
-               alt="" style="filter: grayscale(1) contrast(1.35);" />
-          <div class="flicker-glyph" style="bottom:8px; right:8px; font-size:10px; color:#00ff41; background:#000; padding:2px 4px;">046% // LOCK</div>
-        </div>
-      </div>
-
-      <!-- Перетаскиваемые пальцем оптические рамки трекинга -->
-      <div class="cv-box cv-green" data-drag><span class="cv-tag" data-pct>098%</span></div>
-      <div class="cv-box cv-blue" data-drag><span class="cv-tag" data-pct>046%</span></div>
-      <div class="cv-box cv-red" data-drag><span class="cv-tag" data-pct>093%</span></div>
+    <div class="debris" id="slot-2" data-slot="1" data-speed="0.12">
+      <canvas class="fallback-canvas"></canvas>
+      <span class="tag-raw red" style="bottom:6px; left:6px;">ERR_FRAME // 0x42</span>
     </div>
-  </section>
 
-  <!-- ================= АКТ 4: НОЧНОЙ ДОЖДЬ + КИНЕТИКА + ПУЛЬТ ИСКАЖЕНИЙ ================= -->
-  <section class="act" id="act-4">
-    <div class="sticky-stage" id="stage-4">
-      <div id="rain-wrap">
-        <img class="photo-layer" id="rain-img"
-             src="https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1400&q=85"
-             alt="" />
-      </div>
-
-      <!-- Кинетические инвертирующие ленты, реагирующие на скролл -->
-      <div class="marquee-strip" id="mq-1">NO SIGNAL /// RAW FEED /// 0x0000 /// ERROR /// NO SIGNAL /// RAW FEED ///</div>
-      <div class="marquee-strip" id="mq-2">MEM_DUMP_0042 :: UNRECOVERABLE :: PACKET_LOSS :: MEM_DUMP_0042 :: UNRECOVERABLE ::</div>
-      <div class="marquee-strip" id="mq-3">DISCONNECT /// GLITCH /// DISCONNECT /// GLITCH /// DISCONNECT ///</div>
-
-      <!-- Интерактивный регулятор искажений + звук -->
-      <div class="signal-widget">
-        <div class="signal-top">
-          <span>SIGNAL</span>
-          <button class="audio-btn" id="audio-toggle">SND: OFF</button>
-        </div>
-        <div class="signal-bars" id="signal-bars"></div>
-      </div>
+    <div class="debris flick-c" id="slot-3" data-slot="2" data-speed="-0.22">
+      <canvas class="fallback-canvas"></canvas>
+      <span class="tag-raw blue" style="top:6px; left:24px;">GIF / LOOP</span>
     </div>
-  </section>
 
-  <!-- ================= АКТ 5: ТУМАН + ЭЛТ-ЗАТВОР + ПЕРЕМОТКА ================= -->
-  <section class="act" id="act-5">
-    <div class="sticky-stage" id="stage-5">
-      <img class="photo-layer" id="fog-layer-1"
-           src="https://images.unsplash.com/photo-1705034598432-1694e203cdf3?auto=format&fit=crop&w=1400&q=85"
-           alt="" />
-      <img class="photo-layer" id="fog-layer-2"
-           src="https://images.unsplash.com/photo-1582787579699-37b709bbbb4d?auto=format&fit=crop&w=1200&q=85"
-           alt="" />
+    <div class="dump-scrap" style="top:73dvh; right:4vw; z-index:7;">IP: __memcpy+0x24/0x1a0
+PGD 21f4067 PUD 21f7067
+Oops: 0003 [#1] SMP
+task.stack: ffffc90000c4</div>
 
-      <div class="crt-blade-top" id="crt-top"></div>
-      <div class="crt-blade-bot" id="crt-bot"></div>
-      <div class="crt-line" id="crt-line"></div>
-      <button id="rewind-btn">[ REWIND 0000 ]</button>
+    <div class="debris flick-a" id="slot-4" data-slot="3" data-speed="0.10">
+      <canvas class="fallback-canvas"></canvas>
+      <span class="tag-raw" style="top:6px; left:6px;">ARCHIVE_04</span>
     </div>
-  </section>
 
-  <!-- ================= СКРИПТ ХОРЕОГРАФИИ И ИНТЕРАКТИВА ================= -->
+    <div class="eye-slit" id="eye-2" data-speed="-0.16">
+      <canvas class="eye-canvas" data-eye="1"></canvas>
+    </div>
+
+    <!-- Скрепка в глубине фона: скроллится вместе с миром и уклоняется вбок -->
+    <div id="clippy-anchor" aria-hidden="true"></div>
+
+    <div class="dump-scrap red-wire flick-b" style="top:127dvh; left:8vw; z-index:18;">TRK_LOST [ 098% ]
+NODE_DEAD :: ▒▒▒▒</div>
+
+    <div class="debris" id="slot-5" data-slot="4" data-speed="-0.15">
+      <canvas class="fallback-canvas"></canvas>
+      <span class="tag-raw red" style="top:6px; left:18px;">REC ● 03:14:09</span>
+    </div>
+
+    <div class="debris flick-b" id="slot-6" data-slot="5" data-speed="0.14">
+      <canvas class="fallback-canvas"></canvas>
+      <span class="tag-raw" style="bottom:6px; right:8px;">FEED_06 // RAW</span>
+    </div>
+
+    <div class="debris flick-c" id="slot-7" data-slot="6" data-speed="-0.20">
+      <canvas class="fallback-canvas"></canvas>
+      <span class="tag-raw blue" style="top:6px; left:6px;">0x0000</span>
+    </div>
+
+    <div class="dump-scrap" style="top:222dvh; left:5vw; z-index:7;">GEnie Logon: 22:37 CST
+No letters waiting.
+SIGNAL LOST
+NO CARRIER</div>
+
+    <div class="eye-slit flick-a" id="eye-3" data-speed="0.11">
+      <canvas class="eye-canvas" data-eye="2"></canvas>
+    </div>
+
+    <div class="debris" id="slot-8" data-slot="7" data-speed="-0.12">
+      <canvas class="fallback-canvas"></canvas>
+      <span class="tag-raw red" style="top:6px; right:10px;">EOF // VOID</span>
+    </div>
+
+  </main>
+
   <script>
     (() => {
+      /* =====================================================================
+         1. КОНФИГ ТВОИХ ФОТО, ГИФОК И ВИДЕО
+         Закинь файлы в папку media/ в репозитории — сайт подхватит их сам.
+         Поддерживаются: .jpg, .png, .webp, .gif (type: "image") и .mp4/.webm (type: "video")
+         ===================================================================== */
+      const MEDIA = [
+        { src: "media/1.jpg",  type: "image", fallback: "cctv" },     // слот 1 (левый верх)
+        { src: "media/2.jpg",  type: "image", fallback: "corrupt" },  // слот 2 (правый)
+        { src: "media/3.gif",  type: "image", fallback: "vhs" },      // слот 3 (узкий слева — идеально под гифку)
+        { src: "media/4.jpg",  type: "image", fallback: "xerox" },    // слот 4 (центр-право)
+        { src: "media/5.mp4",  type: "video", fallback: "cctv" },     // слот 5 (видео-луп справа)
+        { src: "media/6.jpg",  type: "image", fallback: "corrupt" },  // слот 6 (левый низ)
+        { src: "media/7.gif",  type: "image", fallback: "vhs" },      // слот 7 (правый нахлёст — гифка)
+        { src: "media/8.jpg",  type: "image", fallback: "xerox" }     // слот 8 (дно)
+      ];
+
       const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-      const lerp = (a, b, t) => a + (b - a) * t;
-      const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
-      /* ---------- 1. ЛЁГКИЙ СИНТЕЗАТОР КЛИКОВ / ШУМА (ТОЛЬКО ПО ЖЕЛАНИЮ) ---------- */
-      let audioCtx = null;
-      let audioOn = false;
-      const audioBtn = document.getElementById("audio-toggle");
+      /* ================= 2. ЗАГРУЗКА МЕДИА + ЖИВЫЕ CCTV/VHS ЗАГЛУШКИ ================= */
+      const fallbackRenderers = [];
 
-      function playBlip(freq = 640, dur = 0.045, type = "square", gainVal = 0.04) {
-        if (!audioOn) return;
-        try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.45), audioCtx.currentTime + dur);
-          g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-          osc.connect(g);
-          g.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + dur);
-        } catch {}
+      function mountSlots() {
+        document.querySelectorAll("[data-slot]").forEach(box => {
+          const idx = Number(box.dataset.slot);
+          const cfg = MEDIA[idx];
+          const fbCanvas = box.querySelector(".fallback-canvas");
+          let loadedReal = false;
+
+          // При нажатии — рваный глитч по обломку
+          box.addEventListener("pointerdown", () => {
+            box.classList.add("corrupted");
+            setTimeout(() => box.classList.remove("corrupted"), 150 + Math.random() * 140);
+          });
+
+          if (cfg && cfg.src) {
+            if (cfg.type === "video") {
+              const vid = document.createElement("video");
+              vid.className = "slot-media";
+              vid.src = cfg.src;
+              vid.autoplay = true;
+              vid.muted = true;
+              vid.loop = true;
+              vid.playsInline = true;
+              vid.addEventListener("loadeddata", () => {
+                loadedReal = true;
+                fbCanvas.style.display = "none";
+              });
+              vid.addEventListener("error", () => vid.remove());
+              box.insertBefore(vid, fbCanvas);
+            } else {
+              const img = document.createElement("img");
+              img.className = "slot-media";
+              img.alt = "";
+              img.decoding = "async";
+              img.addEventListener("load", () => {
+                loadedReal = true;
+                fbCanvas.style.display = "none";
+              });
+              img.addEventListener("error", () => img.remove());
+              img.src = cfg.src;
+              box.insertBefore(img, fbCanvas);
+            }
+          }
+
+          // Компактный lo-fi canvas-рендер, пока локальный файл не залит
+          fbCanvas.width = 160;
+          fbCanvas.height = 120;
+          const fctx = fbCanvas.getContext("2d");
+          fallbackRenderers.push({
+            mode: cfg ? cfg.fallback : "cctv",
+            ctx: fctx,
+            w: 160,
+            h: 120,
+            seed: idx * 31.7,
+            isActive: () => !loadedReal
+          });
+        });
       }
 
-      audioBtn.addEventListener("click", e => {
-        e.stopPropagation();
-        audioOn = !audioOn;
-        audioBtn.classList.toggle("on", audioOn);
-        audioBtn.textContent = audioOn ? "SND: ON" : "SND: OFF";
-        if (audioOn) playBlip(920, 0.08, "sawtooth", 0.05);
-      });
+      function renderFallbacks(t) {
+        fallbackRenderers.forEach(fb => {
+          if (!fb.isActive()) return;
+          const { ctx, w, h, mode, seed } = fb;
 
-      /* ---------- 2. ГЛОБАЛЬНЫЙ ИНВЕРТ-ВСПОЛОХ ПОД ПАЛЬЦЕМ ---------- */
+          if (mode === "cctv") {
+            ctx.fillStyle = "#0b100c";
+            ctx.fillRect(0, 0, w, h);
+            // Бегущая полоса развёртки + шум
+            const barY = ((t * 0.04 + seed * 9) % (h + 40)) - 20;
+            ctx.fillStyle = "rgba(180, 210, 185, 0.14)";
+            ctx.fillRect(0, barY, w, 14);
+            for (let i = 0; i < 48; i++) {
+              const x = Math.random() * w;
+              const y = Math.random() * h;
+              const shade = 25 + Math.random() * 140;
+              ctx.fillStyle = `rgba(${shade}, ${shade + 18}, ${shade}, 0.45)`;
+              ctx.fillRect(x, y, 2 + Math.random() * 18, 1.5);
+            }
+            // Красный маркер
+            ctx.strokeStyle = "rgba(220, 25, 35, 0.55)";
+            ctx.strokeRect(12, 12, w - 24, h - 24);
+          } else if (mode === "vhs") {
+            ctx.fillStyle = "#080914";
+            ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 26; i++) {
+              const y = Math.random() * h;
+              ctx.fillStyle = i % 5 === 0 ? "rgba(0, 34, 220, 0.65)" : "rgba(235, 240, 255, 0.28)";
+              ctx.fillRect(0, y, w, 1 + Math.random() * 3);
+            }
+            ctx.fillStyle = "rgba(255,255,255,0.5)";
+            ctx.font = "9px monospace";
+            ctx.fillText("PLAY ▸ 00:00", 8, 16);
+            ctx.fillText("NO TAPE", 8, h - 10);
+          } else if (mode === "corrupt") {
+            // Битые блоки JPEG / датамош
+            ctx.fillStyle = "#0d0d0e";
+            ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 18; i++) {
+              const bx = Math.floor(Math.random() * 10) * 16;
+              const by = Math.floor(Math.random() * 8) * 15;
+              const cols = ["#1e2226", "#0018cc", "#2f3a31", "#b8beb5", "#a81018"];
+              ctx.fillStyle = cols[Math.floor(Math.random() * cols.length)];
+              ctx.globalAlpha = 0.25 + Math.random() * 0.55;
+              ctx.fillRect(bx, by, 16 + Math.random() * 48, 8 + Math.random() * 20);
+            }
+            ctx.globalAlpha = 1;
+          } else {
+            // Ксерокс-растр
+            ctx.fillStyle = "#161716";
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = "rgba(220, 224, 216, 0.22)";
+            for (let y = 0; y < h; y += 4) {
+              if (Math.random() > 0.35) {
+                ctx.fillRect(Math.random() * 24, y, w * (0.4 + Math.random() * 0.6), 2);
+              }
+            }
+          }
+        });
+      }
+
+      /* ================= 3. РЕАЛИСТИЧНЫЕ НЕУЮТНЫЕ МОРГАЮЩИЕ ГЛАЗА ================= */
+      const eyeNodes = [...document.querySelectorAll(".eye-canvas")];
+      const pointer = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.4, activeUntil: 0 };
+
       window.addEventListener("pointerdown", e => {
-        const flash = document.createElement("div");
-        flash.className = "tap-flash";
-        flash.style.left = `${e.clientX}px`;
-        flash.style.top = `${e.clientY}px`;
-        document.body.appendChild(flash);
-        setTimeout(() => flash.remove(), 230);
-        playBlip(300 + Math.random() * 600, 0.03, "square", 0.025);
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.activeUntil = performance.now() + 2600;
       }, { passive: true });
 
-      /* ---------- 3. ИГРУШКА 1: УБЕГАЮЩЕЕ ОКНО ERROR + СИНИЙ РАЗЛОМ ---------- */
-      const errBox = document.getElementById("err-box");
-      const bsodFlash = document.getElementById("sky-bsod-flash");
-      const act1Stage = document.querySelector("#act-1 .sticky-stage");
-      let errDodges = 0;
-
-      function dodgeError(e) {
-        e.stopPropagation();
-        errDodges++;
-        playBlip(190, 0.09, "sawtooth", 0.06);
-
-        // Оставляем застрявший призрак на старом месте
-        const rect = errBox.getBoundingClientRect();
-        const ghost = errBox.cloneNode(true);
-        ghost.removeAttribute("id");
-        ghost.classList.add("ghost");
-        ghost.style.position = "absolute";
-        ghost.style.left = `${rect.left}px`;
-        ghost.style.top = `${rect.top}px`;
-        ghost.style.right = "auto";
-        act1Stage.appendChild(ghost);
-        setTimeout(() => ghost.remove(), 1100);
-
-        // Прыжок окна в случайную точку
-        const maxX = Math.max(20, window.innerWidth - errBox.offsetWidth - 16);
-        const maxY = Math.max(40, window.innerHeight * 0.62);
-        errBox.style.right = "auto";
-        errBox.style.left = `${12 + Math.random() * maxX}px`;
-        errBox.style.top = `${24 + Math.random() * maxY}px`;
-
-        // Краткая вспышка BSOD в облаках
-        bsodFlash.style.opacity = "0.92";
-        const topCut = 12 + Math.random() * 40;
-        bsodFlash.style.clipPath = `polygon(6% ${topCut}%, 94% ${topCut}%, 94% ${topCut + 28}%, 6% ${topCut + 28}%)`;
-        setTimeout(() => { bsodFlash.style.opacity = "0"; }, 220);
-
-        const bodyText = errBox.querySelector(".win-err-body div:last-child");
-        const msgs = [
-          'Click "Fix" to fix error.',
-          'Error fixed. New error.',
-          '0x00000042: cannot fix.',
-          'Still broken.',
-          'Stop clicking.'
-        ];
-        bodyText.textContent = msgs[errDodges % msgs.length];
-      }
-
-      errBox.querySelectorAll("[data-fix]").forEach(btn => {
-        btn.addEventListener("click", dodgeError);
+      const eyes = eyeNodes.map((cv, i) => {
+        const rect = cv.getBoundingClientRect();
+        cv.width = Math.max(180, Math.round(rect.width * 1.4));
+        cv.height = Math.max(90, Math.round(rect.height * 1.4));
+        return {
+          cv,
+          ctx: cv.getContext("2d"),
+          gx: 0, gy: 0,
+          tx: 0, ty: 0,
+          nextSaccade: 400 + i * 700,
+          blink: 0,           // 0 открыт, 1 закрыт
+          blinkDir: 0,
+          nextBlink: 1200 + i * 1100,
+          pupilScale: 1,
+          tint: i === 1 ? "#6f7d6e" : (i === 2 ? "#5e6a78" : "#6c675b")
+        };
       });
 
-      document.getElementById("warn-pixel").addEventListener("click", dodgeError);
+      function drawEye(e, now) {
+        const { cv, ctx } = e;
+        const w = cv.width;
+        const h = cv.height;
 
-      /* ---------- 4. ИГРУШКА 2: ИГРАБЕЛЬНЫЙ ПИКСЕЛЬНЫЙ БЕГУН НА ПОЛЕ ---------- */
-      const dinoCanvas = document.getElementById("dino-canvas");
-      const dCtx = dinoCanvas.getContext("2d");
-      const dinoHint = document.getElementById("dino-hint");
-
-      const dino = { y: 0, vy: 0, grounded: true, leg: 0, score: 0, dead: 0 };
-      let obstacles = [{ x: 340, h: 20, w: 10 }, { x: 540, h: 26, w: 12 }];
-
-      function dinoJump() {
-        if (dino.grounded) {
-          dino.vy = -8.2;
-          dino.grounded = false;
-          dinoHint.style.opacity = "0.25";
-          playBlip(520, 0.06, "square", 0.04);
-        }
-      }
-
-      document.getElementById("stage-2").addEventListener("pointerdown", dinoJump);
-
-      function stepDino(tickCount) {
-        const w = dinoCanvas.width;
-        const h = dinoCanvas.height;
-        const groundY = 82;
-        dCtx.clearRect(0, 0, w, h);
-
-        // Линия горизонта
-        dCtx.fillStyle = "rgba(255,255,255,0.82)";
-        dCtx.fillRect(0, groundY, w, 1.5);
-        for (let i = 0; i < 18; i++) {
-          const px = ((i * 29 - tickCount * 2.2) % w + w) % w;
-          dCtx.fillRect(px, groundY + 4 + (i % 3) * 2, 3, 1);
-        }
-
-        // Физика бегуна
-        dino.vy += 0.48;
-        dino.y += dino.vy;
-        if (dino.y >= 0) {
-          dino.y = 0;
-          dino.vy = 0;
-          dino.grounded = true;
-        }
-        if (tickCount % 7 === 0) dino.leg = 1 - dino.leg;
-        if (dino.dead > 0) dino.dead--;
-
-        const dx = 46;
-        const dy = groundY - 26 + dino.y;
-
-        // Препятствия (пиксельные кактусы)
-        dCtx.fillStyle = "#ffffff";
-        obstacles.forEach(ob => {
-          ob.x -= 2.9;
-          if (ob.x < -20) {
-            ob.x = w + 70 + Math.random() * 140;
-            ob.h = 16 + Math.floor(Math.random() * 14);
-            dino.score += 10;
-          }
-          // Ствол и ветки кактуса
-          dCtx.fillRect(ob.x, groundY - ob.h, 5, ob.h);
-          dCtx.fillRect(ob.x - 4, groundY - ob.h + 5, 4, 3);
-          dCtx.fillRect(ob.x - 4, groundY - ob.h + 2, 2, 5);
-          dCtx.fillRect(ob.x + 5, groundY - ob.h + 7, 4, 3);
-          dCtx.fillRect(ob.x + 7, groundY - ob.h + 3, 2, 6);
-
-          // Проверка столкновения
-          if (ob.x < dx + 16 && ob.x + 6 > dx + 2 && dy + 24 > groundY - ob.h) {
-            dino.dead = 16;
-            dino.score = 0;
-            ob.x = w + 120;
-            playBlip(130, 0.12, "sawtooth", 0.05);
-          }
-        });
-
-        // Силуэт пиксельного динозавра
-        dCtx.fillStyle = dino.dead > 0 ? "#ff1424" : "#ffffff";
-        dCtx.fillRect(dx + 8, dy, 12, 9);        // голова
-        dCtx.fillRect(dx + 4, dy + 9, 12, 11);   // корпус
-        dCtx.fillRect(dx, dy + 12, 5, 6);        // хвост
-        dCtx.fillRect(dx + 16, dy + 12, 4, 2);   // лапка
-        dCtx.fillStyle = "#000";
-        dCtx.fillRect(dx + 14, dy + 2, 2, 2);    // глаз
-        dCtx.fillStyle = dino.dead > 0 ? "#ff1424" : "#ffffff";
-        // Бегущие ноги
-        if (!dino.grounded) {
-          dCtx.fillRect(dx + 5, dy + 20, 3, 5);
-          dCtx.fillRect(dx + 12, dy + 20, 3, 5);
-        } else if (dino.leg === 0) {
-          dCtx.fillRect(dx + 5, dy + 20, 3, 6);
-          dCtx.fillRect(dx + 12, dy + 20, 3, 3);
+        // Резкие саккады (рывки взгляда — как у живого тревожного глаза)
+        if (now < pointer.activeUntil) {
+          const r = cv.getBoundingClientRect();
+          const cx = r.left + r.width * 0.5;
+          const cy = r.top + r.height * 0.5;
+          const dx = clamp((pointer.x - cx) / (window.innerWidth * 0.6), -1, 1);
+          const dy = clamp((pointer.y - cy) / (window.innerHeight * 0.6), -1, 1);
+          e.tx = dx * 0.72;
+          e.ty = dy * 0.48;
+          e.pupilScale = 0.78; // зрачок резко сужается при фокусе на пальце
         } else {
-          dCtx.fillRect(dx + 5, dy + 20, 3, 3);
-          dCtx.fillRect(dx + 12, dy + 20, 3, 6);
+          e.pupilScale = 1.05;
+          if (now > e.nextSaccade) {
+            e.tx = (Math.random() - 0.5) * 1.25;
+            e.ty = (Math.random() - 0.5) * 0.65;
+            e.nextSaccade = now + 260 + Math.random() * 1900;
+          }
         }
 
-        // Тихий счётчик в углу
-        dCtx.fillStyle = "rgba(255,255,255,0.78)";
-        dCtx.font = 'bold 11px "Courier New", monospace';
-        const sc = String(dino.score + Math.floor(tickCount / 14) % 999).padStart(5, "0");
-        dCtx.fillText(dino.dead > 0 ? "ERR!!" : sc, w - 44, 16);
-      }
+        // Быстрый почти мгновенный рывок зрачка
+        e.gx += (e.tx - e.gx) * 0.42;
+        e.gy += (e.ty - e.gy) * 0.42;
 
-      /* ---------- 5. ИГРУШКА 3: ПЕРЕТАСКИВАЕМЫЕ CV-ЛИНЗЫ + ВЖИВЛЕНИЕ BSOD НА УЛИЦУ ---------- */
-      let topZ = 30;
-      document.querySelectorAll("[data-drag]").forEach(box => {
-        let dragging = false;
-        let ox = 0, oy = 0;
-
-        box.addEventListener("pointerdown", e => {
-          e.stopPropagation();
-          dragging = true;
-          topZ++;
-          box.style.zIndex = String(topZ);
-          const rect = box.getBoundingClientRect();
-          ox = e.clientX - rect.left;
-          oy = e.clientY - rect.top;
-          box.setPointerCapture(e.pointerId);
-        });
-
-        box.addEventListener("pointermove", e => {
-          if (!dragging) return;
-          const nx = clamp(e.clientX - ox, 0, window.innerWidth - box.offsetWidth);
-          const ny = clamp(e.clientY - oy, 0, window.innerHeight - box.offsetHeight);
-          box.style.left = `${nx}px`;
-          box.style.top = `${ny}px`;
-        });
-
-        const endDrag = () => { dragging = false; };
-        box.addEventListener("pointerup", endDrag);
-        box.addEventListener("pointercancel", endDrag);
-      });
-
-      // Мерцающие проценты CV-трекинга
-      const pctTags = [...document.querySelectorAll("[data-pct]")];
-      setInterval(() => {
-        const t = pctTags[Math.floor(Math.random() * pctTags.length)];
-        if (Math.random() < 0.18) {
-          t.textContent = "#S@*";
-        } else {
-          t.textContent = String(Math.floor(38 + Math.random() * 62)).padStart(3, "0") + "%";
+        // Неравномерное моргание (иногда двойное)
+        if (now > e.nextBlink && e.blinkDir === 0) {
+          e.blinkDir = 1;
         }
-      }, 420);
+        if (e.blinkDir === 1) {
+          e.blink += 0.28;
+          if (e.blink >= 1) { e.blink = 1; e.blinkDir = -1; }
+        } else if (e.blinkDir === -1) {
+          e.blink -= 0.19;
+          if (e.blink <= 0) {
+            e.blink = 0;
+            e.blinkDir = 0;
+            const doubleBlink = Math.random() < 0.28;
+            e.nextBlink = now + (doubleBlink ? 140 : 1400 + Math.random() * 3400);
+          }
+        }
 
-      // Тап по перекрёстку вживляет синие сбойные силуэты (реф 2085)
-      const streetCell = document.getElementById("cell-street");
-      const bsodSnippet = "STOP 0x7E disable caching safe mode memory dump 0042 ";
-      streetCell.addEventListener("pointerdown", e => {
-        const rect = streetCell.getBoundingClientRect();
-        const stamp = document.createElement("div");
-        stamp.className = "bsod-stamp";
-        stamp.style.left = `${e.clientX - rect.left}px`;
-        stamp.style.top = `${e.clientY - rect.top}px`;
-        stamp.textContent = bsodSnippet.repeat(4);
-        streetCell.appendChild(stamp);
-        const all = streetCell.querySelectorAll(".bsod-stamp");
-        if (all.length > 14) all[0].remove();
-      });
+        // Фон кожи вокруг прорези (мрачный CCTV-монохром)
+        ctx.fillStyle = "#0b0b0c";
+        ctx.fillRect(0, 0, w, h);
 
-      /* ---------- 6. ИГРУШКА 4: ПУЛЬТ ИСКАЖЕНИЯ СИГНАЛА В НОЧНОЙ СЦЕНЕ ---------- */
-      const sigBars = document.getElementById("signal-bars");
-      const rainImg = document.getElementById("rain-img");
-      let signalLevel = 5;
-      const sigCells = [];
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const rx = w * 0.44;
+        const openH = Math.max(2, h * 0.42 * (1 - e.blink * 0.96));
 
-      for (let i = 0; i < 12; i++) {
-        const c = document.createElement("div");
-        c.className = "sig-cell";
-        sigBars.appendChild(c);
-        sigCells.push(c);
-      }
+        ctx.save();
+        // Миндалевидная форма открытого глаза
+        ctx.beginPath();
+        ctx.moveTo(cx - rx, cy);
+        ctx.quadraticCurveTo(cx, cy - openH * 1.55, cx + rx, cy);
+        ctx.quadraticCurveTo(cx, cy + openH * 1.4, cx - rx, cy);
+        ctx.closePath();
+        ctx.clip();
 
-      function applySignal(lvl) {
-        signalLevel = clamp(lvl, 0, 12);
-        sigCells.forEach((c, idx) => {
-          c.classList.toggle("lit", idx < signalLevel && idx < 9);
-          c.classList.toggle("hot", idx < signalLevel && idx >= 9);
-        });
-        const contrast = (1 + signalLevel * 0.2).toFixed(2);
-        const hue = Math.round((signalLevel - 5) * 28);
-        const sat = (1 + signalLevel * 0.25).toFixed(2);
-        const invert = signalLevel === 12 ? 1 : 0;
-        rainImg.style.filter = `contrast(${contrast}) saturate(${sat}) hue-rotate(${hue}deg) invert(${invert})`;
-      }
-      applySignal(5);
+        // Склера (белок с тенями по краям — реалистичный объём)
+        const sclera = ctx.createRadialGradient(cx, cy, h * 0.08, cx, cy, rx * 1.05);
+        sclera.addColorStop(0, "#d7d9d2");
+        sclera.addColorStop(0.62, "#9ea299");
+        sclera.addColorStop(1, "#3b3534");
+        ctx.fillStyle = sclera;
+        ctx.fillRect(0, 0, w, h);
 
-      let scrubbing = false;
-      function scrubSignal(clientX) {
-        const r = sigBars.getBoundingClientRect();
-        const ratio = clamp((clientX - r.left) / r.width, 0, 1);
-        const lvl = Math.round(ratio * 12);
-        if (lvl !== signalLevel) {
-          applySignal(lvl);
-          playBlip(220 + lvl * 85, 0.03, "square", 0.03);
+        // Тонкие сосуды по уголкам белка
+        ctx.strokeStyle = "rgba(145, 38, 38, 0.34)";
+        ctx.lineWidth = 1;
+        for (let v = 0; v < 8; v++) {
+          const leftSide = v < 4;
+          const sx = leftSide ? cx - rx + 4 : cx + rx - 4;
+          const sy = cy + ((v % 4) - 1.5) * 10;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + (leftSide ? 24 : -24), sy + (v % 2 ? 5 : -4));
+          ctx.lineTo(sx + (leftSide ? 42 : -42), sy + (v % 2 ? -2 : 4));
+          ctx.stroke();
+        }
+
+        // Радужка
+        const ix = cx + e.gx * rx * 0.42;
+        const iy = cy + e.gy * h * 0.22;
+        const ir = Math.min(w, h) * 0.34;
+
+        const irisGrad = ctx.createRadialGradient(ix, iy, ir * 0.15, ix, iy, ir);
+        irisGrad.addColorStop(0, "#111");
+        irisGrad.addColorStop(0.45, e.tint);
+        irisGrad.addColorStop(0.84, "#252925");
+        irisGrad.addColorStop(1, "#090a09");
+        ctx.fillStyle = irisGrad;
+        ctx.beginPath();
+        ctx.arc(ix, iy, ir, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Волокна радужки
+        ctx.strokeStyle = "rgba(215, 225, 210, 0.18)";
+        ctx.lineWidth = 1;
+        for (let k = 0; k < 28; k++) {
+          const a = (k / 28) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(ix + Math.cos(a) * ir * 0.42, iy + Math.sin(a) * ir * 0.42);
+          ctx.lineTo(ix + Math.cos(a) * ir * 0.92, iy + Math.sin(a) * ir * 0.92);
+          ctx.stroke();
+        }
+
+        // Зрачок
+        const pr = ir * 0.42 * e.pupilScale;
+        ctx.fillStyle = "#030304";
+        ctx.beginPath();
+        ctx.arc(ix, iy, pr, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Холодный влажный блик (как от экрана в темноте)
+        ctx.fillStyle = "rgba(240, 248, 255, 0.78)";
+        ctx.fillRect(ix - pr * 0.55, iy - pr * 0.55, pr * 0.42, pr * 0.28);
+
+        // Тень от верхнего века
+        const lidShadow = ctx.createLinearGradient(0, cy - openH, 0, cy - openH * 0.1);
+        lidShadow.addColorStop(0, "rgba(0,0,0,0.82)");
+        lidShadow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = lidShadow;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.restore();
+
+        // Контур век
+        ctx.strokeStyle = "rgba(15, 14, 14, 0.92)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - rx, cy);
+        ctx.quadraticCurveTo(cx, cy - openH * 1.55, cx + rx, cy);
+        ctx.stroke();
+
+        // Редкий CCTV-разрыв строки прямо по глазу
+        if (Math.random() < 0.09) {
+          const sy = Math.random() * h;
+          const sh = 2 + Math.random() * 6;
+          ctx.drawImage(cv, 0, sy, w, sh, (Math.random() - 0.5) * 14, sy, w, sh);
         }
       }
-      sigBars.addEventListener("pointerdown", e => {
+
+      /* ================= 4. ФОНОВЫЙ ГЛИТЧ-ХОЛСТ (ЧЁРНАЯ ДЫРА + СРЕЗЫ) ================= */
+      const voidCv = document.getElementById("void-canvas");
+      const vctx = voidCv.getContext("2d", { alpha: false });
+      let VW = 0, VH = 0;
+
+      function resizeVoid() {
+        VW = Math.min(window.innerWidth, 420);
+        VH = Math.min(window.innerHeight, 840);
+        voidCv.width = VW;
+        voidCv.height = VH;
+      }
+      resizeVoid();
+      window.addEventListener("resize", resizeVoid);
+
+      function renderVoid(scrollVel) {
+        vctx.fillStyle = "#050506";
+        vctx.fillRect(0, 0, VW, VH);
+
+        // Слабые вертикальные битые нити и статический шум
+        const streaks = 8 + Math.min(24, Math.floor(Math.abs(scrollVel) * 0.8));
+        for (let i = 0; i < streaks; i++) {
+          const x = Math.random() * VW;
+          const y = Math.random() * VH;
+          const len = 18 + Math.random() * 140;
+          const pick = Math.random();
+          if (pick < 0.14) vctx.fillStyle = "rgba(217, 20, 30, 0.28)";
+          else if (pick < 0.28) vctx.fillStyle = "rgba(0, 28, 220, 0.34)";
+          else vctx.fillStyle = "rgba(200, 212, 198, 0.11)";
+          vctx.fillRect(x, y, 1, len);
+        }
+
+        // Редкие горизонтальные обрывы сигнала
+        const tears = 3 + Math.min(12, Math.floor(Math.abs(scrollVel) * 0.4));
+        for (let i = 0; i < tears; i++) {
+          const y = Math.random() * VH;
+          const h = 1 + Math.random() * 2.5;
+          vctx.fillStyle = Math.random() < 0.25 ? "rgba(72, 255, 114, 0.14)" : "rgba(255, 255, 255, 0.08)";
+          vctx.fillRect(0, y, VW, h);
+        }
+      }
+
+      /* ================= 5. ОБРЫВИСТЫЙ ПАРАЛЛАКС, HUD И УКЛОНЕНИЕ СКРЕПКИ ================= */
+      const depthPx = document.getElementById("depth-px");
+      const depthPct = document.getElementById("depth-pct");
+      const parallaxItems = [...document.querySelectorAll("[data-speed]")];
+      const clippyAnchor = document.getElementById("clippy-anchor");
+
+      let lastScrollY = window.scrollY;
+      let scrollVel = 0;
+      let clippyOffset = { x: 0, y: 0 };
+
+      function dodgeClippy(intensity = 1) {
+        const dirX = clippyOffset.x > 0 ? -1 : 1;
+        clippyOffset.x = dirX * (28 + Math.random() * 54) * intensity;
+        clippyOffset.y = (Math.random() - 0.5) * 44 * intensity;
+        clippyAnchor.style.transform = `translate3d(${clippyOffset.x.toFixed(0)}px, ${clippyOffset.y.toFixed(0)}px, 0)`;
+      }
+
+      clippyAnchor.addEventListener("pointerdown", e => {
         e.stopPropagation();
-        scrubbing = true;
-        sigBars.setPointerCapture(e.pointerId);
-        scrubSignal(e.clientX);
-      });
-      sigBars.addEventListener("pointermove", e => { if (scrubbing) scrubSignal(e.clientX); });
-      sigBars.addEventListener("pointerup", () => { scrubbing = false; });
-
-      /* ---------- 7. ГЛАВНЫЙ APPLE-ТАЙМЛАЙН СКРОЛЛА (60 FPS) ---------- */
-      const depthGhost = document.getElementById("depth-ghost");
-      const act1 = document.getElementById("act-1");
-      const act2 = document.getElementById("act-2");
-      const act3 = document.getElementById("act-3");
-      const act4 = document.getElementById("act-4");
-      const act5 = document.getElementById("act-5");
-
-      const skyImg = document.getElementById("sky-img");
-      const portalReveal = document.getElementById("portal-reveal");
-      const portalFrame = document.getElementById("portal-frame");
-      const portalFieldImg = document.getElementById("portal-field-img");
-
-      const fieldImg = document.getElementById("field-img");
-      const fieldFig = document.getElementById("field-figure");
-      const shutterL = document.getElementById("shutter-l");
-      const shutterR = document.getElementById("shutter-r");
-
-      const cellStreet = document.getElementById("cell-street");
-      const cellEye = document.getElementById("cell-eye");
-      const cellConcrete = document.getElementById("cell-concrete");
-
-      const rainWrap = document.getElementById("rain-wrap");
-      const mq1 = document.getElementById("mq-1");
-      const mq2 = document.getElementById("mq-2");
-      const mq3 = document.getElementById("mq-3");
-
-      const fog1 = document.getElementById("fog-layer-1");
-      const fog2 = document.getElementById("fog-layer-2");
-      const crtTop = document.getElementById("crt-top");
-      const crtBot = document.getElementById("crt-bot");
-      const crtLine = document.getElementById("crt-line");
-      const rewindBtn = document.getElementById("rewind-btn");
-
-      rewindBtn.addEventListener("click", () => {
-        playBlip(880, 0.14, "sawtooth", 0.05);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        dodgeClippy(1.35);
       });
 
-      function actProgress(el) {
-        const rect = el.getBoundingClientRect();
-        const span = Math.max(1, el.offsetHeight - window.innerHeight);
-        return clamp(-rect.top / span, 0, 1);
-      }
+      function updateScrollPhysics() {
+        const y = window.scrollY;
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollVel = y - lastScrollY;
+        lastScrollY = y;
 
-      let smoothY = window.scrollY;
-      let scrollTimer = null;
-      let ticks = 0;
+        // Обновляем горизонтальный индикатор слева сверху
+        depthPx.textContent = String(Math.round(y)).padStart(4, "0");
+        depthPct.textContent = String(Math.round(clamp(y / max, 0, 1) * 100)).padStart(2, "0") + "%";
 
-      window.addEventListener("scroll", () => {
-        document.body.classList.add("scrolling");
-        clearTimeout(scrollTimer);
-        scrollTimer = setTimeout(() => document.body.classList.remove("scrolling"), 180);
-      }, { passive: true });
+        // Квантованный (слегка обрывистый) параллакс — без приторной плавности
+        const centerY = window.innerHeight * 0.5;
+        parallaxItems.forEach(el => {
+          const speed = Number(el.dataset.speed) || 0;
+          const rect = el.getBoundingClientRect();
+          const delta = rect.top + rect.height * 0.5 - centerY;
+          // Квантуем шаг до 3px для ощущения рваной лоу-фай развёртки
+          const rawShift = delta * speed;
+          const steppedY = Math.round(rawShift / 3) * 3;
+          const glitchX = Math.abs(scrollVel) > 22 ? Math.round((Math.random() - 0.5) * 8) : 0;
+          el.style.transform = `translate3d(${glitchX}px, ${steppedY}px, 0)`;
+        });
 
-      function animate() {
-        ticks++;
-        smoothY += (window.scrollY - smoothY) * 0.14;
-
-        // Обновление размытого счётчика высоты (в пикселях/метрах)
-        depthGhost.textContent = String(Math.round(smoothY)).padStart(4, "0");
-
-        // --- АКТ 1: Пролёт в портал-дверь (как Apple scale-through) ---
-        const p1 = actProgress(act1);
-        const p1e = easeInOut(p1);
-        const topIn = lerp(23, 0, p1e);
-        const sideIn = lerp(26, 0, p1e);
-        const botIn = lerp(24, 0, p1e);
-
-        portalReveal.style.clipPath = `inset(${topIn.toFixed(2)}% ${sideIn.toFixed(2)}% ${botIn.toFixed(2)}% ${sideIn.toFixed(2)}%)`;
-        skyImg.style.transform = `scale(${(1 + p1e * 0.55).toFixed(3)})`;
-        portalFieldImg.style.transform = `scale(${(1.22 - p1e * 0.22).toFixed(3)})`;
-        portalFrame.style.transform = `scale(${(1 + p1e * 2.1).toFixed(3)})`;
-        portalFrame.style.opacity = String(clamp(1 - p1 * 1.45, 0, 1));
-        errBox.style.opacity = String(clamp(1 - p1 * 2.4, 0, 1));
-
-        // Передача эстафеты Акту 2, когда дверь полностью открылась
-        act2.classList.toggle("active", p1 >= 0.96);
-
-        // --- АКТ 2: Поле + играбельный бегун + створки-ножницы ---
-        const p2 = actProgress(act2);
-        if (p1 >= 0.95 && p2 < 1) {
-          stepDino(ticks);
+        // Если прокручиваем мимо Скрепки — она сама нервно шарахается вбок за край
+        if (Math.abs(scrollVel) > 14) {
+          const cr = clippyAnchor.getBoundingClientRect();
+          if (cr.top > -40 && cr.top < window.innerHeight + 40 && Math.random() < 0.35) {
+            dodgeClippy(0.9);
+          }
         }
-        fieldImg.style.transform = `scale(${(1 + p2 * 0.16).toFixed(3)}) translateY(${(-p2 * 26).toFixed(1)}px)`;
-        fieldFig.style.transform = `translateX(-50%) scale(${(0.88 + p2 * 0.45).toFixed(3)})`;
-
-        const shut = easeInOut(clamp((p2 - 0.68) / 0.32, 0, 1));
-        shutterL.style.transform = `translateX(${(-101 + shut * 101).toFixed(2)}%)`;
-        shutterR.style.transform = `translateX(${(101 - shut * 101).toFixed(2)}%)`;
-
-        // --- АКТ 3: Редакционный коллаж (параллакс-разъезд панелей) ---
-        const p3 = actProgress(act3);
-        const enter3 = easeInOut(clamp(p3 / 0.28, 0, 1));
-        const exit3 = easeInOut(clamp((p3 - 0.78) / 0.22, 0, 1));
-
-        cellStreet.style.transform = `translate3d(0, ${((1 - enter3) * 45 - exit3 * 40).toFixed(1)}px, 0) scale(${(1.06 - enter3 * 0.06 - exit3 * 0.08).toFixed(3)})`;
-        cellEye.style.transform = `translate3d(${((1 - enter3) * 35).toFixed(1)}px, ${(-exit3 * 55).toFixed(1)}px, 0)`;
-        cellConcrete.style.transform = `translate3d(${((1 - enter3) * -28).toFixed(1)}px, ${((1 - enter3) * 40 + exit3 * 45).toFixed(1)}px, 0)`;
-
-        // --- АКТ 4: Ночной дождь 3D-наклон + кинетические ленты ---
-        const p4 = actProgress(act4);
-        const rotX = lerp(10, -6, p4);
-        const sc4 = lerp(1.16, 1.0, easeInOut(clamp(p4 * 1.4, 0, 1)));
-        rainWrap.style.transform = `rotateX(${rotX.toFixed(2)}deg) scale(${sc4.toFixed(3)})`;
-
-        const shift1 = -p4 * 380;
-        const shift2 = p4 * 320 - 240;
-        const shift3 = -p4 * 460 + 60;
-        mq1.style.transform = `translate3d(${shift1.toFixed(1)}px, 0, 0)`;
-        mq2.style.transform = `translate3d(${shift2.toFixed(1)}px, 0, 0)`;
-        mq3.style.transform = `translate3d(${shift3.toFixed(1)}px, 0, 0)`;
-
-        // --- АКТ 5: Туман + ЭЛТ-схлопывание ---
-        const p5 = actProgress(act5);
-        fog1.style.transform = `scale(${(1.02 + p5 * 0.24).toFixed(3)})`;
-        fog2.style.transform = `scale(${(1.18 - p5 * 0.16).toFixed(3)}) translateY(${(p5 * 24).toFixed(1)}px)`;
-
-        const shut5 = easeInOut(clamp((p5 - 0.38) / 0.52, 0, 1));
-        crtTop.style.transform = `translateY(${(-100 + shut5 * 99.6).toFixed(2)}%)`;
-        crtBot.style.transform = `translateY(${(100 - shut5 * 99.6).toFixed(2)}%)`;
-        crtLine.style.opacity = String(shut5 > 0.72 ? (shut5 - 0.72) * 3.5 : 0);
-
-        const showRew = clamp((p5 - 0.78) / 0.18, 0, 1);
-        rewindBtn.style.opacity = String(showRew);
-        rewindBtn.classList.toggle("ready", showRew > 0.5);
-
-        requestAnimationFrame(animate);
       }
 
-      requestAnimationFrame(animate);
+      /* ================= 6. ГЛАВНЫЙ ЦИКЛ (ОГРАНИЧЕН ПО ВРЕМЕНИ ДЛЯ 60/120Hz) ================= */
+      mountSlots();
+      let lastLoFi = 0;
+      let lastEye = 0;
+
+      function loop(now) {
+        updateScrollPhysics();
+
+        // 16 FPS для фонового глитча и CCTV-слотов — рваный аналоговый ритм
+        if (now - lastLoFi > 62) {
+          renderVoid(scrollVel);
+          renderFallbacks(now);
+          lastLoFi = now;
+        }
+
+        // 28 FPS для глаз — резкие саккады, низкая нагрузка на телефон
+        if (now - lastEye > 35) {
+          eyes.forEach(e => drawEye(e, now));
+          lastEye = now;
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
     })();
   </script>
 
-  <!-- ================= НАСТОЯЩАЯ СКРЕПКА (CLIPPY.JS ЧЕРЕЗ CDN) ================= -->
+  <!-- СКРЕПКА ВНУТРИ ФОНОВОГО СЛОЯ СТРАНИЦЫ -->
   <script type="module">
     try {
       const { initAgent } = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/index.mjs");
@@ -1264,44 +894,21 @@
       const agent = await initAgent(agents.Clippy);
       agent.show();
 
+      const anchor = document.getElementById("clippy-anchor");
       const el = document.querySelector(".clippy");
-      const placeClippy = () => {
-        if (!el) return;
-        const x = Math.max(12, window.innerWidth - 118);
-        const y = Math.max(60, window.innerHeight - 118);
-        agent.moveTo(x, y);
-      };
-      setTimeout(placeClippy, 450);
-
-      const phrases = [
-        "0x0000",
-        "NO SIGNAL",
-        "???",
-        "DON'T FIX IT",
-        "LOOK BEHIND",
-        "404"
-      ];
-
-      // Сама периодически прыгает, оглядывается и стучит по стеклу
-      setInterval(() => {
-        if (Math.random() < 0.75) {
-          agent.animate();
-        }
-      }, 7500);
-
-      // Реакция на нажатие пальцем
-      if (el) {
-        el.addEventListener("pointerdown", e => {
-          e.stopPropagation();
+      if (anchor && el) {
+        // Пересаживаем Скрепку внутрь скроллящегося фона (под передние обломки)
+        anchor.appendChild(el);
+        setInterval(() => {
+          if (Math.random() < 0.65) agent.animate();
+        }, 6200);
+        el.addEventListener("pointerdown", () => {
           agent.stopCurrent();
           agent.animate();
-          if (Math.random() < 0.65) {
-            agent.speak(phrases[Math.floor(Math.random() * phrases.length)]);
-          }
         });
       }
     } catch {
-      // Если CDN недоступен в сети гостя — сайт работает без ошибок
+      // Если CDN недоступен — тихо пропускаем
     }
   </script>
 </body>
