@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>⠀</title>
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#030304" />
   <style>
     * {
       box-sizing: border-box;
@@ -16,221 +16,216 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      background: #000000;
-      color: #d4d6d2;
+      background: #030304;
+      color: #d0d3ce;
       overflow-x: clip;
       font-family: "Courier New", Consolas, monospace;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
     html::-webkit-scrollbar, body::-webkit-scrollbar {
       display: none;
     }
 
-    /* ================= ИНДИКАТОР ВЫСОТЫ: ГОРИЗОНТАЛЬНЫЙ, СЛЕВА СВЕРХУ, БЕЗ БЛЮРА ================= */
+    /* Горизонтальный индикатор высоты: слева сверху, полупрозрачный, без блюра */
     #depth-hud {
       position: fixed;
       top: 12px;
-      left: 12px;
-      z-index: 50;
+      left: 14px;
+      z-index: 80;
       pointer-events: none;
       user-select: none;
       display: flex;
       align-items: baseline;
       gap: 10px;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       color: rgba(235, 238, 232, 0.42);
       mix-blend-mode: difference;
     }
-    #depth-hud .meta {
-      font-size: 10px;
+    #depth-hud .pct {
+      font-size: 11px;
       font-weight: 400;
+      opacity: 0.72;
       letter-spacing: 0.14em;
-      opacity: 0.65;
     }
 
-    /* ================= ОСНОВНОЕ ПОЛОТНО ================= */
-    #world {
+    /* Тонкое аналоговое зерно без нагрузки на GPU */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      pointer-events: none;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Еле заметная тонкая виньетка по краям экрана, без вертикальных полос */
+    .ambient-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 82% 78% at 50% 50%,
+        rgba(3, 3, 4, 0) 42%,
+        rgba(0, 0, 0, 0.58) 100%
+      );
+    }
+
+    /* Основное безразмерное пространство без сетки и колонок */
+    #void-space {
       position: relative;
       width: 100%;
-      min-height: 360dvh;
-      background: #000000;
-      overflow-x: clip;
+      height: 390dvh;
+      background: #030304;
+      overflow: hidden;
+      touch-action: pan-y;
     }
 
-    /* ================= ПЕРИФЕРИЯ (ТОЛЬКО ЛЕВЫЙ И ПРАВЫЙ КРАЯ) ================= */
-    #periphery {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    .edge-item {
+    /* Базовый свободно висящий фрагмент реальности */
+    .shard {
       position: absolute;
       overflow: hidden;
-      background: #000000;
+      background: transparent;
       will-change: transform, opacity;
+      user-select: none;
     }
 
-    .edge-item img {
+    .shard img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
       opacity: 0;
-      transition: opacity 0.28s linear;
-      user-select: none;
+      transition: opacity 0.35s ease-out;
       -webkit-user-drag: none;
+      pointer-events: none;
     }
-
-    .edge-item img.ready {
+    .shard img.loaded {
       opacity: 1;
     }
 
-    /* Кратковременный провал экспозиции при смене кадра из пула (без неона) */
-    .edge-item.dip img {
-      opacity: 0.12 !important;
-      filter: contrast(2.1) brightness(0.45) !important;
+    /* 3 плоскости глубины: края нависают, центр уходит в тёмную глубину (не пустой) */
+    .plane-edge {
+      z-index: 24;
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.78);
+    }
+    .plane-mid {
+      z-index: 14;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.82);
+    }
+    .plane-core {
+      z-index: 6;
+      pointer-events: none;
     }
 
-    /* --- ОСМЫСЛЕННАЯ ЦВЕТОКОРРЕКЦИЯ ПО ЗОНАМ --- */
-    /* 1. Глаза и порог: холодный серебристый ч/б, высокая фактура */
-    .grade-eyes img {
-      filter: grayscale(0.88) contrast(1.42) brightness(0.76);
+    /* Органические и рваные вырезы (ломают прямоугольную геометрию сайта) */
+    .cut-step-a {
+      clip-path: polygon(
+        0% 6%, 18% 6%, 18% 0%, 100% 0%,
+        100% 82%, 86% 82%, 86% 100%, 0% 100%
+      );
     }
-    /* 2. ЛЭП и небо: плотный свинцовый контраст */
-    .grade-threshold img {
-      filter: grayscale(0.72) contrast(1.36) brightness(0.70);
+    .cut-step-b {
+      clip-path: polygon(
+        0% 0%, 78% 0%, 78% 12%, 100% 12%,
+        100% 100%, 24% 100%, 24% 88%, 0% 88%
+      );
     }
-    /* 3. Коридоры и старое железо: тусклый люминесцентный сдвиг */
-    .grade-corridor img {
-      filter: grayscale(0.55) sepia(0.24) hue-rotate(58deg) contrast(1.32) brightness(0.66);
+    .cut-tear {
+      clip-path: polygon(
+        0% 0%, 100% 0%, 100% 62%, 88% 62%,
+        88% 76%, 96% 76%, 96% 100%, 12% 100%,
+        12% 84%, 0% 84%
+      );
     }
-    /* 4. Бетон и ЭЛТ: жёсткий архивный ксерокс */
-    .grade-hardware img {
-      filter: grayscale(0.92) contrast(1.52) brightness(0.64);
+    .cut-soft {
+      -webkit-mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 54%, transparent 100%);
+      mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 54%, transparent 100%);
     }
-    /* 5. Глубина: недодержка, кадры едва выходят из тьмы */
+    .cut-feather-r {
+      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 62%, transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0%, #000 62%, transparent 100%);
+    }
+    .cut-feather-l {
+      -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 62%, transparent 100%);
+      mask-image: linear-gradient(270deg, #000 0%, #000 62%, transparent 100%);
+    }
+
+    /* Осмысленная цветокоррекция по типам объектов */
+    .grade-cold img {
+      filter: saturate(0.32) contrast(1.28) brightness(0.76);
+    }
+    .grade-sodium img {
+      filter: saturate(0.46) sepia(0.28) hue-rotate(36deg) contrast(1.32) brightness(0.68);
+    }
+    .grade-xerox img {
+      filter: grayscale(0.95) contrast(1.52) brightness(0.68);
+    }
+    .grade-bsod img {
+      filter: grayscale(1) sepia(1) hue-rotate(196deg) saturate(5.2) contrast(1.36) brightness(0.74);
+    }
     .grade-deep img {
-      filter: saturate(0.22) contrast(1.48) brightness(0.56);
+      filter: saturate(0.18) contrast(1.18) brightness(0.32);
+    }
+    .grade-deep-cold img {
+      filter: grayscale(0.85) contrast(1.25) brightness(0.26);
     }
 
-    /* Мягкое растворение верхнего и нижнего края каждого обломка в черноту */
-    .edge-item::after {
+    /* Короткий сбой сигнала / провал экспозиции при смене кадра или тапе */
+    .shard.glitch-hit img {
+      filter: contrast(2.4) brightness(1.35) saturate(0.1) !important;
+      transform: translate3d(4px, 0, 0) scale(1.03);
+    }
+    .shard.glitch-blue img {
+      filter: grayscale(1) sepia(1) hue-rotate(195deg) saturate(6.5) contrast(1.6) !important;
+      transform: translate3d(-4px, 1px, 0);
+    }
+
+    /* Тончайшие красные координатные рамки (отсылка к ЛЭП, без текста и коробок) */
+    .wire-trace {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      border: 1px solid rgba(235, 22, 34, 0.52);
+      will-change: transform, opacity;
+    }
+    .wire-trace::before {
       content: "";
       position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(
-        180deg,
-        #000000 0%,
-        transparent 18%,
-        transparent 82%,
-        #000000 100%
-      );
+      top: 50%;
+      left: -26vw;
+      right: -26vw;
+      height: 1px;
+      background: rgba(235, 22, 34, 0.16);
+    }
+    .wire-trace.blink {
+      animation: traceFlicker 4.4s steps(2) infinite;
+    }
+    @keyframes traceFlicker {
+      0%, 84%, 100% { opacity: 0.72; }
+      86% { opacity: 0.12; }
+      89% { opacity: 0.92; }
+      92% { opacity: 0.2; }
     }
 
-    /* ================= ЧЁРНЫЙ ЦЕНТРАЛЬНЫЙ КОРИДОР (СЪЕДАЕТ ВНУТРЕННИЕ КРАЯ ФОТО) ================= */
-    #center-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      background: linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 0.08) 0%,
-        rgba(0, 0, 0, 0.42) 19%,
-        rgba(0, 0, 0, 0.92) 30%,
-        #000000 37%,
-        #000000 63%,
-        rgba(0, 0, 0, 0.92) 70%,
-        rgba(0, 0, 0, 0.42) 81%,
-        rgba(0, 0, 0, 0.08) 100%
-      );
-    }
-
-    /* Тонкое аналоговое зерно поверх краёв (не мешает центру) */
-    .subtle-grain {
-      position: fixed;
-      inset: -8%;
-      width: 116%;
-      height: 116%;
-      z-index: 40;
-      pointer-events: none;
-      opacity: 0.055;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* ================= ЦЕНТРАЛЬНЫЙ КОНТЕЙНЕР ПОД БУДУЩИЙ АРХИВ И ШАПКУ ================= */
-    #archive-core {
-      position: relative;
-      z-index: 20;
-      width: min(56vw, 420px);
-      min-height: 360dvh;
-      margin: 0 auto;
-      padding: 68px 10px 80px;
-      border-left: 1px solid rgba(255, 255, 255, 0.045);
-      border-right: 1px solid rgba(255, 255, 255, 0.045);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    /* Тихая заготовка под будущую шапку */
-    #archive-header-slot {
-      width: 100%;
-      min-height: 36px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      color: rgba(255, 255, 255, 0.24);
-      user-select: none;
-    }
-
-    /* Чистая центральная ось (сюда позже встанут твои фотокарточки) */
-    #archive-body-slot {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-      align-items: center;
-      padding: 18dvh 0;
-    }
-
-    .axis-mark {
-      width: 1px;
-      height: 44px;
-      background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.12), transparent);
-    }
-
-    /* ================= СКРЕПКА СЛЕВА (АВТОНОМНАЯ, НЕ КЛИКАЕТСЯ, НЕ МЕШАЕТ СКРОЛЛУ) ================= */
-    #clippy-left {
-      position: fixed;
-      left: 2px;
-      bottom: 14dvh;
-      z-index: 15;
+    /* СКРЕПКА СТРОГО СЛЕВА: автономная, не перехватывает клики, не мешает скроллу */
+    .clippy {
+      position: fixed !important;
+      left: 6px !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: 13dvh !important;
+      z-index: 45 !important;
       pointer-events: none !important;
-      transform: scale(0.76);
-      transform-origin: bottom left;
-      opacity: 0.56;
-      filter: grayscale(0.5) contrast(1.18) brightness(0.78);
-    }
-
-    #clippy-left .clippy {
-      position: relative !important;
-      top: 0 !important;
-      left: 0 !important;
-      margin: 0 !important;
-      pointer-events: none !important;
+      transform: scale(0.72) !important;
+      transform-origin: bottom left !important;
+      opacity: 0.62 !important;
+      filter: grayscale(0.45) contrast(1.18) brightness(0.78) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85)) !important;
       image-rendering: pixelated;
     }
-
     .clippy-balloon {
       display: none !important;
     }
@@ -238,100 +233,103 @@
 </head>
 <body>
 
-  <!-- Горизонтальный индикатор прокрутки слева сверху, без блюра -->
   <div id="depth-hud" aria-hidden="true">
     <span id="depth-px">0000</span>
-    <span class="meta" id="depth-pct">00%</span>
-    <span class="meta" id="pool-count"></span>
+    <span class="pct" id="depth-pct">00%</span>
   </div>
 
-  <!-- Зерно плёнки -->
-  <div class="subtle-grain" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="ambient-vignette" aria-hidden="true"></div>
 
-  <!-- Скрепка строго слева, автономная, вне кликов -->
-  <div id="clippy-left" aria-hidden="true"></div>
-
-  <div id="world">
-    <!-- Боковые реальные фотофрагменты (только периферия) -->
-    <div id="periphery" aria-hidden="true"></div>
-
-    <!-- Чёрный центральный коридор, растворяющий внутренние края фото -->
-    <div id="center-veil" aria-hidden="true"></div>
-
-    <!-- Чистый центральный контейнер под будущую шапку и твои фотокарточки -->
-    <main id="archive-core">
-      <header id="archive-header-slot">
-        <span>ARCHIVE</span>
-        <span>00</span>
-      </header>
-      <div id="archive-body-slot">
-        <div class="axis-mark"></div>
-        <div class="axis-mark"></div>
-        <div class="axis-mark"></div>
-      </div>
-    </main>
-  </div>
+  <main id="void-space"></main>
 
   <script>
     (() => {
       const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const space = document.getElementById("void-space");
+      const depthPx = document.getElementById("depth-px");
+      const depthPct = document.getElementById("depth-pct");
 
-      /* =====================================================================
-         1. АРХИТЕКТУРА ПЕРИФЕРИЙНЫХ СЛОТОВ (ТОЛЬКО ЛЕВЫЙ И ПРАВЫЙ КРАЯ)
-         Каждому слоту назначена своя смысловая зона и цветокоррекция.
-         ===================================================================== */
-      const SLOTS_SPEC = [
-        // Верхняя зона (0–105 dvh): глаза + ЛЭП/пасмурное небо
-        { side: "left",  top: 4,   w: 36, h: 25, zone: "eyes",      speed: -0.09 },
-        { side: "right", top: 10,  w: 39, h: 31, zone: "threshold", speed:  0.08 },
-        { side: "left",  top: 32,  w: 34, h: 28, zone: "threshold", speed:  0.07 },
-        { side: "right", top: 44,  w: 35, h: 22, zone: "eyes",      speed: -0.10 },
-        { side: "left",  top: 63,  w: 40, h: 32, zone: "corridor",  speed: -0.07 },
-        { side: "right", top: 70,  w: 36, h: 29, zone: "threshold", speed:  0.09 },
+      /* =========================================================================
+         1. КОМПОЗИЦИЯ БЕЗ СЕТКИ: 36 СВОБОДНО НАВИСАЮЩИХ ФРАГМЕНТОВ НА 3 ГЛУБИНАХ
+         - plane: "edge" — крупные нависающие объекты слева/справа с рваными краями
+         - plane: "mid"  — промежуточные объекты, ломающие любую вертикальную границу
+         - plane: "core" — маленькие, тёмные, далёкие объекты в глубине центра
+         ========================================================================= */
+      const LAYOUT = [
+        // --- Верхний слой (0–95 dvh) ---
+        { plane: "edge", top: 3,   left: -10, w: 54, h: 29, cat: "pylon",     grade: "grade-cold",      cut: "cut-step-a",    speed: -0.11 },
+        { plane: "core", top: 14,  left: 34,  w: 28, h: 17, cat: "clouds",    grade: "grade-deep",      cut: "cut-soft",      speed:  0.04 },
+        { plane: "edge", top: 18,  left: 58,  w: 52, h: 33, cat: "clouds",    grade: "grade-bsod",      cut: "cut-step-b",    speed:  0.10 },
+        { plane: "mid",  top: 39,  left: 16,  w: 38, h: 21, cat: "hallway",   grade: "grade-sodium",    cut: "cut-feather-r", speed: -0.06 },
+        { plane: "edge", top: 48,  left: -8,  w: 48, h: 31, cat: "brutalist", grade: "grade-xerox",     cut: "cut-tear",      speed:  0.09 },
+        { plane: "core", top: 58,  left: 39,  w: 25, h: 19, cat: "road",      grade: "grade-deep-cold", cut: "cut-soft",      speed: -0.03 },
+        { plane: "edge", top: 65,  left: 60,  w: 49, h: 27, cat: "pylon",     grade: "grade-cold",      cut: "cut-feather-l", speed: -0.10 },
+        { plane: "mid",  top: 83,  left: 44,  w: 36, h: 22, cat: "crt",       grade: "grade-xerox",     cut: "cut-step-a",    speed:  0.07 },
 
-        // Средняя зона (105–235 dvh): пустые коридоры, бетон, старое железо, редкие глаза
-        { side: "left",  top: 98,  w: 38, h: 34, zone: "hardware",  speed:  0.08 },
-        { side: "right", top: 104, w: 41, h: 30, zone: "corridor",  speed: -0.08 },
-        { side: "left",  top: 134, w: 33, h: 23, zone: "eyes",      speed: -0.11 },
-        { side: "right", top: 138, w: 37, h: 33, zone: "hardware",  speed:  0.07 },
-        { side: "left",  top: 162, w: 40, h: 31, zone: "corridor",  speed:  0.09 },
-        { side: "right", top: 174, w: 38, h: 29, zone: "corridor",  speed: -0.09 },
-        { side: "left",  top: 196, w: 36, h: 30, zone: "hardware",  speed: -0.07 },
-        { side: "right", top: 206, w: 35, h: 24, zone: "eyes",      speed:  0.10 },
+        // --- Второй слой (95–195 dvh) ---
+        { plane: "core", top: 96,  left: 26,  w: 30, h: 16, cat: "garage",    grade: "grade-deep",      cut: "cut-soft",      speed:  0.03 },
+        { plane: "edge", top: 102, left: -12, w: 56, h: 32, cat: "hallway",   grade: "grade-sodium",    cut: "cut-step-b",    speed: -0.11 },
+        { plane: "edge", top: 114, left: 62,  w: 46, h: 34, cat: "crossing",  grade: "grade-xerox",     cut: "cut-tear",      speed:  0.11 },
+        { plane: "mid",  top: 132, left: 22,  w: 40, h: 19, cat: "clouds",    grade: "grade-bsod",      cut: "cut-step-a",    speed: -0.07 },
+        { plane: "core", top: 146, left: 46,  w: 26, h: 18, cat: "tunnel",    grade: "grade-deep-cold", cut: "cut-soft",      speed:  0.04 },
+        { plane: "edge", top: 152, left: -7,  w: 47, h: 28, cat: "crt",       grade: "grade-cold",      cut: "cut-feather-r", speed:  0.10 },
+        { plane: "edge", top: 164, left: 55,  w: 55, h: 30, cat: "brutalist", grade: "grade-xerox",     cut: "cut-step-b",    speed: -0.09 },
+        { plane: "core", top: 179, left: 31,  w: 28, h: 15, cat: "pylon",     grade: "grade-deep",      cut: "cut-soft",      speed: -0.04 },
+        { plane: "mid",  top: 188, left: 10,  w: 42, h: 23, cat: "night",     grade: "grade-sodium",    cut: "cut-tear",      speed:  0.06 },
 
-        // Нижняя зона (235–350 dvh): туман, ночные улицы, тоннели
-        { side: "left",  top: 230, w: 41, h: 34, zone: "deep",      speed:  0.08 },
-        { side: "right", top: 236, w: 39, h: 32, zone: "hardware",  speed: -0.08 },
-        { side: "left",  top: 266, w: 37, h: 30, zone: "corridor",  speed: -0.09 },
-        { side: "right", top: 272, w: 42, h: 35, zone: "deep",      speed:  0.07 },
-        { side: "left",  top: 298, w: 36, h: 23, zone: "eyes",      speed:  0.09 },
-        { side: "right", top: 308, w: 38, h: 31, zone: "deep",      speed: -0.08 },
-        { side: "left",  top: 324, w: 40, h: 32, zone: "deep",      speed: -0.07 },
-        { side: "right", top: 334, w: 36, h: 26, zone: "threshold", speed:  0.06 }
+        // --- Третий слой (195–295 dvh) ---
+        { plane: "edge", top: 204, left: 59,  w: 50, h: 31, cat: "garage",    grade: "grade-sodium",    cut: "cut-feather-l", speed:  0.10 },
+        { plane: "core", top: 218, left: 37,  w: 27, h: 18, cat: "crossing",  grade: "grade-deep-cold", cut: "cut-soft",      speed:  0.03 },
+        { plane: "edge", top: 223, left: -11, w: 53, h: 33, cat: "road",      grade: "grade-cold",      cut: "cut-step-a",    speed: -0.10 },
+        { plane: "mid",  top: 242, left: 41,  w: 39, h: 20, cat: "tunnel",    grade: "grade-xerox",     cut: "cut-step-b",    speed: -0.06 },
+        { plane: "edge", top: 256, left: -6,  w: 45, h: 26, cat: "crossing",  grade: "grade-bsod",      cut: "cut-tear",      speed:  0.09 },
+        { plane: "core", top: 268, left: 29,  w: 32, h: 17, cat: "hallway",   grade: "grade-deep",      cut: "cut-soft",      speed: -0.03 },
+        { plane: "edge", top: 274, left: 57,  w: 52, h: 32, cat: "night",     grade: "grade-cold",      cut: "cut-step-a",    speed: -0.11 },
+        { plane: "mid",  top: 292, left: 14,  w: 37, h: 22, cat: "crt",       grade: "grade-sodium",    cut: "cut-feather-r", speed:  0.07 },
+
+        // --- Нижний слой (295–385 dvh) ---
+        { plane: "core", top: 306, left: 43,  w: 26, h: 18, cat: "brutalist", grade: "grade-deep-cold", cut: "cut-soft",      speed:  0.04 },
+        { plane: "edge", top: 312, left: -10, w: 54, h: 30, cat: "tunnel",    grade: "grade-xerox",     cut: "cut-step-b",    speed: -0.10 },
+        { plane: "edge", top: 324, left: 61,  w: 48, h: 29, cat: "pylon",     grade: "grade-cold",      cut: "cut-tear",      speed:  0.10 },
+        { plane: "core", top: 339, left: 32,  w: 29, h: 16, cat: "night",     grade: "grade-deep",      cut: "cut-soft",      speed: -0.03 },
+        { plane: "mid",  top: 348, left: 45,  w: 38, h: 21, cat: "road",      grade: "grade-sodium",    cut: "cut-feather-l", speed: -0.07 },
+        { plane: "edge", top: 356, left: -8,  w: 50, h: 28, cat: "garage",    grade: "grade-xerox",     cut: "cut-step-a",    speed:  0.08 }
       ];
 
-      /* =====================================================================
-         2. СБОР ПУЛА ИЗ ~200–300 РЕАЛЬНЫХ АРХИВНЫХ ФОТО (WIKIMEDIA COMMONS)
-         Если в репозитории появится твой media.json — сайт возьмёт фото оттуда.
-         ===================================================================== */
-      const WIKI_QUERIES = {
-        eyes:      "filetype:bitmap human eye macro iris",
-        threshold: "filetype:bitmap electricity pylon fog overcast wires",
-        corridor:  "filetype:bitmap abandoned corridor hallway dark",
-        hardware:  "filetype:bitmap oscilloscope crt monitor brutalist concrete",
-        deep:      "filetype:bitmap fog night street subway tunnel empty"
+      // Тонкие красные координатные рамки поверх отдельных нависающих узлов
+      const TRACES = [
+        { top: 11,  left: 6,  w: 34, h: 14, speed: -0.14 },
+        { top: 71,  left: 52, w: 40, h: 16, speed:  0.12 },
+        { top: 168, left: 48, w: 36, h: 13, speed: -0.13 },
+        { top: 279, left: 46, w: 42, h: 15, speed:  0.13 },
+        { top: 330, left: 10, w: 32, h: 12, speed: -0.12 }
+      ];
+
+      /* =========================================================================
+         2. 10 РЕАЛЬНЫХ АРХИВНЫХ КАТЕГОРИЙ (БЕЗ ГЛАЗ, БЕЗ СТОКОВОГО МУСОРА)
+         Короткие 2-словные запросы дают 250–350 подлинных фотографий и грузятся поточно.
+         ========================================================================= */
+      const QUERIES = {
+        pylon:     "filetype:bitmap electricity pylon",
+        hallway:   "filetype:bitmap abandoned corridor",
+        brutalist: "filetype:bitmap brutalist concrete",
+        road:      "filetype:bitmap foggy road",
+        night:     "filetype:bitmap night rain street",
+        tunnel:    "filetype:bitmap subway tunnel",
+        clouds:    "filetype:bitmap overcast clouds",
+        garage:    "filetype:bitmap parking garage",
+        crt:       "filetype:bitmap crt monitor",
+        crossing:  "filetype:bitmap pedestrian crossing"
       };
 
-      const BAD_TITLE = /diagram|chart|map|logo|flag|coat_of_arms|icon|drawing|sketch|painting|illustration|stamp|coin|book|page|poster|svg/i;
+      const EXCLUDE = /diagram|chart|map|logo|flag|coat|icon|drawing|sketch|painting|illustration|stamp|coin|book|page|poster|svg|eye|iris|pupil|cornea|portrait|selfie|wedding|cat|dog|flower|bird|insect|food|cake/i;
 
-      const pools = {
-        eyes: [],
-        threshold: [],
-        corridor: [],
-        hardware: [],
-        deep: [],
-        all: []
-      };
+      const pools = {};
+      const allUrls = [];
+      const seenUrls = new Set();
+
+      Object.keys(QUERIES).forEach(k => { pools[k] = []; });
 
       function shuffle(arr) {
         for (let i = arr.length - 1; i > 0; i--) {
@@ -341,243 +339,293 @@
         return arr;
       }
 
-      async function fetchWikiCategory(zone, query) {
+      async function fetchCategory(cat, query) {
         const url =
           "https://commons.wikimedia.org/w/api.php?action=query" +
           "&generator=search&gsrnamespace=6&gsrlimit=50" +
           "&gsrsearch=" + encodeURIComponent(query) +
-          "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=420" +
+          "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=400" +
           "&format=json&origin=*";
 
         const res = await fetch(url);
         if (!res.ok) return [];
         const data = await res.json();
         const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+        const found = [];
 
-        const urls = [];
         for (const p of pages) {
-          if (BAD_TITLE.test(p.title || "")) continue;
+          if (EXCLUDE.test(p.title || "")) continue;
           const info = p.imageinfo?.[0];
-          if (!info) continue;
-          // Только настоящие фотографии (JPEG), не схемы и не иконки
-          if (info.mime !== "image/jpeg") continue;
-          if ((info.width || 0) < 400 || (info.height || 0) < 300) continue;
+          if (!info || info.mime !== "image/jpeg") continue;
+          const w = info.width || 0;
+          const h = info.height || 0;
+          if (w < 400 || h < 300) continue;
+          const ratio = w / h;
+          if (ratio < 0.45 || ratio > 2.35) continue;
           const src = info.thumburl || info.url;
-          if (src) urls.push(src);
+          if (src && !seenUrls.has(src)) {
+            seenUrls.add(src);
+            found.push(src);
+          }
         }
-        return shuffle(urls);
+        return shuffle(found);
       }
 
-      async function loadImagePools() {
-        // 1) Приоритет: твой локальный media.json, если зальёшь его в репозиторий
-        try {
-          const localRes = await fetch("media.json", { cache: "no-store" });
-          if (localRes.ok) {
-            const localData = await localRes.json();
-            let total = 0;
-            for (const key of ["eyes", "threshold", "corridor", "hardware", "deep"]) {
-              if (Array.isArray(localData[key]) && localData[key].length) {
-                pools[key] = shuffle([...localData[key]]);
-                pools.all.push(...pools[key]);
-                total += pools[key].length;
-              }
-            }
-            if (Array.isArray(localData.all) && localData.all.length) {
-              pools.all.push(...shuffle([...localData.all]));
-              total = pools.all.length;
-            }
-            if (total > 0) return total;
-          }
-        } catch {}
+      /* =========================================================================
+         3. ПОСТРОЕНИЕ DOM И ПОТОКОВОЕ ЗАПОЛНЕНИЕ (БЫСТРЫЙ СТАРТ НА МОБИЛКЕ)
+         ========================================================================= */
+      const shards = [];
+      const movers = [];
 
-        // 2) Автоматический сбор ~200–300 реальных фото из Wikimedia Commons
-        const entries = Object.entries(WIKI_QUERIES);
-        const results = await Promise.allSettled(
-          entries.map(([zone, q]) => fetchWikiCategory(zone, q))
-        );
+      function buildScene() {
+        const frag = document.createDocumentFragment();
 
-        results.forEach((r, idx) => {
-          const zone = entries[idx][0];
-          if (r.status === "fulfilled" && r.value.length) {
-            pools[zone] = r.value;
-            pools.all.push(...r.value);
+        LAYOUT.forEach((cfg, idx) => {
+          const el = document.createElement("div");
+          el.className = `shard plane-${cfg.plane} ${cfg.grade} ${cfg.cut}`;
+          el.style.top = `${cfg.top}dvh`;
+          el.style.left = `${cfg.left}vw`;
+          el.style.width = `${cfg.w}vw`;
+          el.style.height = `${cfg.h}dvh`;
+
+          const img = document.createElement("img");
+          img.alt = "";
+          img.decoding = "async";
+          img.loading = cfg.top < 110 ? "eager" : "lazy";
+          img.addEventListener("load", () => img.classList.add("loaded"));
+          img.addEventListener("error", () => {
+            // Тихая переподстановка, если отдельный файл не отдался
+            const altSrc = pickUrl(cfg.cat, img.src);
+            if (altSrc && altSrc !== img.src) img.src = altSrc;
+          });
+
+          el.appendChild(img);
+
+          // Мягкая реакция на тап по нависающим обломкам (без блокировки скролла)
+          if (cfg.plane !== "core") {
+            el.addEventListener("click", () => {
+              const next = pickUrl(cfg.cat, shardObj.src);
+              if (!next) return;
+              swapWithPreload(shardObj, next, true);
+            });
           }
+
+          const shardObj = { el, img, cfg, src: "", filled: false, idx };
+          shards.push(shardObj);
+          movers.push({ el, speed: cfg.speed });
+          frag.appendChild(el);
         });
-        shuffle(pools.all);
-        return pools.all.length;
+
+        TRACES.forEach(t => {
+          const tr = document.createElement("div");
+          tr.className = "wire-trace blink";
+          tr.style.top = `${t.top}dvh`;
+          tr.style.left = `${t.left}vw`;
+          tr.style.width = `${t.w}vw`;
+          tr.style.height = `${t.h}dvh`;
+          movers.push({ el: tr, speed: t.speed });
+          frag.appendChild(tr);
+        });
+
+        space.appendChild(frag);
       }
 
-      function pickFromZone(zone, currentSrc = "") {
-        const list = pools[zone].length ? pools[zone] : pools.all;
+      function pickUrl(cat, currentSrc = "") {
+        const list = pools[cat]?.length ? pools[cat] : allUrls;
         if (!list.length) return null;
-        for (let tries = 0; tries < 6; tries++) {
-          const candidate = list[Math.floor(Math.random() * list.length)];
-          if (candidate !== currentSrc) return candidate;
+        for (let i = 0; i < 6; i++) {
+          const u = list[Math.floor(Math.random() * list.length)];
+          if (u !== currentSrc) return u;
         }
         return list[0];
       }
 
-      /* =====================================================================
-         3. СОЗДАНИЕ ПЕРИФЕРИЙНЫХ СЛОТОВ И ТИХАЯ РОТАЦИЯ КАДРОВ ИЗ ПУЛА
-         ===================================================================== */
-      const periphery = document.getElementById("periphery");
-      const slotNodes = [];
-
-      function buildEdgeSlots() {
-        SLOTS_SPEC.forEach((spec, i) => {
-          const el = document.createElement("div");
-          el.className = `edge-item grade-${spec.zone}`;
-          el.style.top = `${spec.top}dvh`;
-          el.style.width = `${spec.w}vw`;
-          el.style.height = `${spec.h}dvh`;
-
-          // Обрывистый срез за внешний край экрана
-          const bleed = 4 + (i % 4) * 2;
-          if (spec.side === "left") {
-            el.style.left = `-${bleed}vw`;
-          } else {
-            el.style.right = `-${bleed}vw`;
-          }
-
-          const img = document.createElement("img");
-          img.alt = "";
-          img.loading = "lazy";
-          img.decoding = "async";
-          img.addEventListener("load", () => img.classList.add("ready"));
-          img.addEventListener("error", () => img.classList.remove("ready"));
-
-          el.appendChild(img);
-          periphery.appendChild(el);
-          slotNodes.push({ el, img, spec, src: "" });
-        });
-      }
-
-      function populateSlots() {
-        slotNodes.forEach(node => {
-          const next = pickFromZone(node.spec.zone);
-          if (next) {
-            node.src = next;
-            node.img.src = next;
-          }
-        });
-      }
-
-      // Периодически тихо меняем 1 кадр на периферии из видимой зоны (работает со всем пулом ~250 фото)
-      function startPeripheralCycle() {
-        function cycleOne() {
-          const vh = window.innerHeight;
-          const visible = slotNodes.filter(n => {
-            const r = n.el.getBoundingClientRect();
-            return r.bottom > -80 && r.top < vh + 80;
-          });
-          if (visible.length && pools.all.length > 10) {
-            const target = visible[Math.floor(Math.random() * visible.length)];
-            const next = pickFromZone(target.spec.zone, target.src);
-            if (next) {
-              target.el.classList.add("dip");
-              setTimeout(() => {
-                target.src = next;
-                target.img.src = next;
-                setTimeout(() => target.el.classList.remove("dip"), 120);
-              }, 95);
+      function fillPendingForCategory(cat) {
+        for (const s of shards) {
+          if (!s.filled && s.cfg.cat === cat) {
+            const u = pickUrl(cat);
+            if (u) {
+              s.filled = true;
+              s.src = u;
+              s.img.src = u;
             }
           }
-          setTimeout(cycleOne, 1900 + Math.random() * 2400);
         }
-        setTimeout(cycleOne, 2600);
       }
 
-      /* =====================================================================
-         4. СКРОЛЛ-ФИЗИКА И ГОРИЗОНТАЛЬНЫЙ HUD СЛЕВА СВЕРХУ
-         ===================================================================== */
-      const depthPx = document.getElementById("depth-px");
-      const depthPct = document.getElementById("depth-pct");
-      const poolCount = document.getElementById("pool-count");
+      function fillAnyRemaining() {
+        for (const s of shards) {
+          if (!s.filled) {
+            const u = pickUrl(s.cfg.cat);
+            if (u) {
+              s.filled = true;
+              s.src = u;
+              s.img.src = u;
+            }
+          }
+        }
+      }
 
-      function updateOnScroll() {
+      // Бесшовная замена кадра с предзагрузкой и коротким оптическим сбоем
+      function swapWithPreload(shard, nextUrl, strong = false) {
+        const pre = new Image();
+        pre.decoding = "async";
+        pre.onload = () => {
+          const cls = (strong || Math.random() < 0.25) ? "glitch-blue" : "glitch-hit";
+          shard.el.classList.add(cls);
+          setTimeout(() => {
+            shard.src = nextUrl;
+            shard.img.src = nextUrl;
+            shard.img.classList.add("loaded");
+            setTimeout(() => shard.el.classList.remove(cls), 95);
+          }, 70);
+        };
+        pre.src = nextUrl;
+      }
+
+      async function bootMediaStream() {
+        // Если когда-то добавишь свой локальный media.json — подхватится первым
+        try {
+          const local = await fetch("media.json", { cache: "no-store" });
+          if (local.ok) {
+            const json = await local.json();
+            let count = 0;
+            for (const [k, arr] of Object.entries(json)) {
+              if (Array.isArray(arr) && arr.length) {
+                pools[k] = shuffle([...arr]);
+                allUrls.push(...pools[k]);
+                count += arr.length;
+              }
+            }
+            if (count > 0) {
+              fillAnyRemaining();
+              startAmbientMutation();
+              return;
+            }
+          }
+        } catch {}
+
+        // Потоковая загрузка всех 10 категорий: экран оживает с первого ответа
+        const jobs = Object.entries(QUERIES).map(([cat, q]) =>
+          fetchCategory(cat, q)
+            .then(urls => {
+              if (urls.length) {
+                pools[cat] = urls;
+                allUrls.push(...urls);
+                fillPendingForCategory(cat);
+              }
+            })
+            .catch(() => {})
+        );
+
+        await Promise.allSettled(jobs);
+        shuffle(allUrls);
+        fillAnyRemaining();
+        startAmbientMutation();
+      }
+
+      /* =========================================================================
+         4. ЖИВОЕ НЕУЮТНОЕ МЕРЦАНИЕ И РОТАЦИЯ ПО ВСЕМУ ПУЛУ (~300 ФОТО)
+         ========================================================================= */
+      function startAmbientMutation() {
+        function pulse() {
+          const vh = window.innerHeight;
+          const visible = shards.filter(s => {
+            if (!s.filled) return false;
+            const r = s.el.getBoundingClientRect();
+            return r.bottom > -60 && r.top < vh + 60;
+          });
+
+          if (visible.length && allUrls.length > 15) {
+            const pick = visible[Math.floor(Math.random() * visible.length)];
+            const next = pickUrl(pick.cfg.cat, pick.src);
+            if (next) swapWithPreload(pick, next, false);
+          }
+
+          setTimeout(pulse, 1600 + Math.random() * 2100);
+        }
+        setTimeout(pulse, 2200);
+      }
+
+      /* =========================================================================
+         5. ПЛАВНЫЙ 60 FPS ПАРАЛЛАКС НА GPU (ТОЛЬКО TRANSLATE3D, БЕЗ ФРИЗОВ)
+         ========================================================================= */
+      let rafQueued = false;
+
+      function updateViewport() {
         const y = window.scrollY;
-        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const vh = window.innerHeight;
+        const max = Math.max(1, document.documentElement.scrollHeight - vh);
+
         depthPx.textContent = String(Math.round(y)).padStart(4, "0");
         depthPct.textContent = String(Math.round(clamp(y / max, 0, 1) * 100)).padStart(2, "0") + "%";
 
-        const mid = window.innerHeight * 0.5;
-        for (let i = 0; i < slotNodes.length; i++) {
-          const n = slotNodes[i];
-          const r = n.el.getBoundingClientRect();
-          if (r.bottom < -220 || r.top > window.innerHeight + 220) continue;
-          const shiftY = (r.top + r.height * 0.5 - mid) * n.spec.speed;
-          n.el.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+        const mid = vh * 0.5;
+        for (let i = 0; i < movers.length; i++) {
+          const m = movers[i];
+          const r = m.el.getBoundingClientRect();
+          if (r.bottom < -240 || r.top > vh + 240) continue;
+          const dy = (r.top + r.height * 0.5 - mid) * m.speed;
+          m.el.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
         }
       }
 
-      let rafPending = false;
-      function scheduleScroll() {
-        if (rafPending) return;
-        rafPending = true;
+      function onScroll() {
+        if (rafQueued) return;
+        rafQueued = true;
         requestAnimationFrame(() => {
-          updateOnScroll();
-          rafPending = false;
+          updateViewport();
+          rafQueued = false;
         });
       }
 
-      window.addEventListener("scroll", scheduleScroll, { passive: true });
-      window.addEventListener("resize", scheduleScroll, { passive: true });
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
 
-      buildEdgeSlots();
-      updateOnScroll();
-
-      loadImagePools().then(count => {
-        if (count > 0) {
-          poolCount.textContent = `// ${count}`;
-          populateSlots();
-          startPeripheralCycle();
-        }
-      });
+      buildScene();
+      updateViewport();
+      bootMediaStream();
     })();
   </script>
 
-  <!-- АВТОНОМНАЯ СКРЕПКА СЛЕВА (НЕ РЕАГИРУЕТ НА КЛИКИ, САМА ПРОКИДЫВАЕТ АНИМАЦИИ) -->
+  <!-- АВТОНОМНАЯ СКРЕПКА СТРОГО СЛЕВА (БЕЗ ЗВУКОВ, БЕЗ КЛИКОВ, НЕ ЗАВИСАЕТ) -->
   <script type="module">
     try {
       const { initAgent } = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/index.mjs");
       const agents = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/agents/index.mjs");
       const agent = await initAgent(agents.Clippy);
-      agent.show();
+      agent.show(true);
 
-      const host = document.getElementById("clippy-left");
       const el = document.querySelector(".clippy");
-      if (host && el) {
-        host.appendChild(el);
+      if (el) {
+        const lockLeft = () => {
+          el.style.setProperty("position", "fixed", "important");
+          el.style.setProperty("left", "6px", "important");
+          el.style.setProperty("right", "auto", "important");
+          el.style.setProperty("top", "auto", "important");
+          el.style.setProperty("bottom", "13dvh", "important");
+          el.style.setProperty("pointer-events", "none", "important");
+        };
+        lockLeft();
+        new MutationObserver(lockLeft).observe(el, { attributes: true, attributeFilter: ["style"] });
       }
 
-      // Отбираем сдержанные, неуютные анимации наблюдения без мультяшных взрывов
-      const available = new Set(agent.animations ? agent.animations() : []);
-      const preferred = [
-        "LookRight",
-        "LookLeft",
-        "LookUp",
-        "CheckingSomething",
-        "IdleEyeBrowRaise",
-        "IdleSideToSide",
-        "IdleFingerTap",
-        "IdleHeadScratch",
-        "Searching",
-        "Thinking"
-      ].filter(name => available.size === 0 || available.has(name));
+      const pool = (agent.animations ? agent.animations() : []).filter(name =>
+        /Look|Idle|Checking|Searching|Thinking|Scratch|Tap|Alert|Wave/i.test(name)
+      );
+      const anims = pool.length ? pool : ["LookRight", "IdleEyeBrowRaise", "CheckingSomething", "Thinking"];
 
-      function nextClippyMove() {
-        const pick = preferred[Math.floor(Math.random() * preferred.length)];
+      function nextAnim() {
         try {
-          agent.stopCurrent();
-          if (pick) agent.play(pick);
+          agent.stop();
+          const name = anims[Math.floor(Math.random() * anims.length)];
+          agent.play(name);
         } catch {}
-        setTimeout(nextClippyMove, 4200 + Math.random() * 4500);
+        setTimeout(nextAnim, 4500 + Math.random() * 4000);
       }
 
-      setTimeout(nextClippyMove, 2200);
-    } catch {
-      // Если CDN недоступен — тихо пропускаем
-    }
+      setTimeout(nextAnim, 1800);
+    } catch {}
   </script>
 </body>
 </html>
