@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>⠀</title>
-  <meta name="theme-color" content="#030304" />
+  <meta name="theme-color" content="#040507" />
   <style>
     * {
       box-sizing: border-box;
@@ -16,8 +16,8 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      background: #030304;
-      color: #d0d3ce;
+      background: #040507;
+      color: #d6dce6;
       overflow-x: clip;
       font-family: "Courier New", Consolas, monospace;
       scrollbar-width: none;
@@ -27,309 +27,525 @@
       display: none;
     }
 
-    /* Горизонтальный индикатор высоты: слева сверху, полупрозрачный, без блюра */
-    #depth-hud {
+    #top-hud {
       position: fixed;
-      top: 12px;
-      left: 14px;
-      z-index: 80;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 95;
       pointer-events: none;
       user-select: none;
       display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      mix-blend-mode: difference;
+      color: rgba(235, 242, 255, 0.56);
+    }
+    .hud-left {
+      display: flex;
       align-items: baseline;
       gap: 10px;
-      font-size: 17px;
+    }
+    #depth-px {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    #depth-pct {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      opacity: 0.78;
+    }
+    #touch-xy {
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.09em;
-      color: rgba(235, 238, 232, 0.42);
-      mix-blend-mode: difference;
+      transition: color 0.15s ease;
     }
-    #depth-hud .pct {
-      font-size: 11px;
-      font-weight: 400;
-      opacity: 0.72;
-      letter-spacing: 0.14em;
+    #touch-xy.live {
+      color: rgba(120, 255, 195, 0.92);
     }
 
-    /* Тонкое аналоговое зерно без нагрузки на GPU */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 64% 85% at 50% 50%, #030406 18%, rgba(6, 10, 22, 0.78) 68%, rgba(0, 14, 58, 0.34) 100%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.024) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(0, 140, 255, 0.03) 0 1px, transparent 1px 44px);
+    }
+
+    .edge-static {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0.32;
+      mix-blend-mode: screen;
+    }
+    .edge-static.left {
+      left: 0;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0 14px,
+        rgba(0, 234, 255, 0.55) 14px 16px,
+        transparent 16px 52px,
+        rgba(255, 0, 85, 0.5) 52px 55px,
+        transparent 55px 96px,
+        rgba(0, 38, 255, 0.7) 96px 104px
+      );
+      animation: edgeSlideA 3.8s steps(6) infinite;
+    }
+    .edge-static.right {
+      right: 0;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0 22px,
+        rgba(0, 44, 255, 0.72) 22px 26px,
+        transparent 26px 68px,
+        rgba(64, 255, 128, 0.45) 68px 70px,
+        transparent 70px 118px,
+        rgba(255, 24, 60, 0.55) 118px 122px
+      );
+      animation: edgeSlideB 2.9s steps(5) infinite;
+    }
+    @keyframes edgeSlideA {
+      0% { background-position: 0 0; opacity: 0.25; }
+      50% { background-position: 0 42px; opacity: 0.52; }
+      100% { background-position: 0 104px; opacity: 0.25; }
+    }
+    @keyframes edgeSlideB {
+      0% { background-position: 0 0; opacity: 0.38; }
+      50% { background-position: 0 -55px; opacity: 0.18; }
+      100% { background-position: 0 -122px; opacity: 0.38; }
+    }
+
     .film-grain {
       position: fixed;
       inset: 0;
-      z-index: 70;
+      z-index: 85;
       pointer-events: none;
-      opacity: 0.06;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* Еле заметная тонкая виньетка по краям экрана, без вертикальных полос */
-    .ambient-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      pointer-events: none;
-      background: radial-gradient(
-        ellipse 82% 78% at 50% 50%,
-        rgba(3, 3, 4, 0) 42%,
-        rgba(0, 0, 0, 0.58) 100%
-      );
-    }
-
-    /* Основное безразмерное пространство без сетки и колонок */
-    #void-space {
+    #world {
       position: relative;
       width: 100%;
-      height: 390dvh;
-      background: #030304;
+      height: 880dvh;
       overflow: hidden;
+      z-index: 5;
       touch-action: pan-y;
     }
 
-    /* Базовый свободно висящий фрагмент реальности */
+    .rift {
+      position: absolute;
+      pointer-events: none;
+      overflow: hidden;
+      will-change: transform;
+    }
+    .rift-bsod {
+      background: #0016cc;
+      color: rgba(226, 236, 255, 0.8);
+      font-size: 8.5px;
+      line-height: 1.3;
+      padding: 8px;
+      border: 1px solid rgba(110, 175, 255, 0.35);
+      box-shadow: 0 0 28px rgba(0, 26, 220, 0.42);
+    }
+    .rift-lcd {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #0018ff 0 2px,
+          #00f0ff 2px 4px,
+          #090a12 4px 9px,
+          #ff009d 9px 11px,
+          #ffffff 11px 12px,
+          #040610 12px 21px
+        );
+      opacity: 0.72;
+      mix-blend-mode: screen;
+    }
+    .rift-void {
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 0 26px rgba(0, 42, 255, 0.45), 0 0 18px rgba(0, 0, 0, 0.95);
+    }
+    .rift-void::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent 0 6px,
+        rgba(0, 255, 140, 0.08) 6px 7px
+      );
+    }
+
+    .rift-cut-1 {
+      clip-path: polygon(0 18%, 22% 18%, 22% 0, 68% 0, 68% 12%, 100% 12%, 100% 78%, 74% 78%, 74% 100%, 16% 100%, 16% 84%, 0 84%);
+    }
+    .rift-cut-2 {
+      clip-path: polygon(14% 0, 100% 0, 100% 42%, 82% 42%, 82% 62%, 100% 62%, 100% 100%, 0 100%, 0 28%, 14% 28%);
+    }
+    .rift-cut-3 {
+      clip-path: polygon(0 0, 86% 0, 86% 24%, 100% 24%, 100% 88%, 54% 88%, 54% 100%, 0 100%, 0 56%, 12% 56%, 12% 38%, 0 38%);
+    }
+
     .shard {
       position: absolute;
       overflow: hidden;
-      background: transparent;
-      will-change: transform, opacity;
+      background: #070910;
+      will-change: transform, filter;
       user-select: none;
     }
-
     .shard img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
       opacity: 0;
-      transition: opacity 0.35s ease-out;
-      -webkit-user-drag: none;
+      transition: opacity 0.28s linear, transform 0.16s steps(3);
       pointer-events: none;
+      -webkit-user-drag: none;
     }
     .shard img.loaded {
       opacity: 1;
     }
 
-    /* 3 плоскости глубины: края нависают, центр уходит в тёмную глубину (не пустой) */
+    .shard::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          transparent 0 3px,
+          rgba(0, 0, 0, 0.22) 3px 4px
+        );
+      opacity: 0.72;
+    }
+    .shard::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: var(--tear-y, 35%);
+      height: var(--tear-h, 7px);
+      z-index: 3;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 240, 255, 0.42),
+        rgba(255, 0, 96, 0.34),
+        transparent 68%,
+        rgba(0, 40, 255, 0.52)
+      );
+      mix-blend-mode: screen;
+      opacity: 0.48;
+      animation: scanTear var(--tear-dur, 4.2s) steps(2) infinite;
+    }
+    @keyframes scanTear {
+      0%, 76%, 100% { transform: translateX(0); opacity: 0.22; }
+      79% { transform: translateX(-14px); opacity: 0.85; }
+      83% { transform: translateX(18px); opacity: 0.65; }
+      87% { transform: translateX(0); opacity: 0.14; }
+    }
+
     .plane-edge {
       z-index: 24;
-      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.82);
     }
     .plane-mid {
-      z-index: 14;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.82);
+      z-index: 15;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.86);
     }
     .plane-core {
-      z-index: 6;
+      z-index: 7;
       pointer-events: none;
     }
 
-    /* Органические и рваные вырезы (ломают прямоугольную геометрию сайта) */
-    .cut-step-a {
+    .bite-1 {
       clip-path: polygon(
-        0% 6%, 18% 6%, 18% 0%, 100% 0%,
-        100% 82%, 86% 82%, 86% 100%, 0% 100%
+        0 0, 74% 0, 74% 9%, 86% 9%, 86% 0, 100% 0,
+        100% 62%, 90% 62%, 90% 74%, 100% 74%, 100% 100%,
+        24% 100%, 24% 89%, 10% 89%, 10% 100%, 0 100%,
+        0 44%, 8% 44%, 8% 32%, 0 32%
       );
     }
-    .cut-step-b {
+    .bite-2 {
       clip-path: polygon(
-        0% 0%, 78% 0%, 78% 12%, 100% 12%,
-        100% 100%, 24% 100%, 24% 88%, 0% 88%
+        12% 0, 100% 0, 100% 34%, 88% 34%, 88% 46%, 95% 46%, 95% 100%,
+        36% 100%, 36% 91%, 22% 91%, 22% 83%, 0 83%,
+        0 18%, 12% 18%
       );
     }
-    .cut-tear {
+    .bite-3 {
       clip-path: polygon(
-        0% 0%, 100% 0%, 100% 62%, 88% 62%,
-        88% 76%, 96% 76%, 96% 100%, 12% 100%,
-        12% 84%, 0% 84%
+        0 8%, 18% 8%, 18% 0, 62% 0, 62% 14%, 76% 14%, 76% 0, 100% 0,
+        100% 84%, 82% 84%, 82% 94%, 64% 94%, 64% 100%, 0 100%
       );
     }
-    .cut-soft {
-      -webkit-mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 54%, transparent 100%);
-      mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 54%, transparent 100%);
+    .bite-4 {
+      clip-path: polygon(
+        0 0, 100% 0, 100% 24%, 84% 24%, 84% 38%, 100% 38%, 100% 100%,
+        66% 100%, 66% 86%, 50% 86%, 50% 100%, 0 100%,
+        0 68%, 14% 68%, 14% 52%, 0 52%
+      );
     }
-    .cut-feather-r {
-      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 62%, transparent 100%);
-      mask-image: linear-gradient(90deg, #000 0%, #000 62%, transparent 100%);
+    .bite-5 {
+      clip-path: polygon(
+        0 0, 44% 0, 44% 12%, 58% 12%, 58% 0, 100% 0,
+        100% 76%, 86% 76%, 86% 66%, 76% 66%, 76% 100%,
+        16% 100%, 16% 86%, 0 86%
+      );
     }
-    .cut-feather-l {
-      -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 62%, transparent 100%);
-      mask-image: linear-gradient(270deg, #000 0%, #000 62%, transparent 100%);
+    .bite-6 {
+      clip-path: polygon(
+        8% 0, 92% 0, 92% 14%, 100% 14%, 100% 56%, 88% 56%, 88% 72%, 100% 72%, 100% 100%,
+        0 100%, 0 74%, 12% 74%, 12% 58%, 0 58%, 0 14%, 8% 14%
+      );
+    }
+    .bite-7 {
+      clip-path: polygon(
+        0 12%, 28% 12%, 28% 0, 100% 0, 100% 48%, 90% 48%, 90% 60%, 82% 60%, 82% 100%,
+        0 100%, 0 36%, 9% 36%, 9% 24%, 0 24%
+      );
+    }
+    .bite-core {
+      clip-path: polygon(
+        0 10%, 18% 10%, 18% 0, 100% 0, 100% 86%, 78% 86%, 78% 100%, 0 100%
+      );
+      opacity: 0.62;
     }
 
-    /* Осмысленная цветокоррекция по типам объектов */
-    .grade-cold img {
-      filter: saturate(0.32) contrast(1.28) brightness(0.76);
-    }
-    .grade-sodium img {
-      filter: saturate(0.46) sepia(0.28) hue-rotate(36deg) contrast(1.32) brightness(0.68);
-    }
-    .grade-xerox img {
-      filter: grayscale(0.95) contrast(1.52) brightness(0.68);
+    .grade-pc img {
+      filter: contrast(1.34) saturate(0.86) brightness(0.84);
     }
     .grade-bsod img {
-      filter: grayscale(1) sepia(1) hue-rotate(196deg) saturate(5.2) contrast(1.36) brightness(0.74);
+      filter: grayscale(0.85) sepia(1) hue-rotate(196deg) saturate(4.4) contrast(1.38) brightness(0.82);
+    }
+    .grade-crt img {
+      filter: contrast(1.42) saturate(0.75) hue-rotate(64deg) brightness(0.78);
+    }
+    .grade-vga img {
+      filter: contrast(1.52) saturate(1.25) brightness(0.76);
+    }
+    .grade-mono img {
+      filter: grayscale(0.95) contrast(1.5) brightness(0.74);
     }
     .grade-deep img {
-      filter: saturate(0.18) contrast(1.18) brightness(0.32);
+      filter: saturate(0.32) contrast(1.22) brightness(0.34);
     }
-    .grade-deep-cold img {
-      filter: grayscale(0.85) contrast(1.25) brightness(0.26);
-    }
-
-    /* Короткий сбой сигнала / провал экспозиции при смене кадра или тапе */
-    .shard.glitch-hit img {
-      filter: contrast(2.4) brightness(1.35) saturate(0.1) !important;
-      transform: translate3d(4px, 0, 0) scale(1.03);
-    }
-    .shard.glitch-blue img {
-      filter: grayscale(1) sepia(1) hue-rotate(195deg) saturate(6.5) contrast(1.6) !important;
-      transform: translate3d(-4px, 1px, 0);
+    .grade-deep-blue img {
+      filter: grayscale(0.9) sepia(1) hue-rotate(198deg) saturate(3.5) contrast(1.2) brightness(0.28);
     }
 
-    /* Тончайшие красные координатные рамки (отсылка к ЛЭП, без текста и коробок) */
-    .wire-trace {
+    .shard.glitch-snap img {
+      filter: contrast(2.5) saturate(2.2) hue-rotate(140deg) brightness(1.18) !important;
+      transform: translate3d(7px, -2px, 0) scale(1.06);
+    }
+    .shard.glitch-drop img {
+      filter: grayscale(1) sepia(1) hue-rotate(195deg) saturate(7) contrast(1.8) !important;
+      transform: translate3d(-6px, 2px, 0) scale(1.04);
+    }
+
+    .os-node {
       position: absolute;
-      z-index: 30;
-      pointer-events: none;
-      border: 1px solid rgba(235, 22, 34, 0.52);
+      z-index: 28;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 64px;
+      user-select: none;
+      cursor: pointer;
       will-change: transform, opacity;
     }
-    .wire-trace::before {
+    .os-node.deep {
+      z-index: 9;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+    .os-node svg {
+      width: 34px;
+      height: 30px;
+      image-rendering: pixelated;
+      filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.85));
+    }
+    .os-label {
+      font-family: Tahoma, "Courier New", monospace;
+      font-size: 9.5px;
+      line-height: 1.1;
+      color: #e4ecff;
+      background: rgba(0, 18, 128, 0.72);
+      padding: 1px 4px;
+      text-align: center;
+      white-space: nowrap;
+      border: 1px dotted rgba(255, 255, 255, 0.45);
+    }
+    .os-node.corrupt .os-label {
+      background: #c8001e;
+      color: #ffffff;
+    }
+    .os-node.glitched {
+      transform: translate3d(8px, -4px, 0) skewX(-18deg) !important;
+      filter: invert(1) hue-rotate(90deg);
+    }
+
+    .wire-box {
+      position: absolute;
+      z-index: 32;
+      pointer-events: none;
+      border: 1px solid rgba(255, 20, 40, 0.56);
+      will-change: transform;
+    }
+    .wire-box::before {
       content: "";
       position: absolute;
       top: 50%;
-      left: -26vw;
-      right: -26vw;
+      left: -30vw;
+      right: -30vw;
       height: 1px;
-      background: rgba(235, 22, 34, 0.16);
-    }
-    .wire-trace.blink {
-      animation: traceFlicker 4.4s steps(2) infinite;
-    }
-    @keyframes traceFlicker {
-      0%, 84%, 100% { opacity: 0.72; }
-      86% { opacity: 0.12; }
-      89% { opacity: 0.92; }
-      92% { opacity: 0.2; }
+      background: rgba(255, 20, 40, 0.16);
     }
 
-    /* СКРЕПКА СТРОГО СЛЕВА: автономная, не перехватывает клики, не мешает скроллу */
-    .clippy {
-      position: fixed !important;
-      left: 6px !important;
-      right: auto !important;
-      top: auto !important;
-      bottom: 13dvh !important;
-      z-index: 45 !important;
+    .cursor-ghost {
+      position: fixed;
+      z-index: 90;
+      width: 14px;
+      height: 20px;
+      pointer-events: none;
+      transform: translate(-2px, -2px);
+      animation: ghostFade 0.48s steps(4) forwards;
+    }
+    @keyframes ghostFade {
+      0% { opacity: 0.88; }
+      100% { opacity: 0; transform: translate(6px, 8px); }
+    }
+
+    .clippy-slot {
+      position: absolute;
       pointer-events: none !important;
-      transform: scale(0.72) !important;
-      transform-origin: bottom left !important;
-      opacity: 0.62 !important;
-      filter: grayscale(0.45) contrast(1.18) brightness(0.78) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85)) !important;
+      will-change: transform;
+      image-rendering: pixelated;
+    }
+    .clippy-slot.bg-layer {
+      z-index: 8;
+      opacity: 0.42;
+      filter: grayscale(0.6) contrast(1.2) brightness(0.62);
+    }
+    .clippy-slot.edge-layer {
+      z-index: 29;
+      opacity: 0.72;
+      filter: contrast(1.22) saturate(0.7) brightness(0.84) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.85));
+    }
+    .clippy-slot.glitch-tint {
+      filter: sepia(0.8) hue-rotate(190deg) saturate(3.2) contrast(1.3) brightness(0.82);
+    }
+    .clippy-slot .clippy {
+      position: relative !important;
+      top: 0 !important;
+      left: 0 !important;
+      margin: 0 !important;
+      pointer-events: none !important;
       image-rendering: pixelated;
     }
     .clippy-balloon {
       display: none !important;
     }
+
+    #velocity-tear {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 40%;
+      height: 4px;
+      z-index: 82;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(90deg, #00f0ff, #ff0055, #0018ff, #ffffff);
+      mix-blend-mode: screen;
+    }
   </style>
 </head>
 <body>
 
-  <div id="depth-hud" aria-hidden="true">
-    <span id="depth-px">0000</span>
-    <span class="pct" id="depth-pct">00%</span>
+  <div id="top-hud" aria-hidden="true">
+    <div class="hud-left">
+      <span id="depth-px">0000</span>
+      <span id="depth-pct">00%</span>
+    </div>
+    <div id="touch-xy">X:000 Y:000</div>
   </div>
 
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="edge-static left" aria-hidden="true"></div>
+  <div class="edge-static right" aria-hidden="true"></div>
   <div class="film-grain" aria-hidden="true"></div>
-  <div class="ambient-vignette" aria-hidden="true"></div>
+  <div id="velocity-tear" aria-hidden="true"></div>
 
-  <main id="void-space"></main>
+  <main id="world"></main>
 
   <script>
     (() => {
+      try {
+        window.Audio = function () {
+          return {
+            play: () => Promise.resolve(),
+            pause: () => {},
+            load: () => {},
+            addEventListener: () => {},
+            removeEventListener: () => {},
+            canPlayType: () => ""
+          };
+        };
+        if (window.HTMLMediaElement) {
+          HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+        }
+      } catch {}
+
       const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-      const space = document.getElementById("void-space");
+      const world = document.getElementById("world");
       const depthPx = document.getElementById("depth-px");
       const depthPct = document.getElementById("depth-pct");
+      const touchXY = document.getElementById("touch-xy");
+      const velTear = document.getElementById("velocity-tear");
 
-      /* =========================================================================
-         1. КОМПОЗИЦИЯ БЕЗ СЕТКИ: 36 СВОБОДНО НАВИСАЮЩИХ ФРАГМЕНТОВ НА 3 ГЛУБИНАХ
-         - plane: "edge" — крупные нависающие объекты слева/справа с рваными краями
-         - plane: "mid"  — промежуточные объекты, ломающие любую вертикальную границу
-         - plane: "core" — маленькие, тёмные, далёкие объекты в глубине центра
-         ========================================================================= */
-      const LAYOUT = [
-        // --- Верхний слой (0–95 dvh) ---
-        { plane: "edge", top: 3,   left: -10, w: 54, h: 29, cat: "pylon",     grade: "grade-cold",      cut: "cut-step-a",    speed: -0.11 },
-        { plane: "core", top: 14,  left: 34,  w: 28, h: 17, cat: "clouds",    grade: "grade-deep",      cut: "cut-soft",      speed:  0.04 },
-        { plane: "edge", top: 18,  left: 58,  w: 52, h: 33, cat: "clouds",    grade: "grade-bsod",      cut: "cut-step-b",    speed:  0.10 },
-        { plane: "mid",  top: 39,  left: 16,  w: 38, h: 21, cat: "hallway",   grade: "grade-sodium",    cut: "cut-feather-r", speed: -0.06 },
-        { plane: "edge", top: 48,  left: -8,  w: 48, h: 31, cat: "brutalist", grade: "grade-xerox",     cut: "cut-tear",      speed:  0.09 },
-        { plane: "core", top: 58,  left: 39,  w: 25, h: 19, cat: "road",      grade: "grade-deep-cold", cut: "cut-soft",      speed: -0.03 },
-        { plane: "edge", top: 65,  left: 60,  w: 49, h: 27, cat: "pylon",     grade: "grade-cold",      cut: "cut-feather-l", speed: -0.10 },
-        { plane: "mid",  top: 83,  left: 44,  w: 36, h: 22, cat: "crt",       grade: "grade-xerox",     cut: "cut-step-a",    speed:  0.07 },
-
-        // --- Второй слой (95–195 dvh) ---
-        { plane: "core", top: 96,  left: 26,  w: 30, h: 16, cat: "garage",    grade: "grade-deep",      cut: "cut-soft",      speed:  0.03 },
-        { plane: "edge", top: 102, left: -12, w: 56, h: 32, cat: "hallway",   grade: "grade-sodium",    cut: "cut-step-b",    speed: -0.11 },
-        { plane: "edge", top: 114, left: 62,  w: 46, h: 34, cat: "crossing",  grade: "grade-xerox",     cut: "cut-tear",      speed:  0.11 },
-        { plane: "mid",  top: 132, left: 22,  w: 40, h: 19, cat: "clouds",    grade: "grade-bsod",      cut: "cut-step-a",    speed: -0.07 },
-        { plane: "core", top: 146, left: 46,  w: 26, h: 18, cat: "tunnel",    grade: "grade-deep-cold", cut: "cut-soft",      speed:  0.04 },
-        { plane: "edge", top: 152, left: -7,  w: 47, h: 28, cat: "crt",       grade: "grade-cold",      cut: "cut-feather-r", speed:  0.10 },
-        { plane: "edge", top: 164, left: 55,  w: 55, h: 30, cat: "brutalist", grade: "grade-xerox",     cut: "cut-step-b",    speed: -0.09 },
-        { plane: "core", top: 179, left: 31,  w: 28, h: 15, cat: "pylon",     grade: "grade-deep",      cut: "cut-soft",      speed: -0.04 },
-        { plane: "mid",  top: 188, left: 10,  w: 42, h: 23, cat: "night",     grade: "grade-sodium",    cut: "cut-tear",      speed:  0.06 },
-
-        // --- Третий слой (195–295 dvh) ---
-        { plane: "edge", top: 204, left: 59,  w: 50, h: 31, cat: "garage",    grade: "grade-sodium",    cut: "cut-feather-l", speed:  0.10 },
-        { plane: "core", top: 218, left: 37,  w: 27, h: 18, cat: "crossing",  grade: "grade-deep-cold", cut: "cut-soft",      speed:  0.03 },
-        { plane: "edge", top: 223, left: -11, w: 53, h: 33, cat: "road",      grade: "grade-cold",      cut: "cut-step-a",    speed: -0.10 },
-        { plane: "mid",  top: 242, left: 41,  w: 39, h: 20, cat: "tunnel",    grade: "grade-xerox",     cut: "cut-step-b",    speed: -0.06 },
-        { plane: "edge", top: 256, left: -6,  w: 45, h: 26, cat: "crossing",  grade: "grade-bsod",      cut: "cut-tear",      speed:  0.09 },
-        { plane: "core", top: 268, left: 29,  w: 32, h: 17, cat: "hallway",   grade: "grade-deep",      cut: "cut-soft",      speed: -0.03 },
-        { plane: "edge", top: 274, left: 57,  w: 52, h: 32, cat: "night",     grade: "grade-cold",      cut: "cut-step-a",    speed: -0.11 },
-        { plane: "mid",  top: 292, left: 14,  w: 37, h: 22, cat: "crt",       grade: "grade-sodium",    cut: "cut-feather-r", speed:  0.07 },
-
-        // --- Нижний слой (295–385 dvh) ---
-        { plane: "core", top: 306, left: 43,  w: 26, h: 18, cat: "brutalist", grade: "grade-deep-cold", cut: "cut-soft",      speed:  0.04 },
-        { plane: "edge", top: 312, left: -10, w: 54, h: 30, cat: "tunnel",    grade: "grade-xerox",     cut: "cut-step-b",    speed: -0.10 },
-        { plane: "edge", top: 324, left: 61,  w: 48, h: 29, cat: "pylon",     grade: "grade-cold",      cut: "cut-tear",      speed:  0.10 },
-        { plane: "core", top: 339, left: 32,  w: 29, h: 16, cat: "night",     grade: "grade-deep",      cut: "cut-soft",      speed: -0.03 },
-        { plane: "mid",  top: 348, left: 45,  w: 38, h: 21, cat: "road",      grade: "grade-sodium",    cut: "cut-feather-l", speed: -0.07 },
-        { plane: "edge", top: 356, left: -8,  w: 50, h: 28, cat: "garage",    grade: "grade-xerox",     cut: "cut-step-a",    speed:  0.08 }
-      ];
-
-      // Тонкие красные координатные рамки поверх отдельных нависающих узлов
-      const TRACES = [
-        { top: 11,  left: 6,  w: 34, h: 14, speed: -0.14 },
-        { top: 71,  left: 52, w: 40, h: 16, speed:  0.12 },
-        { top: 168, left: 48, w: 36, h: 13, speed: -0.13 },
-        { top: 279, left: 46, w: 42, h: 15, speed:  0.13 },
-        { top: 330, left: 10, w: 32, h: 12, speed: -0.12 }
-      ];
-
-      /* =========================================================================
-         2. 10 РЕАЛЬНЫХ АРХИВНЫХ КАТЕГОРИЙ (БЕЗ ГЛАЗ, БЕЗ СТОКОВОГО МУСОРА)
-         Короткие 2-словные запросы дают 250–350 подлинных фотографий и грузятся поточно.
-         ========================================================================= */
       const QUERIES = {
-        pylon:     "filetype:bitmap electricity pylon",
-        hallway:   "filetype:bitmap abandoned corridor",
-        brutalist: "filetype:bitmap brutalist concrete",
-        road:      "filetype:bitmap foggy road",
-        night:     "filetype:bitmap night rain street",
-        tunnel:    "filetype:bitmap subway tunnel",
-        clouds:    "filetype:bitmap overcast clouds",
-        garage:    "filetype:bitmap parking garage",
-        crt:       "filetype:bitmap crt monitor",
-        crossing:  "filetype:bitmap pedestrian crossing"
+        mobo:     "filetype:bitmap computer motherboard",
+        crt:      "filetype:bitmap crt monitor",
+        vintage:  "filetype:bitmap vintage computer",
+        server:   "filetype:bitmap server rack cables",
+        floppy:   "filetype:bitmap floppy disk",
+        chip:     "filetype:bitmap microchip processor",
+        keyboard: "filetype:bitmap mechanical keyboard retro",
+        screen:   "filetype:bitmap computer terminal screen",
+        wires:    "filetype:bitmap electricity pylon sky",
+        clouds:   "filetype:bitmap blue sky clouds",
+        hill:     "filetype:bitmap green hill meadow",
+        city:     "filetype:bitmap brutalist architecture"
       };
 
-      const EXCLUDE = /diagram|chart|map|logo|flag|coat|icon|drawing|sketch|painting|illustration|stamp|coin|book|page|poster|svg|eye|iris|pupil|cornea|portrait|selfie|wedding|cat|dog|flower|bird|insect|food|cake/i;
+      const EXCLUDE = /diagram|chart|map|logo|flag|coat|icon|drawing|sketch|painting|illustration|stamp|coin|book|page|poster|svg|eye|iris|portrait|selfie|wedding|cat|dog|flower|bird|food|cake/i;
+
+      const CAT_KEYS = Object.keys(QUERIES);
+      const BITES = ["bite-1", "bite-2", "bite-3", "bite-4", "bite-5", "bite-6", "bite-7"];
+      const EDGE_GRADES = ["grade-pc", "grade-bsod", "grade-crt", "grade-vga", "grade-mono"];
+      const CORE_GRADES = ["grade-deep", "grade-deep-blue"];
 
       const pools = {};
       const allUrls = [];
       const seenUrls = new Set();
-
-      Object.keys(QUERIES).forEach(k => { pools[k] = []; });
+      CAT_KEYS.forEach(k => { pools[k] = []; });
 
       function shuffle(arr) {
         for (let i = arr.length - 1; i > 0; i--) {
@@ -342,107 +558,208 @@
       async function fetchCategory(cat, query) {
         const url =
           "https://commons.wikimedia.org/w/api.php?action=query" +
-          "&generator=search&gsrnamespace=6&gsrlimit=50" +
+          "&generator=search&gsrnamespace=6&gsrlimit=45" +
           "&gsrsearch=" + encodeURIComponent(query) +
-          "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=400" +
+          "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=380" +
           "&format=json&origin=*";
-
         const res = await fetch(url);
         if (!res.ok) return [];
         const data = await res.json();
         const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
-        const found = [];
-
+        const out = [];
         for (const p of pages) {
           if (EXCLUDE.test(p.title || "")) continue;
           const info = p.imageinfo?.[0];
           if (!info || info.mime !== "image/jpeg") continue;
           const w = info.width || 0;
           const h = info.height || 0;
-          if (w < 400 || h < 300) continue;
+          if (w < 380 || h < 260) continue;
           const ratio = w / h;
-          if (ratio < 0.45 || ratio > 2.35) continue;
+          if (ratio < 0.48 || ratio > 2.35) continue;
           const src = info.thumburl || info.url;
           if (src && !seenUrls.has(src)) {
             seenUrls.add(src);
-            found.push(src);
+            out.push(src);
           }
         }
-        return shuffle(found);
+        return shuffle(out);
       }
 
-      /* =========================================================================
-         3. ПОСТРОЕНИЕ DOM И ПОТОКОВОЕ ЗАПОЛНЕНИЕ (БЫСТРЫЙ СТАРТ НА МОБИЛКЕ)
-         ========================================================================= */
       const shards = [];
       const movers = [];
+      const folders = [];
 
-      function buildScene() {
+      const BSOD_SNIPPETS = [
+        "STOP: 0x0000007E\nKERNEL_DATA_INPAGE\n0xFFFFF80002E4A100\nMEMORY_MANAGEMENT\nDUMP_FAILED",
+        "FATAL_EXCEPTION 0E\n0028:C0011E36 VXD\nPAGE_FAULT_IN_NONPAGED\nCACHE_CORRUPTED\nIRQ_NOT_LESS_OR_EQUAL",
+        "SYS32\\NTOSKRNL.EXE\nCHECKSUM MISMATCH\n0x00000042 0xDEADBEEF\nDISABLE SHADOWING\nHALTED"
+      ];
+
+      const FOLDER_NAMES = [
+        "SYS32", "DUMP_42", "NULL", "WIN98", "TEMP~1", "ERR.LOG",
+        "VRAM", "C:\\OLD", "LOST.DIR", "BIOS", "SWAP", "0x0000",
+        "NODE_07", "BAD_SEC", "DRV", "CACHE", "ROOT", "DEAD.EXE"
+      ];
+
+      function folderSVG(corrupt) {
+        const body = corrupt ? "#3464ff" : "#e8c448";
+        const tab = corrupt ? "#1430a8" : "#c79a26";
+        const hi = corrupt ? "#78f0ff" : "#fff1a8";
+        return `<svg viewBox="0 0 34 30" shape-rendering="crispEdges">
+          <rect x="2" y="3" width="12" height="4" fill="${tab}"/>
+          <rect x="1" y="7" width="32" height="21" fill="#000"/>
+          <rect x="2" y="8" width="30" height="19" fill="${body}"/>
+          <rect x="2" y="8" width="30" height="2" fill="${hi}"/>
+          <rect x="3" y="4" width="10" height="2" fill="${hi}"/>
+          ${corrupt ? '<rect x="10" y="14" width="16" height="3" fill="#ff004c"/><rect x="4" y="20" width="22" height="2" fill="#000"/>' : '<rect x="5" y="14" width="24" height="1" fill="rgba(0,0,0,0.2)"/>'}
+        </svg>`;
+      }
+
+      function buildWorld() {
         const frag = document.createDocumentFragment();
 
-        LAYOUT.forEach((cfg, idx) => {
+        for (let r = 0; r < 16; r++) {
           const el = document.createElement("div");
-          el.className = `shard plane-${cfg.plane} ${cfg.grade} ${cfg.cut}`;
-          el.style.top = `${cfg.top}dvh`;
-          el.style.left = `${cfg.left}vw`;
-          el.style.width = `${cfg.w}vw`;
-          el.style.height = `${cfg.h}dvh`;
+          const kind = r % 3 === 0 ? "rift-bsod" : (r % 3 === 1 ? "rift-lcd" : "rift-void");
+          const cut = `rift-cut-${(r % 3) + 1}`;
+          const leftSide = r % 2 === 0;
+          el.className = `rift ${kind} ${cut}`;
+          el.style.top = `${14 + r * 54 + (r % 3) * 7}dvh`;
+          el.style.left = leftSide ? `${-6 + (r % 4) * 5}vw` : `${52 + (r % 3) * 8}vw`;
+          el.style.width = `${34 + (r % 4) * 9}vw`;
+          el.style.height = `${16 + (r % 3) * 8}dvh`;
+          el.style.zIndex = r % 4 === 0 ? "11" : "4";
+          if (kind === "rift-bsod") {
+            el.textContent = BSOD_SNIPPETS[r % BSOD_SNIPPETS.length];
+          }
+          movers.push({ el, speed: leftSide ? -0.15 : 0.14, recoilMul: 1.3 });
+          frag.appendChild(el);
+        }
+
+        const totalShards = 64;
+        for (let i = 0; i < totalShards; i++) {
+          const band = i * 13.5;
+          const mod = i % 5;
+          let plane, left, w, h, grade, cut, speed;
+
+          if (mod === 0 || mod === 3) {
+            plane = "edge";
+            const isLeft = (i % 2 === 0);
+            left = isLeft ? (-12 + (i % 3) * 4) : (52 + (i % 3) * 5);
+            w = 46 + (i % 4) * 5;
+            h = 25 + (i % 3) * 5;
+            grade = EDGE_GRADES[i % EDGE_GRADES.length];
+            cut = BITES[i % BITES.length];
+            speed = isLeft ? -0.11 : 0.11;
+          } else if (mod === 1) {
+            plane = "core";
+            left = 29 + (i % 5) * 4;
+            w = 24 + (i % 3) * 5;
+            h = 15 + (i % 3) * 3;
+            grade = CORE_GRADES[i % CORE_GRADES.length];
+            cut = "bite-core";
+            speed = (i % 2 === 0 ? 0.035 : -0.035);
+          } else {
+            plane = "mid";
+            const isLeft = (i % 4 < 2);
+            left = isLeft ? (10 + (i % 4) * 5) : (38 + (i % 4) * 5);
+            w = 36 + (i % 3) * 5;
+            h = 19 + (i % 3) * 4;
+            grade = EDGE_GRADES[(i + 2) % EDGE_GRADES.length];
+            cut = BITES[(i + 3) % BITES.length];
+            speed = isLeft ? 0.075 : -0.075;
+          }
+
+          const cat = CAT_KEYS[i % CAT_KEYS.length];
+          const el = document.createElement("div");
+          el.className = `shard plane-${plane} ${grade} ${cut}`;
+          el.style.top = `${4 + band + (i % 3) * 2.5}dvh`;
+          el.style.left = `${left}vw`;
+          el.style.width = `${w}vw`;
+          el.style.height = `${h}dvh`;
+          el.style.setProperty("--tear-y", `${15 + (i * 19) % 70}%`);
+          el.style.setProperty("--tear-h", `${4 + (i % 5) * 2}px`);
+          el.style.setProperty("--tear-dur", `${2.8 + (i % 5) * 0.85}s`);
 
           const img = document.createElement("img");
           img.alt = "";
           img.decoding = "async";
-          img.loading = cfg.top < 110 ? "eager" : "lazy";
+          img.loading = i < 12 ? "eager" : "lazy";
           img.addEventListener("load", () => img.classList.add("loaded"));
           img.addEventListener("error", () => {
-            // Тихая переподстановка, если отдельный файл не отдался
-            const altSrc = pickUrl(cfg.cat, img.src);
-            if (altSrc && altSrc !== img.src) img.src = altSrc;
+            const alt = pickUrl(cat, img.src);
+            if (alt && alt !== img.src) img.src = alt;
           });
-
           el.appendChild(img);
 
-          // Мягкая реакция на тап по нависающим обломкам (без блокировки скролла)
-          if (cfg.plane !== "core") {
+          const shardObj = { el, img, cat, plane, src: "", filled: false, rx: 0, ry: 0 };
+
+          if (plane !== "core") {
             el.addEventListener("click", () => {
-              const next = pickUrl(cfg.cat, shardObj.src);
-              if (!next) return;
-              swapWithPreload(shardObj, next, true);
+              const next = pickUrl(cat, shardObj.src);
+              if (next) swapWithPreload(shardObj, next, true);
             });
           }
 
-          const shardObj = { el, img, cfg, src: "", filled: false, idx };
           shards.push(shardObj);
-          movers.push({ el, speed: cfg.speed });
+          movers.push({ el, speed, recoilMul: plane === "core" ? 0.35 : 1.0, shard: shardObj });
           frag.appendChild(el);
-        });
+        }
 
-        TRACES.forEach(t => {
-          const tr = document.createElement("div");
-          tr.className = "wire-trace blink";
-          tr.style.top = `${t.top}dvh`;
-          tr.style.left = `${t.left}vw`;
-          tr.style.width = `${t.w}vw`;
-          tr.style.height = `${t.h}dvh`;
-          movers.push({ el: tr, speed: t.speed });
-          frag.appendChild(tr);
-        });
+        for (let f = 0; f < 18; f++) {
+          const node = document.createElement("div");
+          const isDeep = f % 3 === 1;
+          const corrupt = f % 4 === 0;
+          node.className = `os-node${isDeep ? " deep" : ""}${corrupt ? " corrupt" : ""}`;
+          node.style.top = `${20 + f * 47 + (f % 3) * 5}dvh`;
+          node.style.left = isDeep ? `${38 + (f % 3) * 8}vw` : (f % 2 === 0 ? `${5 + (f % 4) * 5}vw` : `${72 - (f % 3) * 5}vw`);
+          node.innerHTML = `${folderSVG(corrupt)}<span class="os-label">${FOLDER_NAMES[f % FOLDER_NAMES.length]}</span>`;
 
-        space.appendChild(frag);
+          if (!isDeep) {
+            node.addEventListener("click", () => {
+              node.classList.add("glitched");
+              const lbl = node.querySelector(".os-label");
+              const orig = lbl.textContent;
+              lbl.textContent = "0x" + Math.floor(Math.random() * 65535).toString(16).toUpperCase().padStart(4, "0");
+              setTimeout(() => {
+                node.classList.remove("glitched");
+                lbl.textContent = orig;
+              }, 340);
+            });
+          }
+
+          folders.push(node);
+          movers.push({ el: node, speed: isDeep ? 0.04 : (f % 2 === 0 ? -0.14 : 0.13), recoilMul: 1.45 });
+          frag.appendChild(node);
+        }
+
+        for (let w = 0; w < 10; w++) {
+          const wb = document.createElement("div");
+          wb.className = "wire-box";
+          wb.style.top = `${16 + w * 84}dvh`;
+          wb.style.left = w % 2 === 0 ? `${4 + (w % 3) * 6}vw` : `${48 + (w % 3) * 6}vw`;
+          wb.style.width = `${30 + (w % 3) * 9}vw`;
+          wb.style.height = `${11 + (w % 3) * 4}dvh`;
+          movers.push({ el: wb, speed: w % 2 === 0 ? -0.17 : 0.16, recoilMul: 1.5 });
+          frag.appendChild(wb);
+        }
+
+        world.appendChild(frag);
       }
 
-      function pickUrl(cat, currentSrc = "") {
+      function pickUrl(cat, current = "") {
         const list = pools[cat]?.length ? pools[cat] : allUrls;
         if (!list.length) return null;
-        for (let i = 0; i < 6; i++) {
+        for (let t = 0; t < 6; t++) {
           const u = list[Math.floor(Math.random() * list.length)];
-          if (u !== currentSrc) return u;
+          if (u !== current) return u;
         }
         return list[0];
       }
 
-      function fillPendingForCategory(cat) {
+      function fillCat(cat) {
         for (const s of shards) {
-          if (!s.filled && s.cfg.cat === cat) {
+          if (!s.filled && s.cat === cat) {
             const u = pickUrl(cat);
             if (u) {
               s.filled = true;
@@ -453,10 +770,10 @@
         }
       }
 
-      function fillAnyRemaining() {
+      function fillRest() {
         for (const s of shards) {
           if (!s.filled) {
-            const u = pickUrl(s.cfg.cat);
+            const u = pickUrl(s.cat);
             if (u) {
               s.filled = true;
               s.src = u;
@@ -466,31 +783,29 @@
         }
       }
 
-      // Бесшовная замена кадра с предзагрузкой и коротким оптическим сбоем
       function swapWithPreload(shard, nextUrl, strong = false) {
         const pre = new Image();
         pre.decoding = "async";
         pre.onload = () => {
-          const cls = (strong || Math.random() < 0.25) ? "glitch-blue" : "glitch-hit";
+          const cls = (strong || Math.random() < 0.35) ? "glitch-drop" : "glitch-snap";
           shard.el.classList.add(cls);
           setTimeout(() => {
             shard.src = nextUrl;
             shard.img.src = nextUrl;
             shard.img.classList.add("loaded");
             setTimeout(() => shard.el.classList.remove(cls), 95);
-          }, 70);
+          }, 65);
         };
         pre.src = nextUrl;
       }
 
-      async function bootMediaStream() {
-        // Если когда-то добавишь свой локальный media.json — подхватится первым
+      async function bootStream() {
         try {
           const local = await fetch("media.json", { cache: "no-store" });
           if (local.ok) {
-            const json = await local.json();
+            const data = await local.json();
             let count = 0;
-            for (const [k, arr] of Object.entries(json)) {
+            for (const [k, arr] of Object.entries(data)) {
               if (Array.isArray(arr) && arr.length) {
                 pools[k] = shuffle([...arr]);
                 allUrls.push(...pools[k]);
@@ -498,21 +813,20 @@
               }
             }
             if (count > 0) {
-              fillAnyRemaining();
-              startAmbientMutation();
+              fillRest();
+              startMutation();
               return;
             }
           }
         } catch {}
 
-        // Потоковая загрузка всех 10 категорий: экран оживает с первого ответа
         const jobs = Object.entries(QUERIES).map(([cat, q]) =>
           fetchCategory(cat, q)
             .then(urls => {
               if (urls.length) {
                 pools[cat] = urls;
                 allUrls.push(...urls);
-                fillPendingForCategory(cat);
+                fillCat(cat);
               }
             })
             .catch(() => {})
@@ -520,111 +834,204 @@
 
         await Promise.allSettled(jobs);
         shuffle(allUrls);
-        fillAnyRemaining();
-        startAmbientMutation();
+        fillRest();
+        startMutation();
       }
 
-      /* =========================================================================
-         4. ЖИВОЕ НЕУЮТНОЕ МЕРЦАНИЕ И РОТАЦИЯ ПО ВСЕМУ ПУЛУ (~300 ФОТО)
-         ========================================================================= */
-      function startAmbientMutation() {
+      function startMutation() {
         function pulse() {
           const vh = window.innerHeight;
           const visible = shards.filter(s => {
             if (!s.filled) return false;
             const r = s.el.getBoundingClientRect();
-            return r.bottom > -60 && r.top < vh + 60;
+            return r.bottom > -80 && r.top < vh + 80;
           });
-
           if (visible.length && allUrls.length > 15) {
             const pick = visible[Math.floor(Math.random() * visible.length)];
-            const next = pickUrl(pick.cfg.cat, pick.src);
+            const next = pickUrl(pick.cat, pick.src);
             if (next) swapWithPreload(pick, next, false);
           }
-
-          setTimeout(pulse, 1600 + Math.random() * 2100);
+          setTimeout(pulse, 1400 + Math.random() * 1900);
         }
-        setTimeout(pulse, 2200);
+        setTimeout(pulse, 1900);
       }
 
-      /* =========================================================================
-         5. ПЛАВНЫЙ 60 FPS ПАРАЛЛАКС НА GPU (ТОЛЬКО TRANSLATE3D, БЕЗ ФРИЗОВ)
-         ========================================================================= */
-      let rafQueued = false;
+      let fingerX = 0;
+      let fingerY = 0;
+      let fingerActive = false;
+      let lastGhostTime = 0;
 
-      function updateViewport() {
+      const CURSOR_SVG = `<svg viewBox="0 0 14 20" shape-rendering="crispEdges">
+        <polygon points="0,0 0,16 4,12 7,19 9,18 6,11 11,11" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+      </svg>`;
+
+      function spawnCursorGhost(x, y) {
+        const now = performance.now();
+        if (now - lastGhostTime < 65) return;
+        lastGhostTime = now;
+        const g = document.createElement("div");
+        g.className = "cursor-ghost";
+        g.style.left = `${x}px`;
+        g.style.top = `${y}px`;
+        g.innerHTML = CURSOR_SVG;
+        document.body.appendChild(g);
+        setTimeout(() => g.remove(), 490);
+      }
+
+      function updateTouchCoords(x, y, active) {
+        fingerX = Math.round(x);
+        fingerY = Math.round(y);
+        fingerActive = active;
+        touchXY.textContent = `X:${String(clamp(fingerX, 0, 9999)).padStart(3, "0")} Y:${String(clamp(fingerY, 0, 9999)).padStart(3, "0")}`;
+        touchXY.classList.toggle("live", active);
+        if (active) spawnCursorGhost(fingerX, fingerY);
+      }
+
+      window.addEventListener("touchstart", e => {
+        if (e.touches[0]) updateTouchCoords(e.touches[0].clientX, e.touches[0].clientY, true);
+      }, { passive: true });
+      window.addEventListener("touchmove", e => {
+        if (e.touches[0]) updateTouchCoords(e.touches[0].clientX, e.touches[0].clientY, true);
+      }, { passive: true });
+      window.addEventListener("touchend", () => {
+        fingerActive = false;
+        touchXY.classList.remove("live");
+      }, { passive: true });
+      window.addEventListener("pointerdown", e => {
+        updateTouchCoords(e.clientX, e.clientY, true);
+      }, { passive: true });
+      window.addEventListener("pointermove", e => {
+        if (e.pointerType !== "touch") updateTouchCoords(e.clientX, e.clientY, e.buttons > 0);
+      }, { passive: true });
+      window.addEventListener("pointerup", () => {
+        fingerActive = false;
+        touchXY.classList.remove("live");
+      }, { passive: true });
+
+      let lastScrollY = window.scrollY;
+      let smoothY = window.scrollY;
+      let springVel = 0;
+      let springSkew = 0;
+
+      function tick() {
         const y = window.scrollY;
         const vh = window.innerHeight;
         const max = Math.max(1, document.documentElement.scrollHeight - vh);
 
-        depthPx.textContent = String(Math.round(y)).padStart(4, "0");
-        depthPct.textContent = String(Math.round(clamp(y / max, 0, 1) * 100)).padStart(2, "0") + "%";
+        const rawDelta = y - lastScrollY;
+        lastScrollY = y;
+
+        smoothY += (y - smoothY) * 0.14;
+        const lag = y - smoothY;
+
+        springVel += (rawDelta - springVel) * 0.18;
+        const targetSkew = clamp(springVel * 0.08, -4.5, 4.5);
+        springSkew += (targetSkew - springSkew) * 0.16;
+
+        depthPx.textContent = String(Math.round(smoothY)).padStart(4, "0");
+        depthPct.textContent = String(Math.round(clamp(smoothY / max, 0, 1) * 100)).padStart(2, "0") + "%";
+
+        const absVel = Math.abs(springVel);
+        if (absVel > 14) {
+          velTear.style.opacity = String(clamp((absVel - 14) / 36, 0, 0.72));
+          velTear.style.top = `${10 + Math.random() * 80}%`;
+          velTear.style.height = `${2 + Math.min(12, absVel * 0.15)}px`;
+        } else {
+          velTear.style.opacity = "0";
+        }
 
         const mid = vh * 0.5;
         for (let i = 0; i < movers.length; i++) {
           const m = movers[i];
           const r = m.el.getBoundingClientRect();
-          if (r.bottom < -240 || r.top > vh + 240) continue;
-          const dy = (r.top + r.height * 0.5 - mid) * m.speed;
-          m.el.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
+          if (r.bottom < -280 || r.top > vh + 280) continue;
+
+          const baseShift = (r.top + r.height * 0.5 - mid) * m.speed;
+          const inertiaShift = clamp(lag * -0.18 * m.recoilMul, -54, 54);
+          let rx = 0;
+          let ry = 0;
+
+          if (fingerActive && m.shard && m.shard.plane !== "core") {
+            const cx = r.left + r.width * 0.5;
+            const cy = r.top + r.height * 0.5;
+            const dx = cx - fingerX;
+            const dy = cy - fingerY;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 170 && dist > 1) {
+              const force = (1 - dist / 170) * 14;
+              rx = (dx / dist) * force;
+              ry = (dy / dist) * force;
+            }
+          }
+
+          if (m.shard) {
+            m.shard.rx += (rx - m.shard.rx) * 0.2;
+            m.shard.ry += (ry - m.shard.ry) * 0.2;
+            rx = m.shard.rx;
+            ry = m.shard.ry;
+          }
+
+          const sk = (springSkew * m.recoilMul * 0.55).toFixed(2);
+          m.el.style.transform = `translate3d(${rx.toFixed(1)}px, ${(baseShift + inertiaShift + ry).toFixed(1)}px, 0) skewY(${sk}deg)`;
         }
+
+        requestAnimationFrame(tick);
       }
 
-      function onScroll() {
-        if (rafQueued) return;
-        rafQueued = true;
-        requestAnimationFrame(() => {
-          updateViewport();
-          rafQueued = false;
-        });
-      }
-
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll, { passive: true });
-
-      buildScene();
-      updateViewport();
-      bootMediaStream();
+      buildWorld();
+      bootStream();
+      requestAnimationFrame(tick);
     })();
   </script>
 
-  <!-- АВТОНОМНАЯ СКРЕПКА СТРОГО СЛЕВА (БЕЗ ЗВУКОВ, БЕЗ КЛИКОВ, НЕ ЗАВИСАЕТ) -->
   <script type="module">
     try {
       const { initAgent } = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/index.mjs");
       const agents = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/agents/index.mjs");
-      const agent = await initAgent(agents.Clippy);
-      agent.show(true);
+      const world = document.getElementById("world");
 
-      const el = document.querySelector(".clippy");
-      if (el) {
-        const lockLeft = () => {
-          el.style.setProperty("position", "fixed", "important");
-          el.style.setProperty("left", "6px", "important");
-          el.style.setProperty("right", "auto", "important");
-          el.style.setProperty("top", "auto", "important");
-          el.style.setProperty("bottom", "13dvh", "important");
-          el.style.setProperty("pointer-events", "none", "important");
+      const CLIPPY_SPOTS = [
+        { top: 52,  left: 3,  scale: 0.68, cls: "edge-layer" },
+        { top: 148, left: 36, scale: 0.52, cls: "bg-layer" },
+        { top: 238, left: 4,  scale: 0.74, cls: "edge-layer glitch-tint" },
+        { top: 356, left: 52, scale: 0.48, cls: "bg-layer" },
+        { top: 472, left: 2,  scale: 0.66, cls: "edge-layer" },
+        { top: 618, left: 32, scale: 0.56, cls: "bg-layer glitch-tint" },
+        { top: 760, left: 5,  scale: 0.72, cls: "edge-layer" }
+      ];
+
+      for (let i = 0; i < CLIPPY_SPOTS.length; i++) {
+        const spot = CLIPPY_SPOTS[i];
+        const before = new Set(document.querySelectorAll(".clippy"));
+        const agent = await initAgent(agents.Clippy);
+        agent.show(true);
+
+        const el = [...document.querySelectorAll(".clippy")].find(n => !before.has(n));
+        if (!el) continue;
+
+        const host = document.createElement("div");
+        host.className = `clippy-slot ${spot.cls}`;
+        host.style.top = `${spot.top}dvh`;
+        host.style.left = `${spot.left}vw`;
+        host.style.transform = `scale(${spot.scale})`;
+        host.style.transformOrigin = "top left";
+        host.appendChild(el);
+        world.appendChild(host);
+
+        const pool = (agent.animations ? agent.animations() : []).filter(name =>
+          /Look|Idle|Checking|Searching|Thinking|Scratch|Tap|Alert|Wave|GetAttention/i.test(name)
+        );
+        const anims = pool.length ? pool : ["LookRight", "IdleEyeBrowRaise", "CheckingSomething", "Thinking"];
+
+        const runLoop = () => {
+          try {
+            agent.stop();
+            agent.play(anims[Math.floor(Math.random() * anims.length)]);
+          } catch {}
+          setTimeout(runLoop, 3600 + Math.random() * 4800);
         };
-        lockLeft();
-        new MutationObserver(lockLeft).observe(el, { attributes: true, attributeFilter: ["style"] });
+        setTimeout(runLoop, 1200 + i * 650);
       }
-
-      const pool = (agent.animations ? agent.animations() : []).filter(name =>
-        /Look|Idle|Checking|Searching|Thinking|Scratch|Tap|Alert|Wave/i.test(name)
-      );
-      const anims = pool.length ? pool : ["LookRight", "IdleEyeBrowRaise", "CheckingSomething", "Thinking"];
-
-      function nextAnim() {
-        try {
-          agent.stop();
-          const name = anims[Math.floor(Math.random() * anims.length)];
-          agent.play(name);
-        } catch {}
-        setTimeout(nextAnim, 4500 + Math.random() * 4000);
-      }
-
-      setTimeout(nextAnim, 1800);
     } catch {}
   </script>
 </body>
