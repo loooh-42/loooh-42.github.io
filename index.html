@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>⠀</title>
-  <meta name="theme-color" content="#040406" />
+  <meta name="theme-color" content="#0d0f14" />
   <style>
     * {
       box-sizing: border-box;
@@ -16,7 +16,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      background: #040406;
+      background: #0d0f14;
       color: #dce0dc;
       overflow-x: clip;
       font-family: "Courier New", Consolas, monospace;
@@ -38,7 +38,7 @@
       align-items: baseline;
       gap: 10px;
       mix-blend-mode: difference;
-      color: rgba(238, 242, 240, 0.5);
+      color: rgba(238, 242, 240, 0.52);
     }
     #depth-px {
       font-size: 17px;
@@ -51,14 +51,13 @@
       opacity: 0.78;
     }
 
-    .void-backdrop {
+    .base-atmosphere {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 74% 80% at 50% 50%, #050608 20%, #08090d 75%, #0c0d12 100%),
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 36px);
+        linear-gradient(180deg, #10141c 0%, #141720 35%, #0e1318 68%, #15121c 100%);
     }
 
     .scanlines {
@@ -68,7 +67,7 @@
       pointer-events: none;
       background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.15) 0 1px,
+        rgba(0, 0, 0, 0.14) 0 1px,
         transparent 1px 3px
       );
     }
@@ -82,122 +81,84 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    #broadcast-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      top: 32%;
-      height: 3px;
-      z-index: 84;
-      pointer-events: none;
-      opacity: 0;
-      background: linear-gradient(90deg, #00ff44, #ff00cc, #00f0ff, #ffe600, #0022ff);
-      mix-blend-mode: screen;
-    }
-
     #world {
       position: relative;
       width: 100%;
-      height: 1040dvh;
+      height: 1760dvh;
       overflow: hidden;
       z-index: 5;
       touch-action: pan-y;
     }
 
-    .bg-rot {
+    .bg-slab {
       position: absolute;
-      z-index: 2;
+      left: -6vw;
+      width: 112vw;
+      z-index: 1;
       pointer-events: none;
-      image-rendering: pixelated;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 0.55s ease;
       will-change: transform;
-      opacity: 0.72;
+    }
+    .bg-slab.loaded {
+      opacity: 0.52;
+    }
+    .bg-slab.tint-slate {
+      filter: grayscale(0.65) contrast(1.25) brightness(0.46) saturate(0.75);
+    }
+    .bg-slab.tint-cold {
+      filter: grayscale(0.4) hue-rotate(175deg) contrast(1.22) brightness(0.42) saturate(0.95);
+    }
+    .bg-slab.tint-fog {
+      filter: grayscale(0.55) sepia(0.25) contrast(1.18) brightness(0.48);
+    }
+    .bg-slab::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(13, 15, 20, 0.72) 0%, transparent 18%, transparent 82%, rgba(13, 15, 20, 0.78) 100%);
+    }
+
+    .glitch-asset-bg {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+      will-change: transform;
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .glitch-asset-bg.loaded {
+      opacity: 0.62;
+    }
+    .glitch-asset-bg.blend-diff {
+      mix-blend-mode: hard-light;
+      opacity: 0;
+    }
+    .glitch-asset-bg.blend-diff.loaded {
+      opacity: 0.54;
+    }
+    .glitch-asset-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.28) saturate(1.25);
     }
 
     .bg-ticker {
       position: absolute;
-      z-index: 3;
+      z-index: 4;
       pointer-events: none;
       font-size: 9px;
-      line-height: 1.25;
+      line-height: 1.28;
       letter-spacing: 0.16em;
-      color: rgba(185, 200, 220, 0.16);
+      color: rgba(208, 222, 238, 0.24);
       white-space: pre;
       user-select: none;
-      will-change: transform;
-    }
-
-    .smpte-rift {
-      position: absolute;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 4;
-      opacity: 0.56;
-      will-change: transform;
-    }
-    .smpte-top {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 67%;
-      background: linear-gradient(
-        90deg,
-        #c0c0c0 0 14.28%,
-        #c0c000 14.28% 28.57%,
-        #00c0c0 28.57% 42.85%,
-        #00c000 42.85% 57.14%,
-        #c000c0 57.14% 71.42%,
-        #c00000 71.42% 85.71%,
-        #0000c0 85.71% 100%
-      );
-    }
-    .smpte-mid {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 67%;
-      height: 8%;
-      background: linear-gradient(
-        90deg,
-        #0000c0 0 14.28%,
-        #121212 14.28% 28.57%,
-        #c000c0 28.57% 42.85%,
-        #121212 42.85% 57.14%,
-        #00c0c0 57.14% 71.42%,
-        #121212 71.42% 85.71%,
-        #c0c0c0 85.71% 100%
-      );
-    }
-    .smpte-bot {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 75%;
-      height: 25%;
-      background: linear-gradient(
-        90deg,
-        #00214c 0 18%,
-        #dcdcdc 18% 36%,
-        #32006a 36% 54%,
-        #101010 54% 72%,
-        #1d1d1d 72% 84%,
-        #090909 84% 100%
-      );
-    }
-
-    .snow-rift {
-      position: absolute;
-      pointer-events: none;
-      z-index: 4;
-      opacity: 0.34;
-      image-rendering: pixelated;
-      will-change: transform;
-    }
-
-    .micro-px {
-      position: absolute;
-      pointer-events: none;
-      z-index: 35;
       will-change: transform;
     }
 
@@ -208,11 +169,11 @@
       user-select: none;
     }
     .card.plane-back {
-      z-index: 7;
+      z-index: 8;
       pointer-events: none;
     }
     .card.plane-mid {
-      z-index: 14;
+      z-index: 15;
     }
     .card.plane-front {
       z-index: 22;
@@ -224,44 +185,33 @@
       z-index: 25;
     }
 
-    .dm-underlay {
+    .glitch-underlay {
       position: absolute;
       inset: 0;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.25s ease;
-      background:
-        repeating-linear-gradient(
-          0deg,
-          #1cff28 0 2px,
-          #ff00d4 2px 4px,
-          #0022ff 4px 6px,
-          #00f5ff 6px 8px,
-          #0a0b10 8px 11px,
-          #ffe600 11px 12px,
-          #ff0038 12px 14px,
-          #00ff55 14px 16px
-        );
-      background-size: 100% 32px;
-      filter: contrast(1.45) saturate(1.7);
+      transition: opacity 0.28s ease;
+      background-size: cover;
+      background-position: center;
+      filter: contrast(1.38) saturate(1.55);
       mask-size: 100% 100%;
       -webkit-mask-size: 100% 100%;
       mask-repeat: no-repeat;
       -webkit-mask-repeat: no-repeat;
     }
-    .card.loaded .dm-underlay {
-      opacity: 0.88;
+    .card.loaded .glitch-underlay {
+      opacity: 0.9;
     }
-    .card.plane-back.loaded .dm-underlay {
-      opacity: 0.42;
+    .card.plane-back.loaded .glitch-underlay {
+      opacity: 0.45;
     }
 
     .card-frame {
       position: absolute;
       inset: 0;
       overflow: hidden;
-      background: #07080b;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+      background: #101319;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
     }
     .card.plane-back .card-frame {
       box-shadow: none;
@@ -285,13 +235,13 @@
     }
     .sv-base {
       opacity: 0;
-      transition: opacity 0.32s ease-out;
+      transition: opacity 0.34s ease-out;
     }
     .card.loaded .sv-base {
       opacity: 1;
     }
 
-    .card-video, .card-gif {
+    .card-video, .card-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -302,32 +252,32 @@
       pointer-events: none;
     }
     .card.loaded .card-video,
-    .card.loaded .card-gif.main-gif {
+    .card.loaded .card-canvas {
       opacity: 1;
     }
 
-    .card-gif.echo {
+    .card.rev-active .card-video,
+    .card.rev-active .card-canvas {
+      filter: contrast(1.48) saturate(1.55) hue-rotate(-24deg);
+    }
+    .card.rev-active .sv-c {
+      display: block;
+      opacity: 0.42;
+      background-color: #00f0ff;
+      background-blend-mode: multiply;
       mix-blend-mode: screen;
-      opacity: 0;
-      filter: hue-rotate(155deg) contrast(1.9) saturate(2.1);
-      transform: translate3d(6px, 0, 0);
+      transform: translate3d(-5px, 0, 0);
     }
-    .card.loaded.uncanny-echo .card-gif.echo {
-      opacity: 0.52;
+    .card.rev-active .sv-m {
+      display: block;
+      opacity: 0.42;
+      background-color: #ff0058;
+      background-blend-mode: multiply;
+      mix-blend-mode: screen;
+      transform: translate3d(5px, 0, 0);
     }
-
-    .card.uncanny-rev .sv-base,
-    .card.uncanny-rev .card-gif.main-gif,
-    .card.uncanny-rev .card-video {
-      transform: scaleX(-1) scale(1.06);
-    }
-    .card.uncanny-step-1 .sv-base,
-    .card.uncanny-step-1 .card-gif.main-gif {
-      transform: translate3d(-5px, -2px, 0) scale(1.07);
-    }
-    .card.uncanny-step-2 .sv-base,
-    .card.uncanny-step-2 .card-gif.main-gif {
-      transform: translate3d(6px, 1px, 0) scaleX(-1) scale(1.08);
+    .card.rev-active .card-frame {
+      filter: url(#yuv-tear);
     }
 
     .card.eye-blink .card-frame {
@@ -335,31 +285,31 @@
     }
 
     .grade-back .sv-base {
-      filter: saturate(0.36) contrast(1.16) brightness(0.46);
+      filter: saturate(0.38) contrast(1.16) brightness(0.56);
     }
     .grade-back-blue .sv-base {
-      filter: grayscale(0.7) sepia(0.65) hue-rotate(196deg) saturate(2.2) contrast(1.18) brightness(0.42);
+      filter: grayscale(0.62) sepia(0.58) hue-rotate(196deg) saturate(2.1) contrast(1.18) brightness(0.50);
     }
     .grade-mid .sv-base {
-      filter: contrast(1.18) saturate(0.76) brightness(0.70);
+      filter: contrast(1.18) saturate(0.82) brightness(0.76);
     }
     .grade-mid-cold .sv-base {
-      filter: contrast(1.24) saturate(0.58) brightness(0.66);
+      filter: contrast(1.24) saturate(0.62) brightness(0.72);
     }
-    .grade-front .sv-base, .grade-front .card-video, .grade-front .card-gif.main-gif {
-      filter: contrast(1.16) saturate(0.95) brightness(0.88);
+    .grade-front .sv-base, .grade-front .card-video, .grade-front .card-canvas {
+      filter: contrast(1.16) saturate(0.95) brightness(0.90);
     }
-    .grade-vivid .sv-base, .grade-vivid .card-video, .grade-vivid .card-gif.main-gif {
-      filter: contrast(1.22) saturate(1.22) brightness(0.86);
+    .grade-vivid .sv-base, .grade-vivid .card-video, .grade-vivid .card-canvas {
+      filter: contrast(1.22) saturate(1.18) brightness(0.88);
     }
-    .grade-mono .sv-base, .grade-mono .card-video, .grade-mono .card-gif.main-gif {
-      filter: grayscale(0.78) contrast(1.34) brightness(0.80);
+    .grade-mono .sv-base, .grade-mono .card-video, .grade-mono .card-canvas {
+      filter: grayscale(0.76) contrast(1.32) brightness(0.84);
     }
     .grade-eye .sv-base, .grade-eye .card-video {
-      filter: grayscale(0.32) contrast(1.28) brightness(0.82) saturate(0.9);
+      filter: grayscale(0.34) contrast(1.28) brightness(0.84) saturate(0.9);
     }
 
-    .sv-c, .sv-m, .sv-slice, .sv-dots, .sv-yuv {
+    .sv-c, .sv-m, .sv-slice, .sv-dots, .sv-asset-flash {
       display: none;
     }
 
@@ -389,68 +339,63 @@
       display: block;
       position: absolute;
       inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.2px);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.42) 1px, transparent 1.2px);
       background-size: 4px 4px;
       mix-blend-mode: overlay;
       animation: svDots 0.36s steps(1) forwards;
     }
-    .card.sv-active.sv-yuv-hit .sv-yuv {
+    .card.sv-active.sv-glitch-hit .sv-asset-flash {
       display: block;
       position: absolute;
       inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(32, 255, 48, 0.76) 0 3px,
-        rgba(255, 0, 212, 0.72) 3px 6px,
-        rgba(0, 240, 255, 0.68) 6px 8px,
-        rgba(0, 24, 255, 0.76) 8px 11px,
-        transparent 11px 18px
-      );
+      background-image: var(--g-img);
+      background-size: cover;
+      background-position: center;
       mix-blend-mode: hard-light;
-      animation: svYuv 0.36s steps(1) forwards;
+      animation: svAssetFlash 0.36s steps(1) forwards;
     }
     .card.sv-active .sv-base,
     .card.sv-active .card-video,
-    .card.sv-active .card-gif.main-gif {
+    .card.sv-active .card-canvas {
       animation: svBase 0.36s steps(1) forwards;
     }
 
     @keyframes svBase {
       0%   { transform: translate3d(0, 0, 0) skewX(0deg); }
-      22%  { transform: translate3d(var(--jx1, -6px), 1px, 0) skewX(-4deg); filter: contrast(2.1) saturate(1.8) hue-rotate(38deg); }
-      50%  { transform: translate3d(var(--jx2, 7px), -2px, 0) skewX(5deg); filter: contrast(2.3) saturate(2.1) hue-rotate(-52deg); }
+      22%  { transform: translate3d(var(--jx1, -6px), 1px, 0) skewX(-4deg); filter: contrast(2.05) saturate(1.7) hue-rotate(36deg); }
+      50%  { transform: translate3d(var(--jx2, 7px), -2px, 0) skewX(5deg); filter: contrast(2.25) saturate(1.9) hue-rotate(-50deg); }
       76%  { transform: translate3d(-3px, 1px, 0) skewX(-2deg); }
       100% { transform: translate3d(0, 0, 0) skewX(0deg); }
     }
     @keyframes svCyan {
-      0%   { opacity: 0.9; transform: translate3d(-10px, -2px, 0); }
-      28%  { opacity: 0.95; transform: translate3d(9px, 2px, 0) scale(1.03); }
-      58%  { opacity: 0.8; transform: translate3d(-13px, 0, 0); }
+      0%   { opacity: 0.88; transform: translate3d(-10px, -2px, 0); }
+      28%  { opacity: 0.94; transform: translate3d(9px, 2px, 0) scale(1.03); }
+      58%  { opacity: 0.78; transform: translate3d(-13px, 0, 0); }
       100% { opacity: 0; transform: translate3d(0, 0, 0); }
     }
     @keyframes svMag {
-      0%   { opacity: 0.9; transform: translate3d(10px, 2px, 0); }
-      28%  { opacity: 0.88; transform: translate3d(-8px, -2px, 0) scale(1.02); }
-      58%  { opacity: 0.92; transform: translate3d(12px, 0, 0); }
+      0%   { opacity: 0.88; transform: translate3d(10px, 2px, 0); }
+      28%  { opacity: 0.86; transform: translate3d(-8px, -2px, 0) scale(1.02); }
+      58%  { opacity: 0.9; transform: translate3d(12px, 0, 0); }
       100% { opacity: 0; transform: translate3d(0, 0, 0); }
     }
     @keyframes svSlice {
-      0%   { opacity: 1; transform: translate3d(var(--sl-x, 22px), 0, 0); filter: saturate(2.2) contrast(1.8); }
-      38%  { opacity: 1; transform: translate3d(calc(var(--sl-x, 22px) * -0.85), 2px, 0); filter: hue-rotate(95deg) contrast(2.1); }
+      0%   { opacity: 1; transform: translate3d(var(--sl-x, 22px), 0, 0); filter: saturate(2.1) contrast(1.8); }
+      38%  { opacity: 1; transform: translate3d(calc(var(--sl-x, 22px) * -0.85), 2px, 0); filter: hue-rotate(92deg) contrast(2.05); }
       75%  { opacity: 0.85; transform: translate3d(8px, -1px, 0); }
       100% { opacity: 0; transform: translate3d(0, 0, 0); }
     }
     @keyframes svDots {
-      0%   { opacity: 0.82; }
+      0%   { opacity: 0.8; }
       45%  { opacity: 0.25; }
-      72%  { opacity: 0.9; }
+      72%  { opacity: 0.88; }
       100% { opacity: 0; }
     }
-    @keyframes svYuv {
+    @keyframes svAssetFlash {
       0%   { opacity: 0; }
-      24%  { opacity: 0.88; transform: translateY(-6px); }
-      56%  { opacity: 0.15; transform: translateY(5px); }
-      78%  { opacity: 0.65; }
+      22%  { opacity: 0.88; transform: translate3d(-6px, 0, 0) scale(1.06); }
+      56%  { opacity: 0.22; transform: translate3d(8px, 3px, 0); }
+      78%  { opacity: 0.72; }
       100% { opacity: 0; }
     }
 
@@ -467,7 +412,7 @@
     }
     .os-artifact.deep {
       z-index: 10;
-      opacity: 0.42;
+      opacity: 0.44;
       pointer-events: none;
     }
     .os-artifact svg {
@@ -481,10 +426,10 @@
       font-size: 9px;
       line-height: 1.1;
       color: #eef3ff;
-      background: rgba(0, 22, 134, 0.76);
+      background: rgba(0, 22, 134, 0.78);
       padding: 1px 4px;
       white-space: nowrap;
-      border: 1px dotted rgba(255, 255, 255, 0.38);
+      border: 1px dotted rgba(255, 255, 255, 0.4);
     }
 
     .glass-tag {
@@ -494,9 +439,9 @@
       padding: 3px 7px;
       font-size: 9px;
       letter-spacing: 0.14em;
-      color: rgba(240, 246, 255, 0.74);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(240, 246, 255, 0.78);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       will-change: transform;
@@ -506,7 +451,7 @@
       position: absolute;
       z-index: 29;
       pointer-events: none;
-      border: 1px solid rgba(255, 24, 48, 0.44);
+      border: 1px solid rgba(255, 24, 48, 0.46);
       will-change: transform;
     }
     .wire-trace::before {
@@ -516,25 +461,25 @@
       left: -20vw;
       right: -20vw;
       height: 1px;
-      background: rgba(255, 24, 48, 0.13);
+      background: rgba(255, 24, 48, 0.14);
     }
 
     .clippy-slot {
       position: absolute;
       pointer-events: none !important;
       z-index: 30;
-      opacity: 0.72;
-      filter: grayscale(0.3) contrast(1.18) brightness(0.84) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
+      opacity: 0.74;
+      filter: grayscale(0.28) contrast(1.18) brightness(0.86) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
       image-rendering: pixelated;
       will-change: transform;
     }
     .clippy-slot.deep {
       z-index: 10;
-      opacity: 0.38;
-      filter: grayscale(0.75) brightness(0.56);
+      opacity: 0.4;
+      filter: grayscale(0.72) brightness(0.58);
     }
     .clippy-slot.chroma {
-      filter: sepia(0.5) hue-rotate(175deg) saturate(2.4) contrast(1.25) brightness(0.84);
+      filter: sepia(0.5) hue-rotate(175deg) saturate(2.3) contrast(1.24) brightness(0.84);
     }
     .clippy-slot .clippy {
       position: relative !important;
@@ -548,46 +493,43 @@
       display: none !important;
     }
 
-    #meltdown-canvas {
+    #finale-engulf {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      z-index: 90;
+      z-index: 92;
       pointer-events: none;
-      image-rendering: pixelated;
+      overflow: hidden;
       opacity: 0;
+      will-change: opacity;
     }
 
-    #reboot-trigger {
-      position: fixed;
-      left: 50%;
-      bottom: 14dvh;
-      transform: translateX(-50%);
-      z-index: 96;
-      background: #040406;
-      color: #ffffff;
-      border: 1px solid #00f5ff;
-      box-shadow: 4px -2px 0 #ff00cc, -4px 2px 0 #39ff14;
-      padding: 10px 18px;
-      font-family: "Courier New", monospace;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s linear;
+    .finale-shard {
+      position: absolute;
+      overflow: hidden;
+      will-change: transform, opacity, filter;
+      mask-size: 100% 100%;
+      -webkit-mask-size: 100% 100%;
+      mask-repeat: no-repeat;
+      -webkit-mask-repeat: no-repeat;
     }
-    #reboot-trigger.show {
-      opacity: 1;
-      pointer-events: auto;
-      animation: btnGlitch 0.45s steps(2) infinite;
+    .finale-shard img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.42) saturate(1.55);
     }
-    @keyframes btnGlitch {
-      0%, 75%, 100% { transform: translateX(-50%) skewX(0deg); }
-      80% { transform: translateX(calc(-50% + 5px)) skewX(-8deg); border-color: #ff00cc; }
-      90% { transform: translateX(calc(-50% - 4px)) skewX(6deg); border-color: #39ff14; }
+    .finale-shard.blend-screen {
+      mix-blend-mode: screen;
+    }
+    .finale-shard.blend-hard {
+      mix-blend-mode: hard-light;
+    }
+    .finale-shard.blend-diff {
+      mix-blend-mode: difference;
+    }
+    .finale-shard.tear-fx {
+      filter: url(#yuv-tear);
     }
   </style>
 </head>
@@ -608,12 +550,10 @@
     <span id="touch-xy">X:000 Y:000</span>
   </div>
 
-  <div class="void-backdrop" aria-hidden="true"></div>
+  <div class="base-atmosphere" aria-hidden="true"></div>
   <div class="scanlines" aria-hidden="true"></div>
   <div class="film-grain" aria-hidden="true"></div>
-  <div id="broadcast-bar" aria-hidden="true"></div>
-  <canvas id="meltdown-canvas" aria-hidden="true"></canvas>
-  <button id="reboot-trigger">[ REBOOT // 0000 ]</button>
+  <div id="finale-engulf" aria-hidden="true"></div>
 
   <main id="world"></main>
 
@@ -650,43 +590,55 @@
       const depthPx = document.getElementById("depth-px");
       const depthPct = document.getElementById("depth-pct");
       const touchXY = document.getElementById("touch-xy");
-      const broadcastBar = document.getElementById("broadcast-bar");
-      const meltCanvas = document.getElementById("meltdown-canvas");
-      const meltCtx = meltCanvas.getContext("2d");
-      const rebootBtn = document.getElementById("reboot-trigger");
+      const finaleEngulf = document.getElementById("finale-engulf");
 
-      rebootBtn.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-
-      const PHOTO_QUERIES = {
-        walk_people: "filetype:bitmap pedestrians walking street",
-        commuters:   "filetype:bitmap commuters subway station",
-        crosswalk:   "filetype:bitmap people crossing street",
-        crowd:       "filetype:bitmap people shadows sidewalk",
-        street_man:  "filetype:bitmap person walking alone road",
-        meadow:      "filetype:bitmap green meadow blue sky clouds",
-        clouds:      "filetype:bitmap cumulus clouds blue sky",
-        pylon:       "filetype:bitmap electricity pylon wires sky",
-        poles:       "filetype:bitmap wooden utility poles street",
-        road:        "filetype:bitmap empty asphalt highway overcast",
-        overpass:    "filetype:bitmap concrete highway overpass",
-        brutalist:   "filetype:bitmap concrete apartment facade",
-        escalator:   "filetype:bitmap people escalator station",
-        rain_night:  "filetype:bitmap night rain street lights",
-        hallway:     "filetype:bitmap empty corridor fluorescent"
+      const PHOTO_CATEGORIES = {
+        brutalist:  "Category:Brutalist_architecture",
+        plattenbau: "Category:Plattenbau",
+        concrete:   "Category:Concrete_architecture",
+        pylons:     "Category:Electricity_pylons",
+        wires:      "Category:Overhead_power_lines",
+        shibuya:    "Category:Shibuya_Crossing",
+        subway:     "Category:Subway_stations",
+        escalators: "Category:Escalators",
+        passages:   "Category:Underground_passages",
+        parking:    "Category:Parking_garages",
+        fog_roads:  "Category:Foggy_roads",
+        clouds:     "Category:Cumulus_clouds",
+        crt:        "Category:CRT_monitors",
+        servers:    "Category:Server_rooms",
+        overpass:   "Category:Highway_interchanges"
       };
 
-      const WALK_GIF_QUERIES = [
-        "filetype:bitmap Muybridge walking gif",
-        "filetype:bitmap walking cycle animation gif",
-        "filetype:bitmap pedestrian walking gif"
+      const GLITCH_CATEGORIES = [
+        "Category:Glitch_art",
+        "Category:Databending",
+        "Category:Pixel_sorting",
+        "Category:Television_test_cards",
+        "Category:Test_cards",
+        "Category:Video_art"
+      ];
+
+      const GLITCH_SEARCHES = [
+        "filetype:bitmap glitch art",
+        "filetype:bitmap databending",
+        "filetype:bitmap pixel sorting",
+        "filetype:bitmap television static noise"
       ];
 
       const WALK_VIDEO_QUERIES = [
-        "filetype:video people walking street",
-        "filetype:video pedestrians crossing",
-        "filetype:video crowd walking subway"
+        "filetype:video Shibuya crossing",
+        "filetype:video Tokyo street walking",
+        "filetype:video subway escalator passengers",
+        "filetype:video New York pedestrians street",
+        "filetype:video London street walking"
+      ];
+
+      const WALK_GIF_QUERIES = [
+        "filetype:bitmap Shibuya gif",
+        "filetype:bitmap escalator gif",
+        "filetype:bitmap glitch gif",
+        "filetype:bitmap subway train gif"
       ];
 
       const EYE_VIDEO_QUERIES = [
@@ -699,21 +651,20 @@
         "filetype:bitmap close up human eye"
       ];
 
-      const EXCLUDE = /diagram|chart|map|logo|flag|coat|icon|drawing|sketch|painting|illustration|stamp|coin|book|page|poster|svg|museum|exhibit|statue|monument|tower|temple|church|castle|ruin|flower|bird|insect|butterfly|cat|dog|cow|horse|sheep|food|cake|wedding|signpost|plaque|fantasy|ai_generated|midjourney|dall-e|stable_diffusion|render|cgi|3d|fractal|abstract|moon|eclipse|planet|galaxy|nebula|anime|manga|cartoon|comic|cosplay|wallpaper|blood|gore|horror|zombie|skeleton|skull|devil|demon|vampire|halloween|spooky|red_sky|volcano|lava|mars|space|artwork|digital_art|balloon|hot_air/i;
+      const EXCLUDE = /diagram|chart|map|logo|flag|coat|icon|drawing|sketch|painting|illustration|stamp|coin|book|page|poster|svg|museum|exhibit|statue|monument|temple|church|castle|ruin|flower|bird|insect|butterfly|cat|dog|cow|horse|sheep|elephant|monkey|tiger|animal|zoo|safari|food|cake|wedding|signpost|plaque|fantasy|ai_generated|midjourney|render|cgi|fractal|moon|eclipse|planet|galaxy|nebula|anime|manga|cartoon|comic|cosplay|blood|gore|horror|zombie|skeleton|skull|devil|demon|vampire|halloween|balloon|nude|naked|muybridge|locomotion|erotic|topless|nsfw|india|mumbai|delhi|kolkata|chennai|bengaluru|bangalore|hyderabad|varanasi|jaipur|kerala|punjab|gujarat|maharashtra|tamil|dhaka|bangladesh|pakistan|karachi|lahore|nepal|kathmandu|sri_lanka|africa|lagos|cairo|festival|parade|protest|beach|swim|bikini|child|children|baby|toddler|infant|portrait|selfie/i;
 
-      const EYE_EXCLUDE = /diagram|anatomy|medical|surgery|infection|disease|cataract|conjunctiv|blood|red_eye|animal|cat|dog|owl|bird|spider|insect|frog|fish|horse|cow|doll|statue|painting|drawing|sketch|makeup|mascara|cartoon|anime|svg/i;
+      const EYE_EXCLUDE = /diagram|anatomy|medical|surgery|infection|disease|cataract|conjunctiv|blood|red_eye|animal|cat|dog|owl|bird|spider|insect|frog|fish|horse|cow|elephant|doll|statue|painting|drawing|sketch|makeup|mascara|cartoon|anime|svg|nude|naked/i;
 
-      const CATS = Object.keys(PHOTO_QUERIES);
+      const CATS = Object.keys(PHOTO_CATEGORIES);
       const pools = {};
-      const allUrls = [];
-      const seenUrls = new Set();
-      CATS.forEach(c => { pools[c] = []; });
-
-      const walkGifs = [];
+      const allPhotos = [];
+      const glitchAssets = [];
       const walkVideos = [];
-      const walkPhotos = [];
+      const walkGifs = [];
       const eyeVideos = [];
       const eyePhotos = [];
+      const seenUrls = new Set();
+      CATS.forEach(c => { pools[c] = []; });
 
       function shuffle(arr) {
         for (let i = arr.length - 1; i > 0; i--) {
@@ -746,6 +697,7 @@
               if (side === "right") edge = x / (cols - 1);
               else if (side === "left") edge = 1 - x / (cols - 1);
               else if (side === "bottom") edge = y / (rows - 1);
+              else if (side === "top") edge = 1 - y / (rows - 1);
               else edge = Math.max(y / (rows - 1), x / (cols - 1)) * 0.96;
 
               const adjusted = edge + streak;
@@ -768,44 +720,6 @@
 
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols} ${rows}" preserveAspectRatio="none" shape-rendering="crispEdges">${rects}</svg>`;
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-      }
-
-      function paintViralRot(cv, seed) {
-        const ctx = cv.getContext("2d");
-        const w = cv.width;
-        const h = cv.height;
-        ctx.clearRect(0, 0, w, h);
-
-        let s = seed * 313 + 17;
-        const rnd = () => {
-          s = (s * 1664525 + 1013904223) % 4294967296;
-          return s / 4294967296;
-        };
-
-        const viralColors = [
-          "#030305", "#040508", "#00f5ff", "#ff00cc", "#39ff14",
-          "#ffe600", "#ff003c", "#0026ff", "#ffffff", "#07070c"
-        ];
-
-        for (let i = 0; i < 120; i++) {
-          const cx = w * 0.5 + (rnd() - 0.5) * w * 0.85;
-          const cy = h * 0.5 + (rnd() - 0.5) * h * 0.85;
-          const bw = 2 + Math.floor(rnd() * 14);
-          const bh = 1 + Math.floor(rnd() * 5);
-          ctx.fillStyle = viralColors[Math.floor(rnd() * viralColors.length)];
-          ctx.globalAlpha = rnd() < 0.45 ? 0.92 : (0.35 + rnd() * 0.55);
-          ctx.fillRect(Math.floor(cx - bw * 0.5), Math.floor(cy - bh * 0.5), bw, bh);
-        }
-
-        for (let j = 0; j < 28; j++) {
-          const y = Math.floor(rnd() * h);
-          const x = Math.floor(rnd() * w * 0.4);
-          const len = 8 + Math.floor(rnd() * w * 0.6);
-          ctx.fillStyle = viralColors[2 + Math.floor(rnd() * 6)];
-          ctx.globalAlpha = 0.25 + rnd() * 0.55;
-          ctx.fillRect(x, y, len, 1);
-        }
-        ctx.globalAlpha = 1;
       }
 
       function iconSVG(kind) {
@@ -869,22 +783,23 @@
         </svg>`;
       }
 
+      const bgSlabs = [];
+      const bgGlitches = [];
       const cards = [];
       const uncannyCards = [];
       const eyeCards = [];
       const movers = [];
-      const snowCanvases = [];
-      const rotCanvases = [];
       const reverbVideos = [];
+      const pingPongGifs = [];
+      const finaleShards = [];
 
       const FRONT_GRADES = ["grade-front", "grade-vivid", "grade-mono", "grade-front"];
       const MID_GRADES = ["grade-mid", "grade-mid-cold"];
       const BACK_GRADES = ["grade-back", "grade-back-blue"];
-      const MICRO_COLORS = ["#00f5ff", "#ff00cc", "#39ff14", "#ffffff", "#0026ff", "#ffe600"];
-      const TILTS = [-2.4, 1.9, -0.7, 2.6, -1.6, 0.8, -2.9, 1.5, 0, -1.8];
+      const TILTS = [-2.2, 1.8, -0.6, 2.4, -1.5, 0.8, -2.6, 1.4, 0, -1.7];
 
-      const EYE_BEATS = new Set([3, 8, 14, 19, 24, 29]);
-      const UNCANNY_BEATS = new Set([1, 4, 6, 9, 12, 15, 18, 21, 23, 26, 28, 31]);
+      const EYE_BEATS = new Set([5, 13, 22, 31, 40, 48]);
+      const UNCANNY_BEATS = new Set([2, 6, 9, 12, 16, 19, 23, 27, 30, 34, 38, 42, 46, 50]);
 
       function createCardElement(cfg) {
         const el = document.createElement("div");
@@ -894,25 +809,37 @@
         el.style.width = `${cfg.w}vw`;
         el.style.height = `${cfg.h}dvh`;
 
+        let underEl = null;
+        if (cfg.hasDecay) {
+          underEl = document.createElement("div");
+          underEl.className = "glitch-underlay";
+          const backMask = makeFinePixelMask(cfg.decaySide, cfg.seed, 0.14);
+          underEl.style.maskImage = backMask;
+          underEl.style.webkitMaskImage = backMask;
+          const shiftX = cfg.decaySide === "left" ? -6 : 6;
+          underEl.style.transform = `translate3d(${shiftX}px, 2px, 0)`;
+          el.appendChild(underEl);
+        }
+
+        const frame = document.createElement("div");
+        frame.className = "card-frame";
         if (cfg.hasDecay) {
           const frontMask = makeFinePixelMask(cfg.decaySide, cfg.seed, 0);
-          const backMask = makeFinePixelMask(cfg.decaySide, cfg.seed, 0.14);
-          const shiftX = cfg.decaySide === "left" ? -5 : 5;
-          el.innerHTML = `<div class="dm-underlay" style="mask-image:${backMask};-webkit-mask-image:${backMask};transform:translate3d(${shiftX}px, 2px, 0);"></div><div class="card-frame" style="mask-image:${frontMask};-webkit-mask-image:${frontMask};"><div class="sv-layer sv-base"></div><div class="sv-layer sv-c"></div><div class="sv-layer sv-m"></div><div class="sv-layer sv-slice"></div><div class="sv-dots"></div><div class="sv-yuv"></div></div>`;
-        } else {
-          el.innerHTML = `<div class="card-frame"><div class="sv-layer sv-base"></div><div class="sv-layer sv-c"></div><div class="sv-layer sv-m"></div><div class="sv-layer sv-slice"></div><div class="sv-dots"></div><div class="sv-yuv"></div></div>`;
+          frame.style.maskImage = frontMask;
+          frame.style.webkitMaskImage = frontMask;
         }
+        frame.innerHTML = `<div class="sv-layer sv-base"></div><div class="sv-layer sv-c"></div><div class="sv-layer sv-m"></div><div class="sv-layer sv-slice"></div><div class="sv-dots"></div><div class="sv-asset-flash"></div>`;
+        el.appendChild(frame);
 
         const obj = {
           el,
-          frame: el.querySelector(".card-frame"),
+          frame,
+          underEl,
           cat: cfg.cat,
           plane: cfg.plane,
           src: "",
           filled: false,
-          glitching: false,
-          walkFrames: [],
-          walkIdx: 0
+          glitching: false
         };
 
         if (cfg.plane !== "back") {
@@ -930,146 +857,186 @@
         return obj;
       }
 
+      function buildFinaleWall() {
+        const frag = document.createDocumentFragment();
+        const cols = 4;
+        const rows = 7;
+        const blends = ["", "blend-hard", "blend-screen", "blend-diff"];
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const sh = document.createElement("div");
+            const blend = blends[(idx + r) % blends.length];
+            sh.className = `finale-shard${blend ? " " + blend : ""}${idx % 3 === 0 ? " tear-fx" : ""}`;
+
+            const w = 34 + (idx % 3) * 10;
+            const h = 24 + ((idx + 1) % 3) * 8;
+            const left = c * 25 - 6 + ((idx % 3) - 1) * 4;
+            const targetTop = (rows - 1 - r) * 14 - 4 + ((idx % 2) ? -3 : 3);
+
+            sh.style.width = `${w}vw`;
+            sh.style.height = `${h}dvh`;
+            sh.style.left = `${left}vw`;
+            sh.style.top = `${targetTop}dvh`;
+            sh.style.zIndex = String(10 + idx);
+
+            const mask = makeFinePixelMask(idx % 2 === 0 ? "top" : "right", 700 + idx, 0.04);
+            sh.style.maskImage = mask;
+            sh.style.webkitMaskImage = mask;
+
+            const img = document.createElement("img");
+            img.alt = "";
+            img.decoding = "async";
+            sh.appendChild(img);
+
+            finaleShards.push({
+              el: sh,
+              img,
+              row: r,
+              delay: (r / rows) * 0.58 + (c % 2) * 0.08,
+              jitterSeed: idx * 17
+            });
+            frag.appendChild(sh);
+          }
+        }
+        finaleEngulf.appendChild(frag);
+      }
+
       function buildWorld() {
         const frag = document.createDocumentFragment();
 
-        for (let r = 0; r < 18; r++) {
-          const cv = document.createElement("canvas");
-          cv.className = "bg-rot";
-          cv.width = 76;
-          cv.height = 56;
-          cv.style.top = `${8 + r * 52 + (r % 3) * 6}dvh`;
-          cv.style.left = r % 2 === 0 ? `${-6 + (r % 4) * 14}vw` : `${44 + (r % 3) * 12}vw`;
-          cv.style.width = `${36 + (r % 3) * 12}vw`;
-          cv.style.height = `${16 + (r % 3) * 5}dvh`;
-          paintViralRot(cv, r + 5);
-          rotCanvases.push({ cv, seed: r + 5 });
-          movers.push({ el: cv, speed: -0.26, recoil: 0.35, tilt: (r % 2 ? -1.8 : 1.8), baseY: 0 });
-          frag.appendChild(cv);
+        const bgTints = ["tint-slate", "tint-cold", "tint-fog"];
+        for (let s = 0; s < 22; s++) {
+          const slab = document.createElement("div");
+          slab.className = `bg-slab ${bgTints[s % bgTints.length]}`;
+          slab.style.top = `${s * 82 - 6}dvh`;
+          slab.style.height = "92dvh";
+          bgSlabs.push({ el: slab, filled: false, cat: CATS[(s * 3) % CATS.length] });
+          movers.push({ el: slab, speed: -0.22, recoil: 0.2, tilt: 0, baseY: 0 });
+          frag.appendChild(slab);
+        }
+
+        for (let g = 0; g < 26; g++) {
+          const box = document.createElement("div");
+          box.className = `glitch-asset-bg${g % 2 === 0 ? "" : " blend-diff"}`;
+          const isLeft = g % 2 === 0;
+          box.style.top = `${16 + g * 62 + (g % 3) * 5}dvh`;
+          box.style.left = isLeft ? `${-6 + (g % 3) * 6}vw` : `${48 + (g % 3) * 6}vw`;
+          box.style.width = `${44 + (g % 3) * 10}vw`;
+          box.style.height = `${20 + (g % 3) * 6}dvh`;
+          const m = makeFinePixelMask(isLeft ? "right" : "left", 500 + g, 0.05);
+          box.style.maskImage = m;
+          box.style.webkitMaskImage = m;
+          box.style.maskSize = "100% 100%";
+          box.style.webkitMaskSize = "100% 100%";
+          const img = document.createElement("img");
+          img.alt = "";
+          img.decoding = "async";
+          img.addEventListener("load", () => box.classList.add("loaded"));
+          box.appendChild(img);
+          bgGlitches.push({ el: box, img, filled: false });
+          movers.push({ el: box, speed: -0.18, recoil: 0.4, tilt: (g % 2 ? -2 : 2), baseY: 0 });
+          frag.appendChild(box);
         }
 
         const tickerTexts = [
-          "0x0042 :: MEM_LEAK\n▒▒▓▓░░ CORRUPT_NODE\nSEGFAULT_AT_EDGE",
-          "REVERB_LOOP // 0.85x\nFRAME_SKIP :: 009\nSIGNAL_DRIFT",
-          "CHUNK_ERR // 0x7E\nPIXEL_ROT_ACTIVE\nNO_CARRIER",
-          "SYNC_LOST [ 042% ]\nPACKET_DROP :: ░░▓▓\nOFFSET_SHIFT"
+          "0x0042 :: ARCHIVE_STREAM\n░░▓▓▒▒ SEGMENT_SHIFT",
+          "REWIND_PASS // -1.0x\nSYNC_DRIFT :: 014",
+          "BLOCK_CORRUPT :: 0x7E\nOFFSET_VERIFIED",
+          "CARRIER_LOSS [ 042% ]\nPACKET_DROP :: ▒▒▓▓"
         ];
-        for (let t = 0; t < 16; t++) {
+        for (let t = 0; t < 24; t++) {
           const tk = document.createElement("div");
           tk.className = "bg-ticker";
-          tk.style.top = `${16 + t * 56}dvh`;
-          tk.style.left = t % 2 === 0 ? `${8 + (t % 3) * 12}vw` : `${54 - (t % 3) * 10}vw`;
+          tk.style.top = `${20 + t * 68}dvh`;
+          tk.style.left = t % 2 === 0 ? `${6 + (t % 3) * 10}vw` : `${54 - (t % 3) * 8}vw`;
           tk.textContent = tickerTexts[t % tickerTexts.length];
-          movers.push({ el: tk, speed: -0.22, recoil: 0.4, tilt: 0, baseY: 0 });
+          movers.push({ el: tk, speed: -0.16, recoil: 0.35, tilt: 0, baseY: 0 });
           frag.appendChild(tk);
         }
 
-        const rifts = [
-          { kind: "smpte", top: 38,  left: -4,  w: 32, h: 12, side: "right" },
-          { kind: "snow",  top: 154, left: 70,  w: 34, h: 13, side: "left" },
-          { kind: "smpte", top: 294, left: 68,  w: 36, h: 13, side: "left" },
-          { kind: "snow",  top: 438, left: -5,  w: 34, h: 12, side: "right" },
-          { kind: "smpte", top: 584, left: -4,  w: 35, h: 13, side: "right" },
-          { kind: "snow",  top: 726, left: 69,  w: 35, h: 13, side: "left" }
-        ];
-        rifts.forEach((rf, idx) => {
-          const mask = makeFinePixelMask(rf.side, idx + 320);
-          if (rf.kind === "smpte") {
-            const el = document.createElement("div");
-            el.className = "smpte-rift";
-            el.style.top = `${rf.top}dvh`;
-            el.style.left = `${rf.left}vw`;
-            el.style.width = `${rf.w}vw`;
-            el.style.height = `${rf.h}dvh`;
-            el.style.maskImage = mask;
-            el.style.webkitMaskImage = mask;
-            el.style.maskSize = "100% 100%";
-            el.style.webkitMaskSize = "100% 100%";
-            el.innerHTML = `<div class="smpte-top"></div><div class="smpte-mid"></div><div class="smpte-bot"></div>`;
-            movers.push({ el, speed: -0.2, recoil: 0.5, tilt: 0, baseY: 0 });
-            frag.appendChild(el);
-          } else {
-            const cv = document.createElement("canvas");
-            cv.className = "snow-rift";
-            cv.width = 68;
-            cv.height = 50;
-            cv.style.top = `${rf.top}dvh`;
-            cv.style.left = `${rf.left}vw`;
-            cv.style.width = `${rf.w}vw`;
-            cv.style.height = `${rf.h}dvh`;
-            cv.style.maskImage = mask;
-            cv.style.webkitMaskImage = mask;
-            cv.style.maskSize = "100% 100%";
-            cv.style.webkitMaskSize = "100% 100%";
-            snowCanvases.push({ cv, ctx: cv.getContext("2d", { alpha: false }) });
-            movers.push({ el: cv, speed: -0.2, recoil: 0.5, tilt: 0, baseY: 0 });
-            frag.appendChild(cv);
-          }
-        });
-
-        const beats = 33;
+        const beats = 52;
         for (let b = 0; b < beats; b++) {
-          const baseTop = 2 + b * 26.2;
+          const baseTop = 4 + b * 30.2;
           const isLeft = b % 2 === 0;
 
           const backObj = createCardElement({
             plane: "back",
-            top: baseTop + 4,
-            left: isLeft ? (30 + (b % 4) * 5) : (-6 + (b % 4) * 5),
-            w: 58 + (b % 3) * 6,
+            top: baseTop + 5,
+            left: isLeft ? (34 + (b % 3) * 6) : (-4 + (b % 3) * 6),
+            w: 58 + (b % 3) * 5,
             h: 28 + (b % 3) * 4,
-            cat: CATS[(b + 6) % CATS.length],
+            cat: CATS[(b + 7) % CATS.length],
             grade: BACK_GRADES[b % BACK_GRADES.length],
-            hasDecay: b % 2 === 0,
+            hasDecay: b % 3 === 0,
             decaySide: isLeft ? "left" : "right",
-            seed: b + 400,
-            speed: -0.18,
-            recoil: 0.35,
-            tilt: (b % 2 === 0 ? -1.2 : 1.2)
+            seed: b + 800,
+            speed: -0.16,
+            recoil: 0.3,
+            tilt: (b % 2 === 0 ? -1.1 : 1.1)
           });
           cards.push(backObj);
           frag.appendChild(backObj.el);
 
-          if (b % 2 === 0 || b % 3 === 1) {
-            const midLeft = isLeft ? (18 + (b % 3) * 8) : (26 + (b % 3) * 7);
-            const midObj = createCardElement({
+          const midLeft = isLeft ? (44 + (b % 3) * 4) : (-4 + (b % 3) * 4);
+          const midObj = createCardElement({
+            plane: "mid",
+            top: baseTop + 12,
+            left: midLeft,
+            w: 48 + (b % 3) * 4,
+            h: 23 + (b % 2) * 4,
+            cat: CATS[(b + 3) % CATS.length],
+            grade: MID_GRADES[b % MID_GRADES.length],
+            hasDecay: b % 3 === 2,
+            decaySide: isLeft ? "left" : "right",
+            seed: b + 310,
+            speed: isLeft ? -0.065 : 0.065,
+            recoil: 0.65,
+            tilt: TILTS[(b + 4) % TILTS.length] * 0.7
+          });
+          cards.push(midObj);
+          frag.appendChild(midObj.el);
+
+          if (b % 2 === 0) {
+            const centerObj = createCardElement({
               plane: "mid",
-              top: baseTop + 12,
-              left: midLeft,
-              w: 44 + (b % 3) * 5,
-              h: 22 + (b % 2) * 4,
-              cat: CATS[(b + 2) % CATS.length],
-              grade: MID_GRADES[b % MID_GRADES.length],
-              hasDecay: b % 3 === 0,
+              top: baseTop + 19,
+              left: 24 + (b % 4) * 3,
+              w: 40 + (b % 3) * 3,
+              h: 19 + (b % 2) * 3,
+              cat: CATS[(b + 5) % CATS.length],
+              grade: MID_GRADES[(b / 2) % MID_GRADES.length],
+              hasDecay: b % 4 === 0,
               decaySide: "bottom",
-              seed: b + 210,
-              speed: isLeft ? -0.07 : 0.07,
-              recoil: 0.68,
-              tilt: TILTS[(b + 3) % TILTS.length] * 0.7
+              seed: b + 610,
+              speed: -0.04,
+              recoil: 0.5,
+              tilt: (b % 4 === 0 ? -1.4 : 1.4)
             });
-            cards.push(midObj);
-            frag.appendChild(midObj.el);
+            cards.push(centerObj);
+            frag.appendChild(centerObj.el);
           }
 
           const isEye = EYE_BEATS.has(b);
           const isUncanny = UNCANNY_BEATS.has(b);
-          const hasDecay = (b % 2 === 1 || b % 5 === 0);
+          const hasDecay = (b % 3 === 1 || b % 5 === 0);
           const frontPlane = isEye ? "eye" : (isUncanny ? "uncanny" : "front");
           const frontGrade = isEye ? "grade-eye" : FRONT_GRADES[b % FRONT_GRADES.length];
 
           const frontObj = createCardElement({
             plane: frontPlane,
             top: baseTop,
-            left: isLeft ? (-8 + (b % 3) * 2.5) : (48 + (b % 3) * 3.5),
-            w: isEye ? (54 + (b % 2) * 5) : (55 + (b % 3) * 4),
+            left: isLeft ? (-8 + (b % 3) * 2.5) : (48 + (b % 3) * 3),
+            w: isEye ? (52 + (b % 2) * 5) : (54 + (b % 3) * 4),
             h: isEye ? (16 + (b % 2) * 3) : (26 + (b % 3) * 3),
-            cat: isUncanny ? "walk_people" : CATS[b % CATS.length],
+            cat: isUncanny ? "shibuya" : CATS[b % CATS.length],
             grade: frontGrade,
             hasDecay,
             decaySide: isLeft ? "right" : (b % 4 === 1 ? "bottom" : "left"),
-            seed: b + 17,
-            speed: isLeft ? 0.085 : -0.085,
-            recoil: 1.05,
+            seed: b + 23,
+            speed: isLeft ? 0.08 : -0.08,
+            recoil: 1.0,
             tilt: TILTS[b % TILTS.length]
           });
 
@@ -1077,35 +1044,22 @@
           else if (isUncanny) uncannyCards.push(frontObj);
           else cards.push(frontObj);
           frag.appendChild(frontObj.el);
-
-          if (hasDecay) {
-            for (let p = 0; p < 6; p++) {
-              const px = document.createElement("div");
-              px.className = "micro-px";
-              px.style.width = `${p % 2 === 0 ? 4 : 2}px`;
-              px.style.height = "2px";
-              px.style.background = MICRO_COLORS[(b + p) % MICRO_COLORS.length];
-              px.style.top = `${baseTop + 2 + p * 3.8}dvh`;
-              px.style.left = isLeft ? `${46 + (p % 4) * 3}vw` : `${44 - (p % 4) * 3}vw`;
-              px.style.opacity = String(0.58 + (p % 3) * 0.16);
-              movers.push({ el: px, speed: isLeft ? 0.15 : -0.15, recoil: 1.5, tilt: 0, baseY: 0 });
-              frag.appendChild(px);
-            }
-          }
         }
 
         const artifacts = [
-          { top: 44,  left: 6,  kind: "folder",    label: "SYS32",   deep: false },
-          { top: 118, left: 77, kind: "pc",        label: "MY_PC",   deep: false },
-          { top: 196, left: 36, kind: "folder",    label: "CACHE",   deep: true },
-          { top: 278, left: 5,  kind: "bin",       label: "TRASH",   deep: false },
-          { top: 356, left: 78, kind: "net",       label: "NET_98",  deep: false },
-          { top: 432, left: 42, kind: "hourglass", label: "WAIT",    deep: true },
-          { top: 512, left: 7,  kind: "folder",    label: "DUMP_42", deep: false },
-          { top: 594, left: 76, kind: "broken",    label: "IMG_ERR", deep: false },
-          { top: 672, left: 5,  kind: "pc",        label: "NODE_09", deep: false },
-          { top: 754, left: 75, kind: "folder",    label: "TEMP~1",  deep: false },
-          { top: 824, left: 38, kind: "bin",       label: "NULL",    deep: true }
+          { top: 48,   left: 5,  kind: "folder",    label: "SYS32",   deep: false },
+          { top: 152,  left: 78, kind: "pc",        label: "MY_PC",   deep: false },
+          { top: 264,  left: 38, kind: "folder",    label: "CACHE",   deep: true },
+          { top: 378,  left: 6,  kind: "bin",       label: "TRASH",   deep: false },
+          { top: 492,  left: 77, kind: "net",       label: "NET_98",  deep: false },
+          { top: 612,  left: 42, kind: "hourglass", label: "WAIT",    deep: true },
+          { top: 734,  left: 7,  kind: "folder",    label: "DUMP_42", deep: false },
+          { top: 856,  left: 76, kind: "broken",    label: "IMG_ERR", deep: false },
+          { top: 984,  left: 5,  kind: "pc",        label: "NODE_09", deep: false },
+          { top: 1112, left: 77, kind: "folder",    label: "TEMP~1",  deep: false },
+          { top: 1244, left: 38, kind: "bin",       label: "NULL",    deep: true },
+          { top: 1368, left: 6,  kind: "net",       label: "0x0042",  deep: false },
+          { top: 1492, left: 76, kind: "broken",    label: "EOF",     deep: false }
         ];
         artifacts.forEach((a, idx) => {
           const el = document.createElement("div");
@@ -1122,18 +1076,19 @@
               setTimeout(() => {
                 sp.textContent = orig;
                 el.style.filter = "";
-              }, 250);
+              }, 240);
             });
           }
-          movers.push({ el, speed: a.deep ? -0.18 : (idx % 2 === 0 ? 0.12 : -0.12), recoil: a.deep ? 0.4 : 1.35, tilt: (idx % 3 - 1) * 1.4, baseY: 0 });
+          movers.push({ el, speed: a.deep ? -0.16 : (idx % 2 === 0 ? 0.11 : -0.11), recoil: a.deep ? 0.4 : 1.3, tilt: (idx % 3 - 1) * 1.4, baseY: 0 });
           frag.appendChild(el);
         });
 
         const glassTags = [
-          { top: 88,  left: 65, text: "REV // 0.85" },
-          { top: 318, left: 8,  text: "DRIFT_04" },
-          { top: 552, left: 62, text: "MEM_ROT" },
-          { top: 786, left: 10, text: "SIG_LOSS" }
+          { top: 108,  left: 65, text: "REV // -1.0x" },
+          { top: 432,  left: 8,  text: "DRIFT_04" },
+          { top: 792,  left: 62, text: "DATABEND" },
+          { top: 1164, left: 10, text: "SIG_LOSS" },
+          { top: 1448, left: 64, text: "BUF_OVER" }
         ];
         glassTags.forEach((g, idx) => {
           const el = document.createElement("div");
@@ -1141,15 +1096,16 @@
           el.style.top = `${g.top}dvh`;
           el.style.left = `${g.left}vw`;
           el.textContent = g.text;
-          movers.push({ el, speed: idx % 2 === 0 ? 0.1 : -0.1, recoil: 1.15, tilt: 0, baseY: 0 });
+          movers.push({ el, speed: idx % 2 === 0 ? 0.1 : -0.1, recoil: 1.1, tilt: 0, baseY: 0 });
           frag.appendChild(el);
         });
 
         const traces = [
-          { top: 26,  left: 6,  w: 36, h: 12 },
-          { top: 238, left: 54, w: 38, h: 13 },
-          { top: 472, left: 8,  w: 34, h: 12 },
-          { top: 698, left: 52, w: 38, h: 13 }
+          { top: 34,   left: 6,  w: 36, h: 12 },
+          { top: 326,  left: 54, w: 38, h: 13 },
+          { top: 668,  left: 8,  w: 34, h: 12 },
+          { top: 1032, left: 52, w: 38, h: 13 },
+          { top: 1396, left: 10, w: 34, h: 12 }
         ];
         traces.forEach((t, idx) => {
           const el = document.createElement("div");
@@ -1158,19 +1114,61 @@
           el.style.left = `${t.left}vw`;
           el.style.width = `${t.w}vw`;
           el.style.height = `${t.h}dvh`;
-          movers.push({ el, speed: idx % 2 === 0 ? 0.13 : -0.13, recoil: 1.3, tilt: 0, baseY: 0 });
+          movers.push({ el, speed: idx % 2 === 0 ? 0.12 : -0.12, recoil: 1.25, tilt: 0, baseY: 0 });
           frag.appendChild(el);
         });
 
         world.appendChild(frag);
+        buildFinaleWall();
       }
 
-      async function fetchWikiMedia(query, mode) {
+      async function fetchWikiCategory(categoryTitle, allowGif = false) {
+        const url =
+          "https://commons.wikimedia.org/w/api.php?action=query" +
+          "&generator=categorymembers&gcmtitle=" + encodeURIComponent(categoryTitle) +
+          "&gcmtype=file&gcmlimit=50" +
+          "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=440" +
+          "&format=json&origin=*";
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+        const out = [];
+
+        for (const p of pages) {
+          const title = p.title || "";
+          if (!allowGif && EXCLUDE.test(title)) continue;
+          const info = p.imageinfo?.[0];
+          if (!info) continue;
+
+          if (allowGif && info.mime === "image/gif") {
+            if ((info.size || 0) < 6000000 && info.url && !seenUrls.has(info.url)) {
+              seenUrls.add(info.url);
+              out.push(info.url);
+            }
+            continue;
+          }
+          if (info.mime !== "image/jpeg" && info.mime !== "image/png") continue;
+          const w = info.width || 0;
+          const h = info.height || 0;
+          if (w < 380 || h < 260) continue;
+          const r = w / h;
+          if (!allowGif && (r < 0.52 || r > 2.25)) continue;
+          const src = info.thumburl || info.url;
+          if (src && !seenUrls.has(src)) {
+            seenUrls.add(src);
+            out.push(src);
+          }
+        }
+        return shuffle(out);
+      }
+
+      async function fetchWikiSearch(query, mode) {
         const url =
           "https://commons.wikimedia.org/w/api.php?action=query" +
           "&generator=search&gsrnamespace=6&gsrlimit=50" +
           "&gsrsearch=" + encodeURIComponent(query) +
-          "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=400" +
+          "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=440" +
           "&format=json&origin=*";
         const res = await fetch(url);
         if (!res.ok) return [];
@@ -1183,7 +1181,7 @@
           const title = p.title || "";
           if (mode === "eye_photo" || mode === "eye_video") {
             if (EYE_EXCLUDE.test(title)) continue;
-          } else {
+          } else if (mode !== "glitch") {
             if (/eye|iris|pupil|cornea/i.test(title)) continue;
             if (EXCLUDE.test(title)) continue;
           }
@@ -1191,29 +1189,26 @@
           const info = p.imageinfo?.[0];
           if (!info) continue;
 
-          if (mode === "photo" || mode === "eye_photo") {
-            if (info.mime !== "image/jpeg") continue;
-            const w = info.width || 0;
-            const h = info.height || 0;
-            if (w < 400 || h < 280) continue;
-            const r = w / h;
-            if (r < 0.52 || r > 2.25) continue;
-            const src = info.thumburl || info.url;
-            if (src && !seenUrls.has(src)) {
-              seenUrls.add(src);
-              out.push(src);
+          if (mode === "glitch") {
+            if (info.mime === "image/gif" && (info.size || 0) < 5000000 && info.url) {
+              if (!seenUrls.has(info.url)) { seenUrls.add(info.url); out.push(info.url); }
+            } else if ((info.mime === "image/jpeg" || info.mime === "image/png") && (info.width || 0) >= 320) {
+              const src = info.thumburl || info.url;
+              if (src && !seenUrls.has(src)) { seenUrls.add(src); out.push(src); }
             }
+          } else if (mode === "eye_photo") {
+            if (info.mime !== "image/jpeg") continue;
+            if ((info.width || 0) < 400 || (info.height || 0) < 280) continue;
+            const src = info.thumburl || info.url;
+            if (src && !seenUrls.has(src)) { seenUrls.add(src); out.push(src); }
           } else if (mode === "gif") {
             if (info.mime !== "image/gif") continue;
             if ((info.size || 0) > 4500000) continue;
             const src = info.url || info.thumburl;
-            if (src && !seenUrls.has(src)) {
-              seenUrls.add(src);
-              out.push(src);
-            }
+            if (src && !seenUrls.has(src)) { seenUrls.add(src); out.push(src); }
           } else if (mode === "video" || mode === "eye_video") {
             if (!info.mime || !info.mime.startsWith("video/")) continue;
-            if ((info.size || 0) > 15000000) continue;
+            if ((info.size || 0) > 16000000) continue;
             if (testVideo && !testVideo.canPlayType(info.mime)) continue;
             if (info.url && !seenUrls.has(info.url)) {
               seenUrls.add(info.url);
@@ -1224,8 +1219,29 @@
         return shuffle(out);
       }
 
+      async function fetchArchiveGlitchAssets() {
+        const url =
+          "https://archive.org/advancedsearch.php?q=" +
+          encodeURIComponent('(subject:"glitch art" OR subject:"databending" OR subject:"vhs") AND mediatype:(image OR movies)') +
+          "&fl[]=identifier&rows=36&output=json";
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const docs = data?.response?.docs || [];
+        const out = [];
+        for (const d of docs) {
+          if (!d.identifier) continue;
+          const u = `https://archive.org/services/img/${encodeURIComponent(d.identifier)}`;
+          if (!seenUrls.has(u)) {
+            seenUrls.add(u);
+            out.push(u);
+          }
+        }
+        return shuffle(out);
+      }
+
       function pickPhoto(cat, current = "") {
-        const list = pools[cat]?.length ? pools[cat] : allUrls;
+        const list = pools[cat]?.length ? pools[cat] : allPhotos;
         if (!list.length) return null;
         for (let i = 0; i < 8; i++) {
           const u = list[Math.floor(Math.random() * list.length)];
@@ -1234,14 +1250,34 @@
         return list[0];
       }
 
+      function pickGlitch(current = "") {
+        const list = glitchAssets.length ? glitchAssets : allPhotos;
+        if (!list.length) return null;
+        for (let i = 0; i < 6; i++) {
+          const u = list[Math.floor(Math.random() * list.length)];
+          if (u !== current) return u;
+        }
+        return list[0];
+      }
+
+      function applyCardGlitchTextures(card) {
+        const gUrl = pickGlitch();
+        if (!gUrl) return;
+        card.el.style.setProperty("--g-img", `url("${gUrl}")`);
+        if (card.underEl) {
+          card.underEl.style.backgroundImage = `url("${gUrl}")`;
+        }
+      }
+
       function setCardImage(card, url, withGlitch = false) {
         const img = new Image();
         img.decoding = "async";
         img.onload = () => {
           card.src = url;
           card.el.style.setProperty("--img", `url("${url}")`);
+          applyCardGlitchTextures(card);
           card.el.classList.add("loaded");
-          if (withGlitch) runSpiderGlitch(card, Math.random() < 0.45);
+          if (withGlitch) runSpiderGlitch(card, Math.random() < 0.55);
         };
         img.onerror = () => {
           const alt = pickPhoto(card.cat, url);
@@ -1264,6 +1300,7 @@
         let mounted = false;
         vid.addEventListener("loadeddata", () => {
           mounted = true;
+          applyCardGlitchTextures(card);
           card.el.classList.add("loaded");
           vid.play().catch(() => {});
         });
@@ -1278,41 +1315,62 @@
           card,
           dir: 1,
           lastFlip: performance.now(),
-          span: 1100 + Math.random() * 1400
+          span: 1200 + Math.random() * 1400
         });
 
         setTimeout(() => {
           if (!mounted && fallbackUrl) setCardImage(card, fallbackUrl, false);
-        }, 3800);
+        }, 4200);
       }
 
-      function mountUncannyGif(card, gifUrl) {
-        const main = document.createElement("img");
-        main.className = "card-gif main-gif";
-        main.alt = "";
-        main.decoding = "async";
-        main.src = gifUrl;
+      async function mountPingPongGif(card, gifUrl, fallbackVideo, fallbackPhoto) {
+        if (typeof window.ImageDecoder !== "function") {
+          if (fallbackVideo) mountReverbVideo(card, fallbackVideo, fallbackPhoto);
+          else if (fallbackPhoto) setCardImage(card, fallbackPhoto, false);
+          return;
+        }
+        try {
+          const res = await fetch(gifUrl, { mode: "cors" });
+          if (!res.ok) throw new Error("fetch");
+          const buf = await res.arrayBuffer();
+          const decoder = new ImageDecoder({ data: buf, type: "image/gif" });
+          await decoder.tracks.ready;
+          const total = Math.min(decoder.tracks.selectedTrack?.frameCount || 0, 32);
+          if (total < 4) throw new Error("static");
 
-        const echo = document.createElement("img");
-        echo.className = "card-gif echo";
-        echo.alt = "";
-        echo.decoding = "async";
-        echo.src = gifUrl;
+          const frames = [];
+          for (let i = 0; i < total; i++) {
+            const { image } = await decoder.decode({ frameIndex: i });
+            const bmp = await createImageBitmap(image);
+            image.close();
+            frames.push(bmp);
+          }
 
-        main.addEventListener("load", () => card.el.classList.add("loaded"));
-        main.addEventListener("error", () => {
-          main.remove();
-          echo.remove();
-          const alt = walkPhotos[Math.floor(Math.random() * walkPhotos.length)] || pickPhoto("walk_people");
-          if (alt) setCardImage(card, alt, false);
-        });
+          const cv = document.createElement("canvas");
+          cv.className = "card-canvas";
+          cv.width = Math.min(360, frames[0].width);
+          cv.height = Math.min(360, frames[0].height);
+          const ctx = cv.getContext("2d");
+          card.frame.insertBefore(cv, card.frame.firstChild);
+          applyCardGlitchTextures(card);
+          card.el.classList.add("loaded");
 
-        card.frame.insertBefore(echo, card.frame.firstChild);
-        card.frame.insertBefore(main, card.frame.firstChild);
-        card.isGif = true;
+          pingPongGifs.push({
+            card,
+            cv,
+            ctx,
+            frames,
+            idx: 0,
+            dir: 1,
+            lastTick: 0
+          });
+        } catch {
+          if (fallbackVideo) mountReverbVideo(card, fallbackVideo, fallbackPhoto);
+          else if (fallbackPhoto) setCardImage(card, fallbackPhoto, false);
+        }
       }
 
-      function runSpiderGlitch(card, withYuv = false) {
+      function runSpiderGlitch(card, withAsset = false) {
         if (card.glitching) return;
         card.glitching = true;
         const slTop = 10 + Math.floor(Math.random() * 58);
@@ -1322,25 +1380,29 @@
         card.el.style.setProperty("--sl-x", `${(Math.random() < 0.5 ? -1 : 1) * (14 + Math.floor(Math.random() * 22))}px`);
         card.el.style.setProperty("--jx1", `${(Math.random() < 0.5 ? -1 : 1) * (4 + Math.floor(Math.random() * 6))}px`);
         card.el.style.setProperty("--jx2", `${(Math.random() < 0.5 ? -1 : 1) * (5 + Math.floor(Math.random() * 7))}px`);
-        if (withYuv) card.el.classList.add("sv-yuv-hit");
+        if (withAsset) {
+          const g = pickGlitch();
+          if (g) card.el.style.setProperty("--g-img", `url("${g}")`);
+          card.el.classList.add("sv-glitch-hit");
+        }
         card.el.classList.add("sv-active");
         setTimeout(() => {
-          card.el.classList.remove("sv-active", "sv-yuv-hit");
+          card.el.classList.remove("sv-active", "sv-glitch-hit");
           card.glitching = false;
         }, 380);
       }
 
       function triggerSpiderGlitch(card, swapAfter = false) {
         if (!card.filled) return;
-        if (swapAfter && allUrls.length > 15) {
+        if (swapAfter && allPhotos.length > 15) {
           const next = pickPhoto(card.cat, card.src);
           if (next) {
-            runSpiderGlitch(card, Math.random() < 0.5);
+            runSpiderGlitch(card, Math.random() < 0.6);
             setTimeout(() => setCardImage(card, next, false), 145);
             return;
           }
         }
-        runSpiderGlitch(card, Math.random() < 0.45);
+        runSpiderGlitch(card, Math.random() < 0.55);
       }
 
       function fillForCat(cat) {
@@ -1353,14 +1415,38 @@
             }
           }
         }
+        for (const s of bgSlabs) {
+          if (!s.filled && s.cat === cat) {
+            const u = pickPhoto(cat);
+            if (u) {
+              s.filled = true;
+              const img = new Image();
+              img.onload = () => {
+                s.el.style.backgroundImage = `url("${u}")`;
+                s.el.classList.add("loaded");
+              };
+              img.src = u;
+            }
+          }
+        }
+      }
+
+      function fillGlitchSurfaces() {
+        if (!glitchAssets.length) return;
+        bgGlitches.forEach((bg, i) => {
+          if (bg.filled) return;
+          bg.filled = true;
+          bg.img.src = glitchAssets[i % glitchAssets.length];
+        });
+        finaleShards.forEach((fs, i) => {
+          fs.img.src = glitchAssets[(i * 3) % glitchAssets.length];
+        });
+        [...cards, ...uncannyCards, ...eyeCards].forEach(c => {
+          if (c.filled) applyCardGlitchTextures(c);
+        });
       }
 
       function fillAllRemaining() {
-        for (const k of ["walk_people", "commuters", "crosswalk", "crowd", "street_man", "escalator"]) {
-          if (pools[k]?.length) walkPhotos.push(...pools[k]);
-        }
-        shuffle(walkPhotos);
-
         for (const c of cards) {
           if (!c.filled) {
             const u = pickPhoto(c.cat);
@@ -1371,29 +1457,42 @@
           }
         }
 
+        for (const s of bgSlabs) {
+          if (!s.filled) {
+            const u = pickPhoto(s.cat);
+            if (u) {
+              s.filled = true;
+              const img = new Image();
+              img.onload = () => {
+                s.el.style.backgroundImage = `url("${u}")`;
+                s.el.classList.add("loaded");
+              };
+              img.src = u;
+            }
+          }
+        }
+
+        fillGlitchSurfaces();
+
         uncannyCards.forEach((c, i) => {
           if (c.filled) return;
           c.filled = true;
-          const fallbackWalk = walkPhotos[i % Math.max(1, walkPhotos.length)] || pickPhoto("walk_people");
-          if (walkGifs.length && i % 3 === 0) {
-            mountUncannyGif(c, walkGifs[i % walkGifs.length]);
-          } else if (walkVideos.length && i % 3 === 1) {
-            mountReverbVideo(c, walkVideos[i % walkVideos.length], fallbackWalk);
-          } else if (walkGifs.length && i % 2 === 0) {
-            mountUncannyGif(c, walkGifs[i % walkGifs.length]);
-          } else if (fallbackWalk) {
-            c.walkFrames = [
-              fallbackWalk,
-              walkPhotos[(i + 5) % Math.max(1, walkPhotos.length)] || fallbackWalk
-            ];
-            setCardImage(c, fallbackWalk, false);
+          const fallbackPhoto = pickPhoto("shibuya") || pickPhoto("subway");
+          const fallbackVideo = walkVideos.length ? walkVideos[i % walkVideos.length] : null;
+
+          if (walkVideos.length && (i % 3 !== 2 || !walkGifs.length)) {
+            mountReverbVideo(c, walkVideos[i % walkVideos.length], fallbackPhoto);
+          } else if (walkGifs.length) {
+            mountPingPongGif(c, walkGifs[i % walkGifs.length], fallbackVideo, fallbackPhoto);
+          } else if (fallbackPhoto) {
+            setCardImage(c, fallbackPhoto, false);
           }
         });
 
         eyeCards.forEach((c, i) => {
           if (c.filled) return;
           c.filled = true;
-          const fallbackEye = eyePhotos[i % Math.max(1, eyePhotos.length)] || pickPhoto("walk_people");
+          const fallbackEye = eyePhotos[i % Math.max(1, eyePhotos.length)] || pickPhoto("shibuya");
           if (eyeVideos.length && i % 2 === 0) {
             mountReverbVideo(c, eyeVideos[i % eyeVideos.length], fallbackEye);
           } else if (fallbackEye) {
@@ -1410,8 +1509,11 @@
             let total = 0;
             for (const [k, arr] of Object.entries(data)) {
               if (Array.isArray(arr) && arr.length) {
-                pools[k] = shuffle([...arr]);
-                allUrls.push(...pools[k]);
+                if (k === "glitch") glitchAssets.push(...shuffle([...arr]));
+                else {
+                  pools[k] = shuffle([...arr]);
+                  allPhotos.push(...pools[k]);
+                }
                 total += arr.length;
               }
             }
@@ -1423,35 +1525,77 @@
           }
         } catch {}
 
-        const photoJobs = Object.entries(PHOTO_QUERIES).map(([cat, q]) =>
-          fetchWikiMedia(q, "photo")
+        const glitchCatJobs = GLITCH_CATEGORIES.map(cat =>
+          fetchWikiCategory(cat, true)
             .then(urls => {
               if (urls.length) {
-                pools[cat] = urls;
-                allUrls.push(...urls);
-                fillForCat(cat);
+                glitchAssets.push(...urls);
+                fillGlitchSurfaces();
               }
             })
             .catch(() => {})
         );
 
-        const gifJobs = WALK_GIF_QUERIES.map(q =>
-          fetchWikiMedia(q, "gif").then(urls => walkGifs.push(...urls)).catch(() => {})
-        );
-        const walkVidJobs = WALK_VIDEO_QUERIES.map(q =>
-          fetchWikiMedia(q, "video").then(vids => walkVideos.push(...vids)).catch(() => {})
-        );
-        const eyeVidJobs = EYE_VIDEO_QUERIES.map(q =>
-          fetchWikiMedia(q, "eye_video").then(vids => eyeVideos.push(...vids)).catch(() => {})
-        );
-        const eyePhotoJobs = EYE_PHOTO_QUERIES.map(q =>
-          fetchWikiMedia(q, "eye_photo").then(urls => eyePhotos.push(...urls)).catch(() => {})
+        const glitchSearchJobs = GLITCH_SEARCHES.map(q =>
+          fetchWikiSearch(q, "glitch")
+            .then(urls => {
+              if (urls.length) {
+                glitchAssets.push(...urls);
+                fillGlitchSurfaces();
+              }
+            })
+            .catch(() => {})
         );
 
-        await Promise.allSettled([...photoJobs, ...gifJobs, ...walkVidJobs, ...eyeVidJobs, ...eyePhotoJobs]);
-        shuffle(allUrls);
-        shuffle(walkGifs);
+        const archiveJob = fetchArchiveGlitchAssets()
+          .then(urls => {
+            if (urls.length) {
+              glitchAssets.push(...urls);
+              fillGlitchSurfaces();
+            }
+          })
+          .catch(() => {});
+
+        const photoJobs = Object.entries(PHOTO_CATEGORIES).map(([key, cat]) =>
+          fetchWikiCategory(cat, false)
+            .then(urls => {
+              if (urls.length) {
+                pools[key] = urls;
+                allPhotos.push(...urls);
+                fillForCat(key);
+              }
+            })
+            .catch(() => {})
+        );
+
+        const walkVidJobs = WALK_VIDEO_QUERIES.map(q =>
+          fetchWikiSearch(q, "video").then(v => walkVideos.push(...v)).catch(() => {})
+        );
+        const walkGifJobs = WALK_GIF_QUERIES.map(q =>
+          fetchWikiSearch(q, "gif").then(g => walkGifs.push(...g)).catch(() => {})
+        );
+        const eyeVidJobs = EYE_VIDEO_QUERIES.map(q =>
+          fetchWikiSearch(q, "eye_video").then(v => eyeVideos.push(...v)).catch(() => {})
+        );
+        const eyePhotoJobs = EYE_PHOTO_QUERIES.map(q =>
+          fetchWikiSearch(q, "eye_photo").then(p => eyePhotos.push(...p)).catch(() => {})
+        );
+
+        await Promise.allSettled([
+          ...glitchCatJobs,
+          ...glitchSearchJobs,
+          archiveJob,
+          ...photoJobs,
+          ...walkVidJobs,
+          ...walkGifJobs,
+          ...eyeVidJobs,
+          ...eyePhotoJobs
+        ]);
+
+        shuffle(allPhotos);
+        shuffle(glitchAssets);
         shuffle(walkVideos);
+        shuffle(walkGifs);
         shuffle(eyePhotos);
         fillAllRemaining();
         startAmbientLoops();
@@ -1476,29 +1620,6 @@
 
         setInterval(() => {
           const vh = window.innerHeight;
-          uncannyCards.forEach(c => {
-            const r = c.el.getBoundingClientRect();
-            if (r.bottom < -40 || r.top > vh + 40) return;
-
-            const roll = Math.random();
-            if (roll < 0.55) {
-              c.el.classList.toggle("uncanny-rev");
-              c.el.classList.add("uncanny-echo");
-              setTimeout(() => c.el.classList.remove("uncanny-echo"), 260);
-            }
-            if (c.walkFrames.length > 1 && roll < 0.72) {
-              c.el.classList.add("uncanny-step-1");
-              setTimeout(() => {
-                c.el.classList.remove("uncanny-step-1");
-                c.el.classList.add("uncanny-step-2");
-                setTimeout(() => c.el.classList.remove("uncanny-step-2"), 170);
-              }, 160);
-            }
-          });
-        }, 980);
-
-        setInterval(() => {
-          const vh = window.innerHeight;
           eyeCards.forEach(c => {
             const r = c.el.getBoundingClientRect();
             if (r.bottom < 0 || r.top > vh) return;
@@ -1510,38 +1631,15 @@
         }, 2300);
 
         setInterval(() => {
+          if (glitchAssets.length < 4) return;
           const vh = window.innerHeight;
-          for (const rc of rotCanvases) {
-            const r = rc.cv.getBoundingClientRect();
-            if (r.bottom > -80 && r.top < vh + 80 && Math.random() < 0.4) {
-              rc.seed += 9;
-              paintViralRot(rc.cv, rc.seed);
+          for (const bg of bgGlitches) {
+            const r = bg.el.getBoundingClientRect();
+            if (r.bottom > -80 && r.top < vh + 80 && Math.random() < 0.25) {
+              bg.img.src = glitchAssets[Math.floor(Math.random() * glitchAssets.length)];
             }
           }
-        }, 1600);
-      }
-
-      function renderSnow(now) {
-        const vh = window.innerHeight;
-        for (let i = 0; i < snowCanvases.length; i++) {
-          const item = snowCanvases[i];
-          const r = item.cv.getBoundingClientRect();
-          if (r.bottom < -60 || r.top > vh + 60) continue;
-          const w = item.cv.width;
-          const h = item.cv.height;
-          const img = item.ctx.createImageData(w, h);
-          const d = img.data;
-          const bandY = Math.floor((now * 0.05 + i * 19) % h);
-          for (let p = 0; p < d.length; p += 4) {
-            const y = Math.floor((p / 4) / w);
-            const v = Math.abs(y - bandY) < 2 ? 235 : (Math.random() * 255) | 0;
-            d[p] = v;
-            d[p + 1] = v;
-            d[p + 2] = v;
-            d[p + 3] = 255;
-          }
-          item.ctx.putImageData(img, 0, 0);
-        }
+        }, 2600);
       }
 
       function stepReverbVideos(now, dt) {
@@ -1558,9 +1656,10 @@
           if (now - rv.lastFlip > rv.span) {
             rv.dir *= -1;
             rv.lastFlip = now;
-            rv.span = 750 + Math.random() * 1400;
+            rv.span = 800 + Math.random() * 1400;
+            rv.card.el.classList.toggle("rev-active", rv.dir === -1);
             if (rv.dir === 1) {
-              rv.vid.playbackRate = 0.9;
+              rv.vid.playbackRate = 0.92;
               rv.vid.play().catch(() => {});
             } else {
               rv.vid.pause();
@@ -1572,6 +1671,7 @@
             if (nextT <= 0.05) {
               rv.dir = 1;
               rv.lastFlip = now;
+              rv.card.el.classList.remove("rev-active");
               rv.vid.currentTime = 0.05;
               rv.vid.play().catch(() => {});
             } else {
@@ -1580,6 +1680,7 @@
           } else if (rv.vid.ended || rv.vid.currentTime >= rv.vid.duration - 0.1) {
             rv.dir = -1;
             rv.lastFlip = now;
+            rv.card.el.classList.add("rev-active");
             rv.vid.pause();
           } else if (rv.vid.paused) {
             rv.vid.play().catch(() => {});
@@ -1587,83 +1688,62 @@
         }
       }
 
-      let MW = 160;
-      let MH = 280;
-      function resizeMeltdown() {
-        MW = Math.min(200, Math.max(120, Math.floor(window.innerWidth * 0.42)));
-        MH = Math.min(360, Math.max(200, Math.floor(window.innerHeight * 0.42)));
-        meltCanvas.width = MW;
-        meltCanvas.height = MH;
+      function stepPingPongGifs(now) {
+        const vh = window.innerHeight;
+        for (const g of pingPongGifs) {
+          if (now - g.lastTick < 75) continue;
+          const r = g.card.el.getBoundingClientRect();
+          if (r.bottom < -120 || r.top > vh + 120) continue;
+          g.lastTick = now;
+
+          const bmp = g.frames[g.idx];
+          g.ctx.drawImage(bmp, 0, 0, g.cv.width, g.cv.height);
+
+          g.idx += g.dir;
+          if (g.idx >= g.frames.length - 1) {
+            g.idx = g.frames.length - 1;
+            g.dir = -1;
+            g.card.el.classList.add("rev-active");
+          } else if (g.idx <= 0) {
+            g.idx = 0;
+            g.dir = 1;
+            g.card.el.classList.remove("rev-active");
+          }
+        }
       }
-      resizeMeltdown();
 
-      const MELT_COLORS = [
-        "#020204", "#040408", "#020306", "#00f5ff", "#ff00cc",
-        "#39ff14", "#ffe600", "#ff003c", "#0026ff", "#ffffff"
-      ];
-
-      function renderMeltdown(progress, now) {
-        const intensity = clamp((progress - 0.79) / 0.20, 0, 1);
-        if (intensity <= 0.01) {
-          meltCanvas.style.opacity = "0";
-          rebootBtn.classList.remove("show");
+      let lastFinaleSwap = 0;
+      function updateFinale(progress, now) {
+        const intensity = clamp((progress - 0.915) / 0.08, 0, 1);
+        if (intensity <= 0.005) {
+          finaleEngulf.style.opacity = "0";
           return;
         }
 
-        meltCanvas.style.opacity = String(clamp(intensity * 1.35, 0, 1));
-        rebootBtn.classList.toggle("show", intensity > 0.86);
+        finaleEngulf.style.opacity = String(clamp(intensity * 1.4, 0, 1));
+        const shouldSwap = (now - lastFinaleSwap > 95) && glitchAssets.length > 3;
+        if (shouldSwap) lastFinaleSwap = now;
 
-        meltCtx.clearRect(0, 0, MW, MH);
-
-        const baseTop = MH * (1 - intensity * 1.12);
-        const cols = 40;
-        const colW = Math.ceil(MW / cols);
-
-        for (let c = 0; c < cols; c++) {
-          const wave1 = Math.sin(c * 0.72 + now * 0.008) * 16;
-          const wave2 = Math.cos(c * 1.9 - now * 0.014) * 11;
-          const spike = (Math.random() < 0.24 ? -Math.random() * 34 : 0) * (1 - intensity * 0.4);
-          const colY = Math.floor(baseTop + wave1 + wave2 + spike);
-
-          meltCtx.fillStyle = "#030305";
-          meltCtx.fillRect(c * colW, colY, colW + 1, MH - colY + 4);
-
-          const edgeBlocks = 4 + Math.floor(intensity * 6);
-          for (let k = 0; k < edgeBlocks; k++) {
-            const by = colY - 12 + Math.floor(Math.random() * 42);
-            const bh = 2 + Math.floor(Math.random() * 6);
-            const bw = 2 + Math.floor(Math.random() * (colW * 2.2));
-            meltCtx.fillStyle = MELT_COLORS[Math.floor(Math.random() * MELT_COLORS.length)];
-            meltCtx.fillRect(c * colW - 2 + Math.floor(Math.random() * 5), by, bw, bh);
+        for (let i = 0; i < finaleShards.length; i++) {
+          const fs = finaleShards[i];
+          const localP = clamp((intensity - fs.delay * 0.65) / 0.42, 0, 1);
+          if (localP <= 0.01) {
+            fs.el.style.opacity = "0";
+            continue;
           }
-        }
 
-        const swarmCount = Math.floor(45 + intensity * 260);
-        for (let i = 0; i < swarmCount; i++) {
-          const y = Math.floor(Math.max(0, baseTop - 22) + Math.random() * (MH - Math.max(0, baseTop - 22)));
-          const x = Math.floor(Math.random() * MW);
-          const w = Math.random() < 0.22 ? (12 + Math.floor(Math.random() * 44)) : (2 + Math.floor(Math.random() * 9));
-          const h = Math.random() < 0.3 ? 1 : (2 + Math.floor(Math.random() * 5));
-          meltCtx.fillStyle = MELT_COLORS[Math.floor(Math.random() * MELT_COLORS.length)];
-          meltCtx.fillRect(x, y, w, h);
-        }
+          const riseY = (1 - localP) * 115;
+          const jitterX = (Math.random() - 0.5) * 24 * localP;
+          const jitterY = (Math.random() - 0.5) * 14 * localP;
+          const skew = ((Math.random() - 0.5) * 10 * localP).toFixed(1);
+          const scale = (0.94 + localP * 0.24).toFixed(2);
 
-        const tearLines = Math.floor(4 + intensity * 18);
-        for (let t = 0; t < tearLines; t++) {
-          const y = Math.floor(Math.max(0, baseTop - 16) + Math.random() * (MH - Math.max(0, baseTop - 16)));
-          meltCtx.fillStyle = MELT_COLORS[3 + Math.floor(Math.random() * 6)];
-          meltCtx.globalAlpha = 0.55 + Math.random() * 0.45;
-          meltCtx.fillRect(0, y, MW, 1 + Math.floor(Math.random() * 2));
-        }
-        meltCtx.globalAlpha = 1;
+          fs.el.style.opacity = String(clamp(localP * 1.25, 0, 1));
+          fs.el.style.transform = `translate3d(${jitterX.toFixed(1)}px, ${(riseY + jitterY).toFixed(1)}dvh, 0) scale(${scale}) skewX(${skew}deg)`;
 
-        if (intensity > 0.45 && Math.random() < 0.55) {
-          const rx = Math.floor(Math.random() * (MW - 36));
-          const ry = Math.floor(Math.max(0, baseTop) + Math.random() * Math.max(10, MH - baseTop - 16));
-          const colors = ["#c0c0c0", "#c0c000", "#00c0c0", "#00c000", "#c000c0", "#c00000", "#0000c0"];
-          for (let b = 0; b < 7; b++) {
-            meltCtx.fillStyle = colors[b];
-            meltCtx.fillRect(rx + b * 5, ry, 5, 10 + Math.floor(Math.random() * 8));
+          if (shouldSwap && Math.random() < 0.32) {
+            fs.img.src = glitchAssets[Math.floor(Math.random() * glitchAssets.length)];
+            fs.img.style.filter = `contrast(${(1.3 + Math.random() * 0.9).toFixed(2)}) saturate(${(1.2 + Math.random() * 1.1).toFixed(2)}) hue-rotate(${Math.floor(Math.random() * 360)}deg)`;
           }
         }
       }
@@ -1690,14 +1770,10 @@
           const m = movers[i];
           m.baseY = m.el.offsetTop + m.el.offsetHeight * 0.5;
         }
-        resizeMeltdown();
       }
 
       let lastScrollY = window.scrollY;
       let smoothY = window.scrollY;
-      let vel = 0;
-      let lastSnow = 0;
-      let lastMelt = 0;
       let lastFrame = performance.now();
 
       function loop(now) {
@@ -1709,45 +1785,27 @@
         const max = Math.max(1, document.documentElement.scrollHeight - vh);
         const progress = clamp(smoothY / max, 0, 1);
 
-        const rawDelta = y - lastScrollY;
         lastScrollY = y;
         smoothY += (y - smoothY) * 0.13;
         const lag = y - smoothY;
-        vel += (rawDelta - vel) * 0.18;
 
         depthPx.textContent = String(Math.round(smoothY)).padStart(4, "0");
         depthPct.textContent = String(Math.round(progress * 100)).padStart(2, "0") + "%";
-
-        const absVel = Math.abs(vel);
-        if (absVel > 18) {
-          broadcastBar.style.opacity = String(clamp((absVel - 18) / 38, 0, 0.62));
-          broadcastBar.style.top = `${6 + Math.random() * 86}%`;
-        } else {
-          broadcastBar.style.opacity = "0";
-        }
 
         const viewMid = smoothY + vh * 0.5;
         for (let i = 0; i < movers.length; i++) {
           const m = movers[i];
           const delta = m.baseY - viewMid;
-          if (Math.abs(delta) > vh * 1.35) continue;
-          const shiftY = delta * m.speed + clamp(lag * -0.15 * m.recoil, -44, 44);
+          if (Math.abs(delta) > vh * 1.4) continue;
+          const shiftY = delta * m.speed + clamp(lag * -0.15 * m.recoil, -42, 42);
           m.el.style.transform = m.tilt
             ? `translate3d(0, ${shiftY.toFixed(1)}px, 0) rotate(${m.tilt}deg)`
             : `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
         }
 
         stepReverbVideos(now, dt);
-
-        if (now - lastSnow > 90) {
-          renderSnow(now);
-          lastSnow = now;
-        }
-
-        if (now - lastMelt > 55) {
-          renderMeltdown(progress, now);
-          lastMelt = now;
-        }
+        stepPingPongGifs(now);
+        updateFinale(progress, now);
 
         requestAnimationFrame(loop);
       }
@@ -1767,13 +1825,14 @@
       const world = document.getElementById("world");
 
       const SPOTS = [
-        { top: 76,  left: 2,  scale: 0.70, cls: "" },
-        { top: 192, left: 28, scale: 0.50, cls: "deep" },
-        { top: 324, left: 3,  scale: 0.72, cls: "chroma" },
-        { top: 458, left: 24, scale: 0.52, cls: "deep" },
-        { top: 586, left: 2,  scale: 0.68, cls: "" },
-        { top: 714, left: 32, scale: 0.48, cls: "deep chroma" },
-        { top: 822, left: 3,  scale: 0.70, cls: "" }
+        { top: 96,   left: 2,  scale: 0.70, cls: "" },
+        { top: 274,  left: 28, scale: 0.50, cls: "deep" },
+        { top: 468,  left: 3,  scale: 0.72, cls: "chroma" },
+        { top: 672,  left: 26, scale: 0.52, cls: "deep" },
+        { top: 886,  left: 2,  scale: 0.68, cls: "" },
+        { top: 1094, left: 32, scale: 0.48, cls: "deep chroma" },
+        { top: 1296, left: 3,  scale: 0.70, cls: "" },
+        { top: 1478, left: 24, scale: 0.50, cls: "deep" }
       ];
 
       for (let i = 0; i < SPOTS.length; i++) {
@@ -1806,7 +1865,7 @@
           } catch {}
           setTimeout(cycle, 3600 + Math.random() * 4200);
         };
-        setTimeout(cycle, 1000 + i * 600);
+        setTimeout(cycle, 1000 + i * 550);
       }
     } catch {}
   </script>
