@@ -1,1 +1,1190 @@
-test
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>loooh-42 // SYSTEM_FAILURE</title>
+
+  <!-- Красивое превью при отправке ссылки в Telegram -->
+  <meta property="og:title" content="loooh-42.exe — NOT RESPONDING" />
+  <meta property="og:description" content="антихайп / архив / фотокарточки / ошибка реальности 0x42" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#000080" />
+
+  <style>
+    :root {
+      --win-bg: #c0c0c0;
+      --win-light: #ffffff;
+      --win-mid: #808080;
+      --win-dark: #222222;
+      --win-blue: #000080;
+      --win-blue-2: #1084d0;
+      --bsod: #0000aa;
+      --err-red: #ff1e1e;
+      --bbs-green: #39ff75;
+      --font-ui: Tahoma, "MS Sans Serif", Arial, sans-serif;
+      --font-mono: "Courier New", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: #1048b8;
+      color: #000;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    /* ================= ФОН: BLISS + ВЫРЕЗ BSOD + ГЛИТЧ ================= */
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1b56c6 0%, #5ca1f2 46%, #b7dcff 68%, #d7ecff 100%);
+    }
+
+    /* Облака */
+    .bg-cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      filter: blur(18px);
+      border-radius: 50%;
+    }
+    .bg-cloud.c1 { width: 260px; height: 90px; top: 8%; left: -40px; }
+    .bg-cloud.c2 { width: 320px; height: 110px; top: 18%; right: -70px; opacity: 0.78; }
+    .bg-cloud.c3 { width: 220px; height: 70px; top: 38%; left: 15%; opacity: 0.65; }
+
+    /* Кусок BSOD, вырезанный прямо из неба */
+    .sky-bsod-tear {
+      position: absolute;
+      top: 11%;
+      right: 6%;
+      width: 58vw;
+      max-width: 260px;
+      height: 120px;
+      background: #0014cc;
+      opacity: 0.9;
+      clip-path: polygon(
+        0% 18%, 22% 18%, 22% 0%, 64% 0%, 64% 12%, 85% 12%, 85% 28%,
+        100% 28%, 100% 72%, 78% 72%, 78% 100%, 32% 100%, 32% 82%, 8% 82%, 8% 58%, 0% 58%
+      );
+      padding: 14px 12px;
+      color: rgba(255, 255, 255, 0.75);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      line-height: 1.25;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Зелёный холм Windows XP */
+    .bg-hill {
+      position: absolute;
+      left: -20%;
+      right: -20%;
+      bottom: -8%;
+      height: 40dvh;
+      border-radius: 55% 55% 0 0 / 35% 42% 0 0;
+      background:
+        radial-gradient(ellipse at 35% 20%, #86d42e 0%, #4ea819 42%, #236d0e 100%);
+      box-shadow: inset 0 6px 24px rgba(190, 255, 110, 0.35);
+    }
+
+    /* Слой глитчей (трещины LCD + красные рамки) */
+    #glitch-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* Лёгкие CRT-сканлайны */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.08) 0px,
+        rgba(0, 0, 0, 0.08) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.45;
+    }
+
+    /* ================= ОСНОВНОЙ КОНТЕЙНЕР (MOBILE-FIRST) ================= */
+    .desktop {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 10px 10px 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Верхняя BBS-строка (референс терминала 1993) */
+    .bbs-strip {
+      background: rgba(5, 10, 8, 0.84);
+      border: 1px solid rgba(57, 255, 117, 0.45);
+      color: var(--bbs-green);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      text-shadow: 0 0 6px rgba(57, 255, 117, 0.45);
+      backdrop-filter: blur(2px);
+    }
+    .bbs-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: var(--err-red);
+      margin-right: 5px;
+      animation: blink 1s steps(2) infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* ================= КЛАССИЧЕСКОЕ ОКНО WIN 95/98 ================= */
+    .win {
+      background: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow:
+        inset -1px -1px 0 var(--win-mid),
+        inset 1px 1px 0 #dfdfdf,
+        4px 4px 0 rgba(0, 0, 0, 0.32);
+    }
+
+    .win.hidden { display: none; }
+    .win.collapsed .win-body { display: none; }
+
+    .win-bar {
+      background: linear-gradient(90deg, var(--win-blue) 0%, var(--win-blue-2) 100%);
+      color: #fff;
+      padding: 4px 5px 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .win-bar.err {
+      background: linear-gradient(90deg, #8b0000 0%, #cc1111 100%);
+    }
+
+    .win-title {
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: var(--font-mono);
+    }
+
+    .win-controls {
+      display: flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    /* Кнопки Win95 (увеличенные под палец) */
+    .win-btn, .btn-95 {
+      background: var(--win-bg);
+      color: #000;
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow: inset -1px -1px 0 var(--win-mid);
+      font-family: var(--font-ui);
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .win-btn {
+      width: 24px;
+      height: 22px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .btn-95 {
+      min-height: 36px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .win-btn:active, .btn-95:active, .btn-95.active {
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      box-shadow: inset 1px 1px 0 var(--win-mid);
+      transform: translate(1px, 1px);
+    }
+
+    .win-body {
+      padding: 10px;
+    }
+
+    .sunken {
+      background: #fff;
+      border-top: 2px solid var(--win-mid);
+      border-left: 2px solid var(--win-mid);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      box-shadow: inset 1px 1px 0 var(--win-dark);
+    }
+
+    /* ================= 1. SYSTEM MESSAGE (ДИАЛОГ) ================= */
+    .sys-msg-text {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .sys-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      background: var(--err-red);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #000;
+      box-shadow: 2px 2px 0 #808080;
+    }
+    .sys-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .sys-actions .btn-95 {
+      min-width: 96px;
+    }
+
+    /* ================= 2. ПРОФИЛЬ / ИНФО ================= */
+    .profile-grid {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .avatar-box {
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+      position: relative;
+      background:
+        repeating-linear-gradient(45deg, #0000aa 0 8px, #0a0a22 8px 16px);
+      border: 2px solid #000;
+      overflow: hidden;
+    }
+    /* Красные рамки трекинга поверх аватара (референс ЛЭП) */
+    .avatar-box::before {
+      content: "REC // 0x42";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      color: var(--err-red);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 1px 3px;
+      border: 1px solid var(--err-red);
+      z-index: 2;
+    }
+    .avatar-box::after {
+      content: "";
+      position: absolute;
+      inset: 18px 12px 12px 22px;
+      border: 1px solid var(--err-red);
+      box-shadow: -8px -6px 0 -1px rgba(255, 30, 30, 0.65);
+    }
+    .avatar-glyph {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      text-shadow: 2px 0 #ff0055, -2px 0 #00f0ff;
+    }
+
+    .profile-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .nick-glitch {
+      margin: 0 0 4px;
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-shadow: 1.5px 0 rgba(255, 0, 60, 0.75), -1.5px 0 rgba(0, 180, 255, 0.75);
+    }
+    .bio-text {
+      margin: 0 0 8px;
+      font-size: 13px;
+    }
+
+    .bbs-table {
+      margin-top: 10px;
+      padding: 8px;
+      background: #0a0e0c;
+      color: var(--bbs-green);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      border: 1px solid #2b4c35;
+    }
+    .bbs-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px dotted rgba(57, 255, 117, 0.3);
+      padding: 2px 0;
+    }
+    .bbs-row:last-child { border-bottom: none; }
+
+    /* ================= 3. KERNEL PANIC BILLBOARD ================= */
+    .kernel-box {
+      background: #050505;
+      color: #e6e6e6;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.38;
+      padding: 9px;
+      border: 2px solid #222;
+      overflow-x: auto;
+    }
+    .kernel-err { color: var(--err-red); font-weight: 700; }
+    .kernel-dim { color: #8c8c8c; }
+    .kernel-toolbar {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= 4. ФОТОГАЛЕРЕЯ (EXPLORER КАРКАС) ================= */
+    .address-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .address-input {
+      flex: 1;
+      padding: 4px 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Фильтры-папки (скроллятся пальцем) */
+    .folder-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .folder-tabs::-webkit-scrollbar { display: none; }
+    .folder-tab {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .folder-tab.active {
+      background: var(--win-blue);
+      color: #fff;
+    }
+
+    /* Сетка карточек */
+    .gallery-pane {
+      padding: 8px;
+      background: #fff;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .photo-card {
+      background: var(--win-bg);
+      border: 1px solid #000;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      transition: transform 0.08s;
+    }
+    .photo-card:active {
+      transform: scale(0.98);
+    }
+    .photo-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #444;
+      background: #111;
+    }
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-tag {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: rgba(0, 0, 0, 0.78);
+      color: var(--err-red);
+      border: 1px solid var(--err-red);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 1px 4px;
+    }
+    .photo-name {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .photo-date {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #444;
+    }
+
+    .status-strip {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 6px;
+      border-top: 1px solid var(--win-mid);
+      color: #222;
+    }
+
+    /* ================= 5. ССЫЛКИ + БАННЕРЫ 88x31 ================= */
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      padding-top: 8px;
+      border-top: 1px groove #fff;
+    }
+    .badge-88 {
+      width: 88px;
+      height: 31px;
+      border: 1px solid #000;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      line-height: 1.05;
+      user-select: none;
+    }
+
+    /* ================= НИЖНЯЯ ПАНЕЛЬ ЗАДАЧ + ПУСК ================= */
+    .taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46px;
+      background: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      padding-bottom: max(4px, env(safe-area-inset-bottom));
+      z-index: 800;
+    }
+
+    .taskbar-tabs {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .taskbar-tabs::-webkit-scrollbar { display: none; }
+
+    .task-btn {
+      min-height: 32px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .tray-clock {
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      border-top: 1px solid var(--win-mid);
+      border-left: 1px solid var(--win-mid);
+      border-right: 1px solid var(--win-light);
+      border-bottom: 1px solid var(--win-light);
+      flex-shrink: 0;
+    }
+
+    .start-menu {
+      position: fixed;
+      left: 6px;
+      bottom: 50px;
+      width: 220px;
+      background: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+      display: none;
+      z-index: 850;
+    }
+    .start-menu.open { display: flex; }
+
+    .start-side {
+      width: 26px;
+      background: linear-gradient(180deg, #000080, #000033);
+      color: #fff;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 2px;
+      padding: 10px 4px;
+      text-align: left;
+    }
+    .start-items {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 4px;
+      gap: 2px;
+    }
+    .start-item {
+      background: transparent;
+      border: none;
+      text-align: left;
+      padding: 9px 8px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #000;
+    }
+    .start-item:hover, .start-item:active {
+      background: var(--win-blue);
+      color: #fff;
+    }
+    .start-sep {
+      height: 1px;
+      background: var(--win-mid);
+      border-bottom: 1px solid var(--win-light);
+      margin: 3px 0;
+    }
+
+    /* ================= МОДАЛКА ПРОСМОТРА ФОТО ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 920;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .viewer-win {
+      width: 100%;
+      max-width: 440px;
+    }
+    .viewer-img-wrap {
+      background: #000;
+      border: 2px inset var(--win-mid);
+      max-height: 55dvh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+    .viewer-img-wrap img {
+      width: 100%;
+      max-height: 55dvh;
+      object-fit: contain;
+      display: block;
+    }
+    .viewer-caption {
+      margin: 8px 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .viewer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ================= ПАСХАЛКА: ПОЛНОЭКРАННЫЙ BSOD ================= */
+    .bsod-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bsod);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      padding: 24px 18px;
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+    .bsod-screen.open { display: flex; }
+    .bsod-badge {
+      align-self: center;
+      background: #c0c0c0;
+      color: var(--bsod);
+      font-weight: 900;
+      padding: 2px 10px;
+      font-size: 14px;
+    }
+    .bsod-text {
+      max-width: 460px;
+      margin: 0 auto;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Фоновая сцена (Bliss + вырез BSOD в облаках + Canvas-глитчи) -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-cloud c1"></div>
+    <div class="bg-cloud c2"></div>
+    <div class="bg-cloud c3"></div>
+    <div class="sky-bsod-tear">
+      *** STOP: 0x00000042<br>
+      SKY_DRIVER_CORRUPTED<br>
+      disable or remove any<br>
+      newly installed aura<br>
+      memory options such as<br>
+      caching or shadowing...
+    </div>
+    <div class="bg-hill"></div>
+  </div>
+  <canvas id="glitch-canvas" aria-hidden="true"></canvas>
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- Основная лента окон -->
+  <main class="desktop">
+
+    <!-- Верхняя BBS-строка -->
+    <div class="bbs-strip">
+      <span><span class="bbs-dot"></span>LOOOH-42 LOGON // NODE 0x42</span>
+      <span id="session-timer">UP 00:00</span>
+    </div>
+
+    <!-- 1. Стартовое окно System Message -->
+    <section class="win" id="win-msg">
+      <div class="win-bar">
+        <span class="win-title">System message</span>
+        <div class="win-controls">
+          <button class="win-btn" data-close="win-msg" aria-label="Закрыть">×</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="sys-msg-text">
+          <div class="sys-icon">!</div>
+          <div>
+            <b>Внимание:</b> нейросетевой дизайн не обнаружен. Продолжить просмотр в сыром режиме?
+          </div>
+        </div>
+        <div class="sys-actions">
+          <button class="btn-95" id="btn-ok">OK</button>
+          <button class="btn-95" id="btn-cancel">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Окно «Обо мне» -->
+    <section class="win" id="win-about">
+      <div class="win-bar">
+        <span class="win-title">C:\USERS\LOOOH-42\README.TXT</span>
+        <div class="win-controls">
+          <button class="win-btn" data-min="win-about" aria-label="Свернуть">_</button>
+          <button class="win-btn" data-close="win-about" aria-label="Закрыть">×</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="profile-grid">
+          <div class="avatar-box" title="Сюда позже вставим твою аватарку">
+            <div class="avatar-glyph">42</div>
+          </div>
+          <div class="profile-meta">
+            <h1 class="nick-glitch">LOOOH-42</h1>
+            <p class="bio-text">
+              Личный архив, фотокарточки и сломанные пиксели. Никаких шаблонных лендингов — только чистая статика и антихайп.
+            </p>
+          </div>
+        </div>
+
+        <div class="bbs-table">
+          <div class="bbs-row"><span>01. STATUS</span><span>ONLINE / NO_SIGNAL</span></div>
+          <div class="bbs-row"><span>02. ARCHIVE</span><span>PHOTOS &amp; GLITCHES</span></div>
+          <div class="bbs-row"><span>03. DISPLAY</span><span>MOBILE_CRT_MODE</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Блок Kernel Panic / Вайб-консоль -->
+    <section class="win" id="win-kernel">
+      <div class="win-bar err">
+        <span class="win-title">KERNEL_PANIC.LOG</span>
+        <div class="win-controls">
+          <button class="win-btn" data-min="win-kernel" aria-label="Свернуть">_</button>
+          <button class="win-btn" data-close="win-kernel" aria-label="Закрыть">×</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="kernel-box" id="kernel-output">
+          <div class="kernel-err">BUG: unable to handle aura paging request at ffff888148da8000</div>
+          <div>Oops: 0042 [#1] ANTIHYPE SMP</div>
+          <div class="kernel-dim">Modules: crt_scanline bsod_sky red_wireframe web1_0</div>
+          <div>RIP: 0010:vibe_render+0x24/0x1a0</div>
+          <div>RAX: 0000000000000042  RDX: deadbeef0000cafe</div>
+        </div>
+        <div class="kernel-toolbar">
+          <button class="btn-95" id="btn-glitch-mode">⚡ ГЛИТЧ: НОРМА</button>
+          <button class="btn-95" id="btn-trigger-bsod">💀 УРОНИТЬ ОС</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Каркас будущей фотогалереи -->
+    <section class="win" id="win-photos">
+      <div class="win-bar">
+        <span class="win-title">D:\PHOTOS\ — Проводник</span>
+        <div class="win-controls">
+          <button class="win-btn" data-min="win-photos" aria-label="Свернуть">_</button>
+          <button class="win-btn" data-close="win-photos" aria-label="Закрыть">×</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="address-bar">
+          <span>Адрес:</span>
+          <div class="sunken address-input" id="gallery-path">D:\PHOTOS\ALL\</div>
+        </div>
+
+        <!-- Папки/альбомы (группировка) -->
+        <div class="folder-tabs" id="folder-tabs">
+          <button class="btn-95 folder-tab active" data-album="ALL">[ ВСЕ ]</button>
+          <button class="btn-95 folder-tab" data-album="STREET">[ УЛИЦА ]</button>
+          <button class="btn-95 folder-tab" data-album="NIGHT">[ НОЧЬ ]</button>
+          <button class="btn-95 folder-tab" data-album="RAW">[ СЫРЫЕ ]</button>
+        </div>
+
+        <!-- Сетка фотокарточек -->
+        <div class="sunken gallery-pane">
+          <div class="photo-grid" id="photo-grid"></div>
+        </div>
+
+        <div class="status-strip">
+          <span id="photo-count">Объектов: 0</span>
+          <span>RAW / WEBP READY</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Ссылки и 88x31 баннеры -->
+    <section class="win" id="win-links">
+      <div class="win-bar">
+        <span class="win-title">LINKS.LNK</span>
+        <div class="win-controls">
+          <button class="win-btn" data-min="win-links" aria-label="Свернуть">_</button>
+          <button class="win-btn" data-close="win-links" aria-label="Закрыть">×</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="links-grid">
+          <!-- Подставь сюда свои реальные ссылки вместо # -->
+          <a class="btn-95" href="https://t.me/" target="_blank" rel="noopener">✈ TELEGRAM</a>
+          <a class="btn-95" href="#" target="_blank" rel="noopener">♫ МУЗЫКА</a>
+          <a class="btn-95" href="https://github.com/loooh-42" target="_blank" rel="noopener">⌘ GITHUB</a>
+          <button class="btn-95" id="btn-copy-link">📋 СКОПИРОВАТЬ URL</button>
+        </div>
+
+        <div class="badges-row">
+          <div class="badge-88" style="background:#0000aa;color:#fff;">BSOD<br>INSIDE</div>
+          <div class="badge-88" style="background:#000;color:#39ff75;">NO AI<br>SLOP</div>
+          <div class="badge-88" style="background:#ff1e1e;color:#fff;">ERR_0x42<br>LIVE</div>
+          <div class="badge-88" style="background:#e0e0e0;color:#000;">BEST IN<br>800x600</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Меню «Пуск» -->
+  <nav class="start-menu" id="start-menu" aria-label="Меню Пуск">
+    <div class="start-side">LOOOH-42 OS</div>
+    <div class="start-items">
+      <button class="start-item" data-jump="win-about">📄 README.TXT</button>
+      <button class="start-item" data-jump="win-photos">📁 D:\PHOTOS\</button>
+      <button class="start-item" data-jump="win-kernel">⚠ KERNEL_LOG</button>
+      <button class="start-item" data-jump="win-links">🌐 LINKS.LNK</button>
+      <div class="start-sep"></div>
+      <button class="start-item" id="btn-restore-all">↺ Вернуть все окна</button>
+      <button class="start-item" id="btn-start-bsod">💀 Синий экран</button>
+    </div>
+  </nav>
+
+  <!-- Нижняя панель задач -->
+  <footer class="taskbar">
+    <button class="btn-95 task-btn" id="btn-start" style="font-weight:900;">❖ Пуск</button>
+    <div class="taskbar-tabs">
+      <button class="btn-95 task-btn" data-jump="win-about">ИНФО</button>
+      <button class="btn-95 task-btn" data-jump="win-photos">ФОТО</button>
+      <button class="btn-95 task-btn" data-jump="win-links">ССЫЛКИ</button>
+    </div>
+    <div class="tray-clock" id="tray-clock">00:00</div>
+  </footer>
+
+  <!-- Модальное окно просмотра фото -->
+  <div class="modal-backdrop" id="photo-modal" role="dialog" aria-modal="true">
+    <div class="win viewer-win">
+      <div class="win-bar">
+        <span class="win-title" id="viewer-title">IMAGE_VIEWER.EXE</span>
+        <div class="win-controls">
+          <button class="win-btn" id="viewer-close" aria-label="Закрыть">×</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="viewer-img-wrap">
+          <img id="viewer-img" src="" alt="" />
+        </div>
+        <div class="viewer-caption" id="viewer-caption"></div>
+        <div class="viewer-nav">
+          <button class="btn-95" id="viewer-prev">◀ ПРЕД</button>
+          <button class="btn-95" id="viewer-next">СЛЕД ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Полноэкранный BSOD -->
+  <div class="bsod-screen" id="bsod-screen">
+    <div class="bsod-badge">LOOOH-42 OS</div>
+    <div class="bsod-text">
+      A fatal exception 0x42 has occurred at 0028:C0011E36 in VXD AURA(01).<br><br>
+      * Вы нажали Cancel и сломали реальность.<br>
+      * Нажмите кнопку ниже, чтобы вернуть всё обратно.<br><br>
+      Memory dump complete: 100%
+    </div>
+    <div style="text-align:center;">
+      <button class="btn-95" id="btn-reboot">↻ ПЕРЕЗАГРУЗИТЬ РЕАЛЬНОСТЬ</button>
+    </div>
+  </div>
+
+  <script>
+    /* ================= 1. ЗАГЛУШКИ ГАЛЕРЕИ (потом заменим на авто-JSON) ================= */
+    function makeGlitchSVG(label, accent, bg) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400">
+          <rect width="320" height="400" fill="${bg}"/>
+          <rect x="0" y="60" width="320" height="18" fill="${accent}" opacity="0.7"/>
+          <rect x="24" y="110" width="180" height="140" fill="none" stroke="#ff1e1e" stroke-width="2"/>
+          <rect x="110" y="160" width="170" height="120" fill="none" stroke="#ff1e1e" stroke-width="1.5"/>
+          <line x1="0" y1="210" x2="320" y2="210" stroke="#00f0ff" stroke-width="2" opacity="0.6"/>
+          <line x1="160" y1="0" x2="160" y2="400" stroke="#ffffff" stroke-width="1" opacity="0.25"/>
+          <text x="16" y="348" fill="#ffffff" font-family="Courier New" font-size="22" font-weight="bold">${label}</text>
+          <text x="16" y="374" fill="#39ff75" font-family="Courier New" font-size="13">PLACEHOLDER // SLOT</text>
+        </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const demoPhotos = [
+      { id: 1, album: "STREET", file: "IMG_0042.JPG", date: "2026-12-01", caption: "Сюда встанет твоя уличная карточка #1", src: makeGlitchSVG("STREET_01", "#0014cc", "#18242e") },
+      { id: 2, album: "NIGHT",  file: "LEP_ERR.JPG",  date: "2026-12-03", caption: "Ночной кадр / провода / телеметрия",      src: makeGlitchSVG("NIGHT_02",  "#ff1e1e", "#090b12") },
+      { id: 3, album: "RAW",    file: "BLISS_42.RAW", date: "2026-12-05", caption: "Сырой кадр без нейрообработки",           src: makeGlitchSVG("RAW_03",    "#39ff75", "#143018") },
+      { id: 4, album: "STREET", file: "SKY_BSOD.JPG", date: "2026-12-07", caption: "Вырезанный кусок неба",                   src: makeGlitchSVG("STREET_04", "#00f0ff", "#10285a") },
+      { id: 5, album: "NIGHT",  file: "PANIC_09.JPG", date: "2026-12-08", caption: "Ночной экран на трассе",                  src: makeGlitchSVG("NIGHT_05",  "#ff00aa", "#111111") },
+      { id: 6, album: "RAW",    file: "NODE_06.RAW",  date: "2026-12-09", caption: "Тестовый слот архива",                    src: makeGlitchSVG("RAW_06",    "#ffcc00", "#1f1b14") }
+    ];
+
+    let currentAlbum = "ALL";
+    let filteredPhotos = [...demoPhotos];
+    let activePhotoIdx = 0;
+
+    const photoGrid = document.getElementById("photo-grid");
+    const photoCount = document.getElementById("photo-count");
+    const galleryPath = document.getElementById("gallery-path");
+
+    function renderGallery(album) {
+      currentAlbum = album;
+      filteredPhotos = album === "ALL" ? demoPhotos : demoPhotos.filter(p => p.album === album);
+      galleryPath.textContent = `D:\\PHOTOS\\${album}\\`;
+      photoCount.textContent = `Объектов: ${filteredPhotos.length}`;
+
+      photoGrid.innerHTML = "";
+      filteredPhotos.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `
+          <div class="photo-thumb">
+            <img src="${item.src}" alt="${item.file}" loading="lazy" />
+            <span class="photo-tag">${item.album}</span>
+          </div>
+          <div class="photo-name">${item.file}</div>
+          <div class="photo-date">${item.date}</div>
+        `;
+        card.addEventListener("click", () => openViewer(idx));
+        photoGrid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".folder-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".folder-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        renderGallery(tab.dataset.album);
+      });
+    });
+
+    renderGallery("ALL");
+
+    /* ================= 2. ПРОСМОТРЩИК ФОТО ================= */
+    const modal = document.getElementById("photo-modal");
+    const viewerTitle = document.getElementById("viewer-title");
+    const viewerImg = document.getElementById("viewer-img");
+    const viewerCaption = document.getElementById("viewer-caption");
+
+    function openViewer(idx) {
+      activePhotoIdx = idx;
+      const item = filteredPhotos[idx];
+      if (!item) return;
+      viewerTitle.textContent = `${item.file} [${item.album}]`;
+      viewerImg.src = item.src;
+      viewerCaption.textContent = `${item.date} — ${item.caption}`;
+      modal.classList.add("open");
+    }
+
+    document.getElementById("viewer-close").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+    document.getElementById("viewer-prev").addEventListener("click", () => {
+      openViewer((activePhotoIdx - 1 + filteredPhotos.length) % filteredPhotos.length);
+    });
+    document.getElementById("viewer-next").addEventListener("click", () => {
+      openViewer((activePhotoIdx + 1) % filteredPhotos.length);
+    });
+
+    /* ================= 3. ОКНА, ПУСК, BSOD, ТАЙМЕР ================= */
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close)?.classList.add("hidden");
+      });
+    });
+
+    document.querySelectorAll("[data-min]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.min)?.classList.toggle("collapsed");
+      });
+    });
+
+    const startMenu = document.getElementById("start-menu");
+    document.getElementById("btn-start").addEventListener("click", e => {
+      e.stopPropagation();
+      startMenu.classList.toggle("open");
+    });
+    document.addEventListener("click", () => startMenu.classList.remove("open"));
+
+    document.querySelectorAll("[data-jump]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.dataset.jump);
+        if (!target) return;
+        target.classList.remove("hidden", "collapsed");
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        startMenu.classList.remove("open");
+      });
+    });
+
+    document.getElementById("btn-restore-all").addEventListener("click", () => {
+      document.querySelectorAll(".win").forEach(w => w.classList.remove("hidden", "collapsed"));
+      startMenu.classList.remove("open");
+    });
+
+    const bsod = document.getElementById("bsod-screen");
+    const openBsod = () => { bsod.classList.add("open"); startMenu.classList.remove("open"); };
+    document.getElementById("btn-cancel").addEventListener("click", openBsod);
+    document.getElementById("btn-trigger-bsod").addEventListener("click", openBsod);
+    document.getElementById("btn-start-bsod").addEventListener("click", openBsod);
+    document.getElementById("btn-reboot").addEventListener("click", () => bsod.classList.remove("open"));
+
+    document.getElementById("btn-ok").addEventListener("click", () => {
+      document.getElementById("win-msg").classList.add("hidden");
+      drawGlitchFrame(true);
+    });
+
+    document.getElementById("btn-copy-link").addEventListener("click", async function () {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        this.textContent = "✓ СКОПИРОВАНО";
+        setTimeout(() => { this.textContent = "📋 СКОПИРОВАТЬ URL"; }, 1800);
+      } catch {
+        this.textContent = "LOOOH-42.GITHUB.IO";
+      }
+    });
+
+    // Часы в трее + таймер сессии
+    let sec = 0;
+    const clockEl = document.getElementById("tray-clock");
+    const timerEl = document.getElementById("session-timer");
+    function updateClock() {
+      const now = new Date();
+      clockEl.textContent = now.toTimeString().slice(0, 5);
+      const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+      const ss = String(sec % 60).padStart(2, "0");
+      timerEl.textContent = `UP ${mm}:${ss}`;
+      sec++;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    /* ================= 4. ЛЁГКИЙ CANVAS-ГЛИТЧ (LCD + КРАСНЫЕ РАМКИ) ================= */
+    const canvas = document.getElementById("glitch-canvas");
+    const ctx = canvas.getContext("2d");
+    let overdrive = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawGlitchFrame(burst = false) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const count = burst ? 18 : (overdrive ? 12 : 4);
+
+      // Вертикальные полосы битой LCD-матрицы
+      for (let i = 0; i < count; i++) {
+        const x = Math.random() * canvas.width;
+        const w = Math.random() < 0.7 ? 1.5 : 4;
+        const h = 80 + Math.random() * (canvas.height * 0.65);
+        const y = Math.random() * (canvas.height - h);
+        const colors = ["#00f0ff", "#ff00cc", "#ffffff", "#0033ff"];
+        ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+        ctx.globalAlpha = overdrive ? 0.42 : 0.22;
+        ctx.fillRect(x, y, w, h);
+      }
+
+      // Красные рамки трекинга (как на референсе с ЛЭП)
+      const boxes = burst ? 8 : (overdrive ? 6 : 2);
+      ctx.strokeStyle = "#ff1e1e";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < boxes; i++) {
+        const bx = Math.random() * (canvas.width - 90);
+        const by = Math.random() * (canvas.height - 90);
+        const bw = 28 + Math.random() * 110;
+        const bh = 18 + Math.random() * 75;
+        ctx.globalAlpha = overdrive ? 0.75 : 0.4;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        // Горизонтальная пунктирная красная линия
+        ctx.beginPath();
+        ctx.moveTo(0, by + bh / 2);
+        ctx.lineTo(canvas.width, by + bh / 2);
+        ctx.globalAlpha = 0.16;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    drawGlitchFrame();
+    setInterval(() => drawGlitchFrame(), 950);
+
+    document.getElementById("btn-glitch-mode").addEventListener("click", function () {
+      overdrive = !overdrive;
+      this.textContent = overdrive ? "⚡ ГЛИТЧ: МАКСИМУМ" : "⚡ ГЛИТЧ: НОРМА";
+      drawGlitchFrame(true);
+    });
+  </script>
+</body>
+</html>
+
