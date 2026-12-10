@@ -5,13 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>loooh-42/archive</title>
   <meta name="theme-color" content="#0b68d6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js" defer></script>
   <style>
     :root {
-      --font-ui: "Segoe UI", "SF Pro Display", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      --font-mono: "Courier New", Consolas, monospace;
+      --font-px: "Pixelify Sans", "Silkscreen", "Courier New", monospace;
+      --font-sys: "Silkscreen", "Pixelify Sans", monospace;
       --gx: 30%;
       --gy: 18%;
+      --spring-lush: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring-liquid: cubic-bezier(0.32, 1.18, 0.36, 1);
     }
 
     * {
@@ -26,7 +31,7 @@
       min-height: 100dvh;
       background: #0b68d6;
       color: #ffffff;
-      font-family: var(--font-ui);
+      font-family: var(--font-px);
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
@@ -46,7 +51,7 @@
       pointer-events: none;
     }
 
-    /* ================= ФОНОВЫЙ СЛОЙ РЕАЛЬНЫХ РЕТРО-АССЕТОВ (ПРОСВЕЧИВАЮТ И РАЗМЫВАЮТСЯ ЗА СТЕКЛОМ) ================= */
+    /* Реальные ретро-ассеты за стеклом */
     #retro-field {
       position: fixed;
       inset: 0;
@@ -54,7 +59,6 @@
       pointer-events: none;
       overflow: hidden;
     }
-
     .retro-prop {
       position: absolute;
       pointer-events: none;
@@ -74,26 +78,33 @@
       filter: drop-shadow(0 6px 14px rgba(4, 34, 88, 0.34));
     }
 
-    /* ================= СКРЕПКА И КОТ НА ТРАВЕ (СТРОГО ПОД КАРТОЧКАМИ И ПРОСМОТРЩИКОМ) ================= */
+    /* ================= КЛИКАБЕЛЬНЫЕ СКРЕПКА И КОТ НА ТРАВЕ ================= */
     #agents-stage {
       position: fixed;
       inset: 0;
       z-index: 3;
       pointer-events: none;
       overflow: hidden;
+      transition: z-index 0s;
     }
+    #agents-stage.above-lb {
+      z-index: 315;
+    }
+
     body > .clippy {
       z-index: 3 !important;
-      pointer-events: none !important;
     }
     .clippy-balloon {
       display: none !important;
     }
+
     .agent-anchor {
       position: absolute;
-      pointer-events: none !important;
+      pointer-events: auto !important;
+      cursor: pointer;
       image-rendering: pixelated;
       filter: drop-shadow(0 8px 14px rgba(4, 48, 0, 0.38));
+      transition: transform 0.42s var(--spring-liquid), opacity 0.35s ease;
     }
     #anchor-clippy {
       left: 14px;
@@ -101,11 +112,17 @@
       transform: scale(0.96);
       transform-origin: bottom left;
     }
+    #anchor-clippy.agent-hop {
+      transform: scale(1.08) translateY(-12px) rotate(-4deg);
+    }
     #anchor-cat {
       right: 12px;
       bottom: 12px;
       transform: scale(0.84);
       transform-origin: bottom right;
+    }
+    #anchor-cat.agent-hop {
+      transform: scale(0.94) translateY(-10px) rotate(4deg);
     }
     .agent-anchor .clippy {
       position: relative !important;
@@ -117,10 +134,38 @@
       display: block !important;
       visibility: visible !important;
       opacity: 1 !important;
-      pointer-events: none !important;
+      pointer-events: auto !important;
+      cursor: pointer !important;
     }
 
-    /* ================= СОВРЕМЕННОЕ + AERO СТЕКЛО (ЧИСТОЕ ПРЕЛОМЛЕНИЕ, КРОМКА И СВЕТ) ================= */
+    /* Тихая стеклянная мини-реакция при тапе на Скрепку */
+    .agent-tag {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 4px);
+      transform: translateX(-50%) translateY(6px) scale(0.88);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-family: var(--font-px);
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(8, 42, 102, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 16px rgba(4, 28, 72, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s var(--spring-lush), transform 0.36s var(--spring-liquid);
+    }
+    .agent-tag.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    /* ================= СОВРЕМЕННОЕ + AERO СТЕКЛО ================= */
     .aero-glass {
       position: relative;
       border-radius: 26px;
@@ -143,8 +188,6 @@
       backdrop-filter: blur(22px) saturate(200%) contrast(1.04) brightness(1.05);
       -webkit-backdrop-filter: blur(22px) saturate(200%) contrast(1.04) brightness(1.05);
     }
-
-    /* Живой оптический световой перелив по стеклу (без грубых ИИ-полос) */
     .aero-glass::before {
       content: "";
       position: absolute;
@@ -166,8 +209,6 @@
       pointer-events: none;
       z-index: 1;
     }
-
-    /* Тонкий нижний аква-рефлекс по внутреннему краю стекла (вайб Windows 7 Aero) */
     .aero-glass::after {
       content: "";
       position: absolute;
@@ -192,14 +233,14 @@
       background: rgba(6, 42, 104, 0.14);
       backdrop-filter: blur(10px) saturate(160%);
       -webkit-backdrop-filter: blur(10px) saturate(160%);
-      animation: bootAutoOut 0.34s ease 0.78s forwards;
+      animation: bootAutoOut 0.4s var(--spring-lush) 0.78s forwards;
       cursor: pointer;
     }
     #boot.out {
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.28s ease;
     }
     @keyframes bootAutoOut {
       to {
@@ -209,7 +250,7 @@
       }
     }
     .boot-box {
-      width: min(72vw, 236px);
+      width: min(74vw, 244px);
       padding: 16px 18px 15px;
       display: flex;
       flex-direction: column;
@@ -221,8 +262,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 12px;
+      font-family: var(--font-px);
+      font-size: 14px;
       font-weight: 700;
       color: #ffffff;
       text-shadow: 0 1px 4px rgba(4, 30, 82, 0.85);
@@ -252,7 +293,7 @@
       border-radius: 999px;
       background: linear-gradient(180deg, #eeffaa 0%, #82ed18 50%, #4ec200 100%);
       box-shadow: 0 0 10px rgba(130, 237, 24, 0.9);
-      animation: bootFill 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: bootFill 0.68s var(--spring-lush) forwards;
     }
     @keyframes bootFill {
       0% { width: 10%; }
@@ -260,20 +301,20 @@
       100% { width: 100%; }
     }
 
-    /* ================= ОСНОВНОЙ UI (ПОВЕРХ ФОНОВЫХ ИКОНОК И СКРЕПКИ) ================= */
+    /* ================= ОСНОВНОЙ UI ================= */
     .page-wrap {
       position: relative;
       z-index: 20;
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      padding: max(14px, env(safe-area-inset-top)) 14px 160px;
+      padding: max(14px, env(safe-area-inset-top)) 14px 164px;
       display: flex;
       flex-direction: column;
       gap: 13px;
     }
 
-    /* 1. Карточка профиля + увеличенная глитч-аватарка */
+    /* 1. Профиль */
     .profile-card {
       padding: 14px 15px;
     }
@@ -299,10 +340,10 @@
         0 10px 24px rgba(4, 34, 86, 0.34),
         inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96),
         inset 0 -1px 3px rgba(130, 224, 255, 0.45);
-      transition: transform 0.14s ease;
+      transition: transform 0.36s var(--spring-liquid);
     }
     .pfp-jewel:active {
-      transform: scale(0.96);
+      transform: scale(0.94);
     }
     .pfp-inner {
       position: relative;
@@ -328,7 +369,6 @@
       pointer-events: none;
     }
 
-    /* Крошечная стеклянная точка смены аватарки (тап по самому аватару глитчит его, а кнопка меняет) */
     .pfp-edit-btn {
       position: absolute;
       right: -3px;
@@ -339,14 +379,19 @@
       border: 1px solid rgba(255, 255, 255, 0.92);
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(164, 224, 255, 0.78) 100%);
       color: #0b3264;
-      font-size: 13px;
-      font-weight: 800;
+      font-family: var(--font-px);
+      font-size: 14px;
+      font-weight: 700;
       line-height: 1;
       display: grid;
       place-items: center;
       cursor: pointer;
       box-shadow: 0 3px 8px rgba(4, 34, 86, 0.35), inset 0 1px 0 #ffffff;
       z-index: 4;
+      transition: transform 0.3s var(--spring-liquid);
+    }
+    .pfp-edit-btn:active {
+      transform: scale(0.88);
     }
 
     .profile-info {
@@ -358,14 +403,14 @@
     }
     .profile-info h1 {
       margin: 0;
-      font-family: var(--font-mono);
-      font-size: 18.5px;
+      font-family: var(--font-px);
+      font-size: 23px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.12;
+      letter-spacing: 0.01em;
+      line-height: 1.08;
       word-break: break-word;
       color: #ffffff;
-      text-shadow: 0 2px 10px rgba(3, 28, 76, 0.85), 0 1px 2px rgba(0, 18, 56, 0.72);
+      text-shadow: 0 2px 10px rgba(3, 28, 76, 0.85), 0 1px 0 rgba(0, 18, 56, 0.78);
     }
     .stat-row {
       display: flex;
@@ -376,11 +421,12 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      height: 24px;
+      height: 25px;
       padding: 0 11px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
+      font-family: var(--font-px);
+      font-size: 12px;
+      font-weight: 600;
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.68);
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(14, 78, 174, 0.36) 52%, rgba(8, 52, 128, 0.48) 100%);
@@ -394,36 +440,69 @@
       background: linear-gradient(180deg, #ecffa6 0%, #96f022 49%, #64cc04 50%, #b0ff48 100%);
     }
 
-    /* 2. Стеклянная панель управления + живые Aqua-кнопки */
+    /* ================= 2. ПЕРЕТЕКАЮЩАЯ LIQUID-GLASS ПАНЕЛЬ КНОПОК (APPLE FLUID BAR) ================= */
     .aqua-dock {
-      padding: 8px;
+      position: relative;
+      padding: 7px;
       border-radius: 999px;
       display: grid;
       grid-template-columns: 1.15fr 1fr 0.9fr;
-      gap: 8px;
+      gap: 7px;
+    }
+
+    /* Жидкая стеклянная линза, плавно перетекающая от кнопки к кнопке */
+    .liquid-pill {
+      position: absolute;
+      top: 5px;
+      left: 0;
+      height: calc(100% - 10px);
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 2;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.54) 0%,
+        rgba(216, 246, 255, 0.22) 48%,
+        rgba(120, 212, 255, 0.16) 52%,
+        rgba(255, 255, 255, 0.42) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 6px 20px rgba(8, 56, 134, 0.28),
+        0 0 18px rgba(174, 240, 255, 0.45),
+        inset 0 1.5px 1px #ffffff,
+        inset 0 -3px 8px rgba(154, 232, 255, 0.55);
+      will-change: transform, width;
+      transition:
+        transform 0.62s var(--spring-liquid),
+        width 0.62s var(--spring-liquid),
+        opacity 0.35s ease;
+    }
+    .liquid-pill.stretching {
+      transform-origin: center;
+      filter: brightness(1.12);
     }
 
     .gel-btn {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       appearance: none;
-      height: 38px;
-      padding: 0 12px;
+      height: 39px;
+      padding: 0 11px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
-      font-family: var(--font-ui);
-      font-size: 12px;
-      font-weight: 700;
+      font-family: var(--font-px);
+      font-size: 13.5px;
+      font-weight: 600;
       letter-spacing: 0.01em;
       white-space: nowrap;
       overflow: hidden;
-      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+      transition: transform 0.38s var(--spring-liquid), box-shadow 0.38s var(--spring-lush), filter 0.28s ease;
     }
-    /* Аккуратный тонкий верхний блик без мутного колпака */
     .gel-btn::before {
       content: "";
       position: absolute;
@@ -432,30 +511,33 @@
       top: 2px;
       height: 40%;
       border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.04) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.04) 100%);
       pointer-events: none;
     }
     .gel-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.93);
+    }
+    .gel-btn.dock-selected {
+      transform: scale(1.03);
     }
 
     .gel-btn.green {
       color: #0b3000;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
       border: 1px solid rgba(232, 255, 186, 0.88);
-      background: linear-gradient(180deg, rgba(196, 255, 96, 0.92) 0%, rgba(114, 224, 16, 0.88) 49%, rgba(74, 188, 0, 0.90) 50%, rgba(146, 246, 42, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(196, 255, 96, 0.86) 0%, rgba(114, 224, 16, 0.80) 49%, rgba(74, 188, 0, 0.84) 50%, rgba(146, 246, 42, 0.88) 100%);
       box-shadow:
-        0 6px 16px rgba(48, 146, 0, 0.34),
+        0 6px 16px rgba(48, 146, 0, 0.32),
         inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
         inset 0 -5px 10px rgba(218, 255, 134, 0.62);
     }
     .gel-btn.blue {
       color: #ffffff;
-      text-shadow: 0 1px 2px rgba(4, 32, 86, 0.72);
+      text-shadow: 0 1px 2px rgba(4, 32, 86, 0.75);
       border: 1px solid rgba(208, 240, 255, 0.82);
-      background: linear-gradient(180deg, rgba(124, 210, 255, 0.86) 0%, rgba(32, 138, 244, 0.84) 49%, rgba(14, 102, 212, 0.88) 50%, rgba(68, 182, 255, 0.86) 100%);
+      background: linear-gradient(180deg, rgba(124, 210, 255, 0.78) 0%, rgba(32, 138, 244, 0.76) 49%, rgba(14, 102, 212, 0.80) 50%, rgba(68, 182, 255, 0.80) 100%);
       box-shadow:
-        0 6px 16px rgba(10, 88, 196, 0.36),
+        0 6px 16px rgba(10, 88, 196, 0.34),
         inset 0 1px 0.5px rgba(255, 255, 255, 0.92),
         inset 0 -5px 10px rgba(136, 236, 255, 0.54);
     }
@@ -463,14 +545,14 @@
       color: #ffffff;
       text-shadow: 0 1px 3px rgba(4, 30, 80, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.72);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.10) 49%, rgba(8, 48, 118, 0.22) 50%, rgba(255, 255, 255, 0.20) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 49%, rgba(8, 48, 118, 0.20) 50%, rgba(255, 255, 255, 0.18) 100%);
       box-shadow:
-        0 6px 14px rgba(6, 40, 102, 0.22),
+        0 6px 14px rgba(6, 40, 102, 0.20),
         inset 0 1px 0.5px rgba(255, 255, 255, 0.94),
         inset 0 -4px 8px rgba(164, 232, 255, 0.34);
     }
 
-    /* 3. Стеклянная галерея */
+    /* ================= 3. СТЕКЛЯННАЯ ГАЛЕРЕЯ + ПЕРЕТЕКАЮЩИЕ СЕРИИ ================= */
     .gallery-panel {
       padding: 13px;
       display: flex;
@@ -478,38 +560,69 @@
       gap: 12px;
     }
 
-    .series-strip {
+    .series-wrap {
       position: relative;
       z-index: 2;
-      display: flex;
-      gap: 7px;
       overflow-x: auto;
       scrollbar-width: none;
+      padding: 2px 0;
     }
-    .series-strip::-webkit-scrollbar { display: none; }
+    .series-wrap::-webkit-scrollbar { display: none; }
+
+    .series-strip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 100%;
+    }
+
+    /* Перетекающая лаймово-стеклянная пилюля под активной серией */
+    .series-liquid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 31px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 1;
+      border: 1px solid rgba(236, 255, 196, 0.94);
+      background: linear-gradient(180deg, #ecffa4 0%, #94ef1e 49%, #62c804 50%, #b0ff4a 100%);
+      box-shadow:
+        0 4px 14px rgba(62, 168, 0, 0.36),
+        inset 0 1px 0 #ffffff;
+      will-change: transform, width;
+      transition:
+        transform 0.58s var(--spring-liquid),
+        width 0.58s var(--spring-liquid);
+    }
 
     .series-pill {
       position: relative;
+      z-index: 2;
       appearance: none;
       flex-shrink: 0;
-      height: 30px;
-      padding: 0 13px;
+      height: 31px;
+      padding: 0 14px;
       border-radius: 999px;
-      font-family: var(--font-ui);
-      font-size: 11.5px;
-      font-weight: 700;
+      font-family: var(--font-px);
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
       color: #ffffff;
       text-shadow: 0 1px 3px rgba(4, 30, 80, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.64);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(14, 74, 162, 0.34) 50%, rgba(8, 50, 122, 0.44) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 3px 8px rgba(4, 34, 92, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      background: rgba(10, 56, 134, 0.22);
+      transition: color 0.38s ease, border-color 0.38s ease, background 0.38s ease, transform 0.3s var(--spring-liquid);
+    }
+    .series-pill:active {
+      transform: scale(0.94);
     }
     .series-pill.active {
       color: #0b3000;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
-      border-color: rgba(232, 255, 186, 0.92);
-      background: linear-gradient(180deg, #e8ff96 0%, #92ee1e 49%, #62c804 50%, #acff44 100%);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
+      border-color: transparent;
+      background: transparent;
     }
 
     .groups-list {
@@ -532,13 +645,15 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68);
     }
     .group-bar strong {
-      font-size: 12.5px;
+      font-family: var(--font-px);
+      font-size: 14px;
       font-weight: 700;
       color: #ffffff;
       text-shadow: 0 1px 4px rgba(3, 24, 68, 0.88);
     }
     .group-bar span {
-      font-size: 11px;
+      font-family: var(--font-px);
+      font-size: 12px;
       font-weight: 600;
       color: rgba(235, 248, 255, 0.94);
       text-shadow: 0 1px 3px rgba(3, 24, 68, 0.82);
@@ -566,10 +681,11 @@
       box-shadow:
         0 10px 22px rgba(4, 34, 88, 0.24),
         inset 0 1px 0 rgba(255, 255, 255, 0.90);
-      transition: transform 0.12s ease;
+      transition: transform 0.35s var(--spring-liquid), opacity 0.35s ease;
+      will-change: transform;
     }
     .photo-card:active {
-      transform: scale(0.975);
+      transform: scale(0.96);
     }
     .photo-thumb {
       position: relative;
@@ -595,7 +711,8 @@
       bottom: 7px;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 10px;
+      font-family: var(--font-px);
+      font-size: 11px;
       font-weight: 700;
       color: #ffffff;
       background: linear-gradient(180deg, rgba(72, 178, 255, 0.88) 0%, rgba(12, 92, 196, 0.94) 100%);
@@ -604,7 +721,7 @@
       text-shadow: 0 1px 1px rgba(0, 20, 62, 0.6);
     }
     .photo-meta {
-      padding: 4px 6px 3px;
+      padding: 4px 7px 4px;
       border-radius: 10px;
       background: rgba(6, 30, 74, 0.28);
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -613,7 +730,8 @@
       gap: 2px;
     }
     .photo-name {
-      font-size: 12px;
+      font-family: var(--font-px);
+      font-size: 13px;
       font-weight: 700;
       color: #ffffff;
       text-shadow: 0 1px 3px rgba(2, 18, 52, 0.85);
@@ -622,7 +740,8 @@
       text-overflow: ellipsis;
     }
     .photo-exif {
-      font-size: 10.5px;
+      font-family: var(--font-px);
+      font-size: 11px;
       color: rgba(232, 246, 255, 0.92);
       text-shadow: 0 1px 3px rgba(2, 18, 52, 0.8);
       white-space: nowrap;
@@ -642,38 +761,63 @@
       border: 1px dashed rgba(255, 255, 255, 0.56);
     }
     .empty-glass span {
-      font-size: 12.5px;
+      font-family: var(--font-px);
+      font-size: 14px;
       font-weight: 600;
       color: rgba(246, 252, 255, 0.95);
       text-shadow: 0 1px 4px rgba(4, 28, 76, 0.82);
     }
 
-    /* ================= 4. СТЕКЛЯННЫЙ ПРОСМОТРЩИК (СОХРАНЁН И ГАРМОНИЗИРОВАН) ================= */
+    /* ================= 4. ПРОСМОТРЩИК: ПОДТЯНУТ К ВЕРХНЕЙ ГРАНИ + НАТИВНАЯ FLIP-АНИМАЦИЯ ================= */
     #lightbox {
       position: fixed;
       inset: 0;
       z-index: 300;
-      display: none;
+      display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
-      padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
-      background: rgba(8, 42, 98, 0.30);
-      backdrop-filter: blur(20px) saturate(170%);
-      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+      background: rgba(8, 42, 98, 0);
+      backdrop-filter: blur(0px) saturate(100%);
+      -webkit-backdrop-filter: blur(0px) saturate(100%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 0.48s var(--spring-lush),
+        background 0.54s var(--spring-lush),
+        backdrop-filter 0.54s var(--spring-lush),
+        -webkit-backdrop-filter 0.54s var(--spring-lush),
+        visibility 0s linear 0.54s;
     }
     #lightbox.open {
-      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      background: rgba(8, 42, 98, 0.28);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      transition:
+        opacity 0.46s var(--spring-lush),
+        background 0.54s var(--spring-lush),
+        backdrop-filter 0.54s var(--spring-lush),
+        -webkit-backdrop-filter 0.54s var(--spring-lush),
+        visibility 0s linear 0s;
     }
+
+    /* Плотно подтянутая к верху оболочка без воздушных провалов */
     .lb-shell {
       width: 100%;
-      max-width: 540px;
-      height: 100%;
-      max-height: 94dvh;
+      max-width: 520px;
+      max-height: calc(100dvh - 18px);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      transform-origin: center center;
+      will-change: transform, opacity;
     }
+
     .lb-head {
       flex-shrink: 0;
       padding: 6px 8px 6px 15px;
@@ -686,8 +830,8 @@
     .lb-title {
       position: relative;
       z-index: 2;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-family: var(--font-px);
+      font-size: 14px;
       font-weight: 700;
       color: #ffffff;
       white-space: nowrap;
@@ -705,7 +849,8 @@
       border: 1px solid rgba(255, 255, 255, 0.9);
       background: linear-gradient(180deg, #ffa6b0 0%, #e53046 49%, #bf1228 50%, #f05264 100%);
       color: #ffffff;
-      font-size: 15px;
+      font-family: var(--font-px);
+      font-size: 16px;
       font-weight: 700;
       line-height: 1;
       display: grid;
@@ -713,34 +858,45 @@
       cursor: pointer;
       flex-shrink: 0;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 8px rgba(80, 0, 14, 0.35);
+      transition: transform 0.3s var(--spring-liquid);
     }
+    .lb-close:active {
+      transform: scale(0.88);
+    }
+
+    /* Изображение подтягивается вплотную к шапке (без пустого зазора сверху) */
     .lb-stage {
-      flex: 1 1 auto;
-      min-height: 0;
+      flex: 0 1 auto;
       width: 100%;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       overflow: hidden;
-      touch-action: pan-y;
+      touch-action: none;
     }
     .lb-stage img {
       max-width: 100%;
-      max-height: 100%;
+      max-height: 58dvh;
       width: auto;
       height: auto;
       object-fit: contain;
-      border-radius: 16px;
+      border-radius: 18px;
       display: block;
       border: 1px solid rgba(255, 255, 255, 0.68);
-      box-shadow: 0 14px 34px rgba(2, 20, 56, 0.42);
+      box-shadow: 0 14px 34px rgba(2, 20, 56, 0.40);
+      transition: transform 0.44s var(--spring-lush), opacity 0.34s ease;
     }
+    .lb-stage img.slide-swap {
+      opacity: 0.25;
+      transform: scale(0.95);
+    }
+
     .lb-bottom-glass {
       flex-shrink: 0;
-      padding: 11px 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       border-radius: 22px;
     }
     .lb-exif {
@@ -748,19 +904,21 @@
       z-index: 2;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px 12px;
-      padding: 9px 11px;
+      gap: 7px 12px;
+      padding: 8px 11px;
       border-radius: 14px;
       background: rgba(6, 32, 78, 0.28);
       border: 1px solid rgba(255, 255, 255, 0.44);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
-      font-size: 11.5px;
+      font-family: var(--font-px);
+      font-size: 12.5px;
       color: #ffffff;
       text-shadow: 0 1px 3px rgba(2, 20, 56, 0.82);
     }
     .lb-exif b {
       display: block;
-      font-size: 9px;
+      font-family: var(--font-sys);
+      font-size: 8.5px;
       color: rgba(206, 238, 255, 0.88);
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -776,19 +934,33 @@
     }
     .lb-foot a { text-decoration: none; }
 
-    /* ================= МНОГОЦВЕТНЫЙ МЕЖПРОСТРАНСТВЕННЫЙ ГЛИТЧ (ТЕЛЕПОРТ + ИНВЕРСИЯ + СРЕЗЫ) ================= */
+    /* ================= ПОБУКВЕННЫЙ И ЭЛЕМЕНТНЫЙ МНОГОЦВЕТНЫЙ ГЛИТЧ ================= */
+    .px-char {
+      display: inline-block;
+      will-change: transform, filter, color;
+    }
+    .px-char.char-glitch-live {
+      animation: charTeleport 0.42s steps(1) forwards;
+    }
+    @keyframes charTeleport {
+      0%   { transform: translate3d(-2px, -3px, 0) scale(1.16) skewX(-12deg); color: #00f5ff; filter: invert(1); text-shadow: 2px 1px 0 #ff0077; }
+      25%  { transform: translate3d(3px, 2px, 0) scale(0.92) skewX(14deg); color: #b4ff2e; filter: hue-rotate(140deg); text-shadow: -2px -1px 0 #1638ff; }
+      50%  { transform: translate3d(-3px, 1px, 0) scale(1.12); color: #ff2a9d; filter: invert(1) contrast(2); text-shadow: 2px 0 0 #ffe600; }
+      75%  { transform: translate3d(2px, -2px, 0) skewX(-8deg); color: #ffe600; filter: none; text-shadow: -2px 1px 0 #00f5ff; }
+      100% { transform: translate3d(0, 0, 0) scale(1) skewX(0deg); color: inherit; filter: none; text-shadow: inherit; }
+    }
+
     .dim-glitch-live {
-      animation: dimTeleportInvert 0.28s steps(1) forwards !important;
+      animation: dimTeleportInvert 0.42s steps(1) forwards !important;
     }
     @keyframes dimTeleportInvert {
-      0%   { transform: translate3d(var(--tx1, -9px), var(--ty1, 3px), 0) skewX(-7deg); filter: invert(1) hue-rotate(120deg) saturate(2.8) contrast(1.65); }
-      22%  { transform: translate3d(var(--tx2, 11px), var(--ty2, -4px), 0) skewX(9deg) scale(1.03); filter: hue-rotate(245deg) saturate(3.2) contrast(1.85); }
-      46%  { transform: translate3d(var(--tx3, -6px), var(--ty3, 4px), 0) skewX(-5deg); filter: invert(1) contrast(2.0) saturate(1.9); }
-      72%  { transform: translate3d(var(--tx4, 7px), -2px, 0) skewX(6deg); filter: hue-rotate(65deg) saturate(2.9) brightness(1.18); }
+      0%   { transform: translate3d(var(--tx1, -8px), var(--ty1, 3px), 0) skewX(-6deg); filter: invert(1) hue-rotate(120deg) saturate(2.6) contrast(1.6); }
+      25%  { transform: translate3d(var(--tx2, 10px), var(--ty2, -3px), 0) skewX(8deg) scale(1.025); filter: hue-rotate(245deg) saturate(3.1) contrast(1.8); }
+      50%  { transform: translate3d(var(--tx3, -6px), var(--ty3, 3px), 0) skewX(-4deg); filter: invert(1) contrast(1.95) saturate(1.85); }
+      75%  { transform: translate3d(var(--tx4, 6px), -2px, 0) skewX(5deg); filter: hue-rotate(65deg) saturate(2.8) brightness(1.16); }
       100% { transform: translate3d(0, 0, 0) skewX(0deg); filter: none; }
     }
 
-    /* Призрачный нарезанный клон при телепортации (эффект «Через вселенные») */
     .dim-ghost {
       position: fixed !important;
       margin: 0 !important;
@@ -801,7 +973,7 @@
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.2px);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.52) 1px, transparent 1.2px);
       background-size: 4px 4px;
       mix-blend-mode: overlay;
       pointer-events: none;
@@ -824,13 +996,17 @@
   <!-- Фиксированный 3-й фон -->
   <div id="wallpaper" aria-hidden="true"></div>
 
-  <!-- Реальные ретро-ассеты 2005–2008 гг. за стеклом (размываются через backdrop-filter) -->
+  <!-- Реальные ретро-ассеты за стеклом -->
   <div id="retro-field" aria-hidden="true"></div>
 
-  <!-- Скрепка и кот на траве (z-index: 3 — под интерфейсом, без звуков) -->
-  <div id="agents-stage" aria-hidden="true">
-    <div class="agent-anchor" id="anchor-clippy"></div>
-    <div class="agent-anchor" id="anchor-cat"></div>
+  <!-- Кликабельные Скрепка и кот на траве -->
+  <div id="agents-stage">
+    <div class="agent-anchor" id="anchor-clippy" role="button" tabindex="0" aria-label="Скрепка">
+      <span class="agent-tag" id="tag-clippy"></span>
+    </div>
+    <div class="agent-anchor" id="anchor-cat" role="button" tabindex="0" aria-label="Кот">
+      <span class="agent-tag" id="tag-cat"></span>
+    </div>
   </div>
 
   <input type="file" id="input-jpg" accept="image/jpeg,image/webp,image/png" multiple hidden />
@@ -838,7 +1014,7 @@
 
   <main class="page-wrap">
 
-    <!-- 1. Профиль + увеличенная глитч-аватарка -->
+    <!-- 1. Профиль -->
     <header class="aero-glass profile-card">
       <div class="profile-row">
         <div class="pfp-jewel dim-target" id="pfp-trigger" title="Нажми для глитча">
@@ -849,7 +1025,7 @@
         </div>
 
         <div class="profile-info">
-          <h1 id="profile-name" class="dim-target">loooh-42/archive</h1>
+          <h1 id="profile-name" class="px-split">loooh-42/archive</h1>
           <div class="stat-row">
             <span class="jewel-pill lime dim-target" id="stat-count">0 кадров</span>
             <span class="jewel-pill dim-target" id="stat-mb">0 МБ</span>
@@ -858,26 +1034,31 @@
       </div>
     </header>
 
-    <!-- 2. Три глянцевые Aqua-кнопки -->
-    <nav class="aero-glass aqua-dock" aria-label="Управление">
-      <button class="gel-btn green dim-target" id="btn-add-jpg">＋ Тест JPG</button>
-      <button class="gel-btn blue dim-target" id="btn-sort"><span id="sort-label">Дата ↓</span></button>
-      <button class="gel-btn crystal dim-target" id="btn-cols"><span id="cols-label">2 кол.</span></button>
+    <!-- 2. Три глянцевые Aqua-кнопки с перетекающей стеклянной капсулой -->
+    <nav class="aero-glass aqua-dock" id="aqua-dock" aria-label="Управление">
+      <div class="liquid-pill" id="dock-liquid"></div>
+      <button class="gel-btn green dim-target dock-selected" id="btn-add-jpg"><span class="px-split">+ Тест JPG</span></button>
+      <button class="gel-btn blue dim-target" id="btn-sort"><span id="sort-label" class="px-split">Дата ↓</span></button>
+      <button class="gel-btn crystal dim-target" id="btn-cols"><span id="cols-label" class="px-split">2 кол.</span></button>
     </nav>
 
     <!-- 3. Прозрачная стеклянная галерея -->
     <section class="aero-glass gallery-panel">
-      <div class="series-strip" id="series-strip"></div>
+      <div class="series-wrap" id="series-wrap">
+        <div class="series-strip" id="series-strip">
+          <div class="series-liquid" id="series-liquid"></div>
+        </div>
+      </div>
       <div class="groups-list" id="groups-list"></div>
     </section>
 
   </main>
 
-  <!-- Стеклянный просмотрщик -->
+  <!-- Просмотрщик: подтянут вверх, с нативной FLIP-анимацией и местом снизу для Скрепки -->
   <div id="lightbox" role="dialog" aria-modal="true">
-    <div class="lb-shell">
+    <div class="lb-shell" id="lb-shell">
       <div class="aero-glass lb-head">
-        <span class="lb-title" id="lb-title">viewer</span>
+        <span class="lb-title px-split" id="lb-title">viewer</span>
         <button class="lb-close dim-target" id="lb-close" aria-label="Закрыть">×</button>
       </div>
 
@@ -889,11 +1070,11 @@
         <div class="lb-exif" id="lb-exif"></div>
         <div class="lb-foot">
           <div style="display:flex;gap:6px;">
-            <button class="gel-btn crystal dim-target" id="lb-prev">Пред</button>
-            <button class="gel-btn crystal dim-target" id="lb-next">След</button>
+            <button class="gel-btn crystal dim-target" id="lb-prev"><span class="px-split">Пред</span></button>
+            <button class="gel-btn crystal dim-target" id="lb-next"><span class="px-split">След</span></button>
           </div>
           <a id="lb-orig-link" href="#" target="_blank" rel="noopener">
-            <button class="gel-btn green dim-target" type="button" id="lb-orig-label">Оригинал</button>
+            <button class="gel-btn green dim-target" type="button" id="lb-orig-btn"><span id="lb-orig-label" class="px-split">Оригинал</span></button>
           </a>
         </div>
       </div>
@@ -926,14 +1107,36 @@
       const removeBoot = () => {
         if (!boot || !boot.parentNode) return;
         boot.classList.add("out");
-        setTimeout(() => { if (boot.parentNode) boot.remove(); }, 240);
+        setTimeout(() => { if (boot.parentNode) boot.remove(); }, 280);
       };
       if (boot) {
         boot.addEventListener("click", removeBoot);
         setTimeout(removeBoot, 1200);
       }
 
-      /* 3. Живой световой перелив на стекле при касании / движении */
+      /* 3. Побуквенная обёртка пиксельного шрифта для независимого глитча букв */
+      function setPixelText(el, text) {
+        if (!el) return;
+        el.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        for (const ch of String(text)) {
+          if (ch === " ") {
+            frag.appendChild(document.createTextNode(" "));
+          } else {
+            const sp = document.createElement("span");
+            sp.className = "px-char";
+            sp.textContent = ch;
+            frag.appendChild(sp);
+          }
+        }
+        el.appendChild(frag);
+      }
+
+      document.querySelectorAll(".px-split").forEach(el => {
+        setPixelText(el, el.textContent);
+      });
+
+      /* 4. Живой световой перелив на стекле */
       const rootEl = document.documentElement;
       const moveSheen = (x, y) => {
         const px = Math.max(8, Math.min(92, (x / Math.max(1, window.innerWidth)) * 100));
@@ -944,7 +1147,7 @@
       window.addEventListener("touchmove", e => { if (e.touches[0]) moveSheen(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
       window.addEventListener("pointermove", e => { if (e.pointerType !== "touch") moveSheen(e.clientX, e.clientY); }, { passive: true });
 
-      /* 4. РЕАЛЬНЫЕ РЕТРО-АССЕТЫ 2005–2008 ГГ. ЗА СТЕКЛОМ (CRYSTAL PROJECT + KDE OXYGEN) */
+      /* 5. РЕАЛЬНЫЕ РЕТРО-АССЕТЫ 2005–2008 ГГ. ЗА СТЕКЛОМ */
       const retroField = document.getElementById("retro-field");
       const VERIFIED_ICONS = [
         "https://commons.wikimedia.org/wiki/Special:FilePath/A_simple_globe.png?width=128",
@@ -956,7 +1159,6 @@
         "https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-actions-document-save-all.svg"
       ];
 
-      /* Позиции специально распределены и по бокам, и ЗА стеклянными панелями, чтобы стекло реально преломляло их */
       const PROP_SLOTS = [
         { left: 6,  top: 5,  size: 56, rot: -11, op: 0.90, spd: 0.14 },
         { left: 74, top: 4,  size: 64, rot: 14,  op: 0.88, spd: -0.10 },
@@ -977,8 +1179,7 @@
       ];
 
       const retroNodes = [];
-
-      function mountRetroField() {
+      {
         const frag = document.createDocumentFragment();
         PROP_SLOTS.forEach((slot, i) => {
           const wrap = document.createElement("div");
@@ -1002,15 +1203,12 @@
         });
         retroField.appendChild(frag);
       }
-      mountRetroField();
 
-      /* Подтягиваем живую коллекцию настоящих иконок Crystal Project и KDE Oxygen (всего 2 запроса) */
-      async function enrichRetroIcons() {
+      (async () => {
         const queries = [
           "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=28&gsrsearch=" + encodeURIComponent("Crystal_Project_ filetype:bitmap") + "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=128&format=json&origin=*",
           "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=24&gsrsearch=" + encodeURIComponent("Oxygen480-devices- OR Oxygen480-apps-") + "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=128&format=json&origin=*"
         ];
-
         const extra = [];
         const seen = new Set(VERIFIED_ICONS);
         for (const q of queries) {
@@ -1021,81 +1219,83 @@
             const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
             for (const p of pages) {
               const info = p.imageinfo?.[0];
-              if (!info) continue;
-              if (info.mime !== "image/png" && info.mime !== "image/svg+xml") continue;
+              if (!info || (info.mime !== "image/png" && info.mime !== "image/svg+xml")) continue;
               const src = info.thumburl || info.url;
-              if (src && !seen.has(src)) {
-                seen.add(src);
-                extra.push(src);
-              }
+              if (src && !seen.has(src)) { seen.add(src); extra.push(src); }
             }
           } catch {}
         }
-
         if (!extra.length) return;
         for (let i = extra.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [extra[i], extra[j]] = [extra[j], extra[i]];
         }
-
         retroNodes.forEach((node, idx) => {
           const nextUrl = extra[idx % extra.length];
           if (!nextUrl) return;
           const pre = new Image();
           pre.decoding = "async";
-          pre.onload = () => {
-            node.img.src = nextUrl;
-            node.wrap.classList.add("ready");
-          };
+          pre.onload = () => { node.img.src = nextUrl; node.wrap.classList.add("ready"); };
           pre.src = nextUrl;
         });
-      }
-      enrichRetroIcons();
+      })();
 
-      /* Мягкий параллакс фоновых иконок за стеклом при скролле (виден реальный блур движения) */
       let scrollRaf = false;
-      function syncRetroParallax() {
-        const y = window.scrollY;
-        for (let i = 0; i < retroNodes.length; i++) {
-          const n = retroNodes[i];
-          const dy = Math.max(-90, Math.min(90, -y * n.slot.spd));
-          n.wrap.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) rotate(${n.slot.rot}deg)`;
-        }
-        scrollRaf = false;
-      }
       window.addEventListener("scroll", () => {
-        if (!scrollRaf) {
-          scrollRaf = true;
-          requestAnimationFrame(syncRetroParallax);
-        }
+        if (scrollRaf) return;
+        scrollRaf = true;
+        requestAnimationFrame(() => {
+          const y = window.scrollY;
+          for (let i = 0; i < retroNodes.length; i++) {
+            const n = retroNodes[i];
+            const dy = Math.max(-90, Math.min(90, -y * n.slot.spd));
+            n.wrap.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) rotate(${n.slot.rot}deg)`;
+          }
+          scrollRaf = false;
+        });
       }, { passive: true });
 
-      /* 5. МНОГОЦВЕТНЫЙ МЕЖПРОСТРАНСТВЕННЫЙ ГЛИТЧ (ТЕЛЕПОРТ + ИНВЕРСИЯ + НАРЕЗАННЫЕ КЛОНЫ) */
+      /* 6. ЗАМЕДЛЕННЫЙ ГЛИТЧ-ДВИЖОК (СТРОГО МАКСИМУМ 1–2 АКТИВНЫХ НА ЭКРАНЕ + ПОБУКВЕННЫЙ ГЛИТЧ) */
+      const MAX_GLITCHES = 2;
+      let activeGlitches = 0;
+
       const GHOST_PALETTES = [
         "invert(1) hue-rotate(115deg) saturate(3.2) contrast(1.8)",
-        "hue-rotate(235deg) saturate(3.6) contrast(2.0) brightness(1.15)",
+        "hue-rotate(235deg) saturate(3.5) contrast(2.0) brightness(1.15)",
         "invert(1) hue-rotate(290deg) saturate(2.8) contrast(1.9)",
         "hue-rotate(68deg) saturate(3.4) contrast(1.95)"
       ];
 
+      function triggerCharGlitch(charEl) {
+        if (!charEl || charEl.classList.contains("char-glitch-live") || activeGlitches >= MAX_GLITCHES) return;
+        activeGlitches++;
+        charEl.classList.add("char-glitch-live");
+        setTimeout(() => {
+          charEl.classList.remove("char-glitch-live");
+          activeGlitches = Math.max(0, activeGlitches - 1);
+        }, 430);
+      }
+
       function triggerDimensionalGlitch(el, strong = false) {
         if (!el || el.classList.contains("dim-glitch-live")) return;
+        if (!strong && activeGlitches >= MAX_GLITCHES) return;
+
         const r = el.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight) return;
 
-        const amp = strong ? 1.55 : 1;
-        const rndOff = (max) => `${Math.round((Math.random() - 0.5) * 2 * max * amp)}px`;
-        el.style.setProperty("--tx1", rndOff(11));
+        activeGlitches++;
+        const amp = strong ? 1.45 : 1;
+        const rndOff = max => `${Math.round((Math.random() - 0.5) * 2 * max * amp)}px`;
+        el.style.setProperty("--tx1", rndOff(10));
         el.style.setProperty("--ty1", rndOff(4));
-        el.style.setProperty("--tx2", rndOff(13));
-        el.style.setProperty("--ty2", rndOff(5));
-        el.style.setProperty("--tx3", rndOff(9));
-        el.style.setProperty("--ty3", rndOff(4));
-        el.style.setProperty("--tx4", rndOff(8));
+        el.style.setProperty("--tx2", rndOff(12));
+        el.style.setProperty("--ty2", rndOff(4));
+        el.style.setProperty("--tx3", rndOff(8));
+        el.style.setProperty("--ty3", rndOff(3));
+        el.style.setProperty("--tx4", rndOff(7));
         el.classList.add("dim-glitch-live");
 
-        /* Спавним 2–3 горизонтально нарезанных многоцветных призрака (телепорт-раздвоение) */
-        const ghostCount = strong ? 3 : 2;
+        const ghostCount = strong ? 2 : 1;
         const ghosts = [];
         for (let g = 0; g < ghostCount; g++) {
           const clone = el.cloneNode(true);
@@ -1104,10 +1304,10 @@
           clone.classList.remove("dim-glitch-live");
           clone.classList.add("dim-ghost");
 
-          const bandTop = g === 0 ? 0 : Math.floor(24 + Math.random() * 44);
-          const bandBot = g === 0 ? Math.floor(42 + Math.random() * 24) : Math.floor(Math.random() * 26);
-          const dx = (g % 2 === 0 ? -1 : 1) * Math.round((8 + Math.random() * 14) * amp);
-          const dy = Math.round((Math.random() - 0.5) * 8 * amp);
+          const bandTop = g === 0 ? 4 : Math.floor(30 + Math.random() * 34);
+          const bandBot = g === 0 ? Math.floor(38 + Math.random() * 24) : Math.floor(Math.random() * 22);
+          const dx = (g % 2 === 0 ? -1 : 1) * Math.round((8 + Math.random() * 12) * amp);
+          const dy = Math.round((Math.random() - 0.5) * 6 * amp);
 
           clone.style.left = `${r.left}px`;
           clone.style.top = `${r.top}px`;
@@ -1115,57 +1315,114 @@
           clone.style.height = `${r.height}px`;
           clone.style.clipPath = `inset(${bandTop}% 0 ${bandBot}% 0)`;
           clone.style.filter = GHOST_PALETTES[Math.floor(Math.random() * GHOST_PALETTES.length)];
-          clone.style.opacity = "0.88";
-          clone.style.transform = `translate3d(${dx}px, ${dy}px, 0) skewX(${(g % 2 === 0 ? -1 : 1) * 8}deg)`;
+          clone.style.opacity = "0.86";
+          clone.style.transform = `translate3d(${dx}px, ${dy}px, 0) skewX(${(g % 2 === 0 ? -1 : 1) * 7}deg)`;
           document.body.appendChild(clone);
           ghosts.push(clone);
 
-          /* Второй резкий телепорт-кадр призрака */
           setTimeout(() => {
-            const dx2 = -dx * 0.75 + (Math.random() - 0.5) * 10;
-            const dy2 = -dy + (Math.random() - 0.5) * 6;
-            clone.style.transform = `translate3d(${dx2.toFixed(0)}px, ${dy2.toFixed(0)}px, 0) skewX(${(g % 2 === 0 ? 1 : -1) * 7}deg)`;
+            clone.style.transform = `translate3d(${(-dx * 0.7).toFixed(0)}px, ${(-dy).toFixed(0)}px, 0) skewX(${(g % 2 === 0 ? 1 : -1) * 6}deg)`;
             clone.style.filter = GHOST_PALETTES[Math.floor(Math.random() * GHOST_PALETTES.length)];
-          }, 90 + g * 28);
+          }, 150 + g * 40);
         }
 
         setTimeout(() => {
           el.classList.remove("dim-glitch-live");
           ghosts.forEach(g => g.remove());
-        }, strong ? 290 : 250);
+          activeGlitches = Math.max(0, activeGlitches - 1);
+        }, 430);
       }
 
-      /* Случайный межпространственный сбой по всему интерфейсу, аватарке и фоновым иконкам */
+      /* Спокойный, замедленный ритм случайных сбоев (1–2 элемента или 1–2 буквы одновременно) */
       function scheduleGlitches() {
         setTimeout(() => {
-          if (!document.hidden) {
-            const targets = [...document.querySelectorAll(".dim-target, .photo-card, .series-pill, .dim-bg-target.ready")].filter(el => {
-              const r = el.getBoundingClientRect();
-              return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
-            });
-            if (targets.length) {
-              const pick = targets[Math.floor(Math.random() * targets.length)];
-              triggerDimensionalGlitch(pick, pick.id === "pfp-trigger");
-              if (Math.random() < 0.32 && targets.length > 1) {
-                const second = targets[Math.floor(Math.random() * targets.length)];
-                setTimeout(() => triggerDimensionalGlitch(second, false), 80);
+          if (!document.hidden && activeGlitches < MAX_GLITCHES) {
+            const pickChar = Math.random() < 0.56;
+            if (pickChar) {
+              const chars = [...document.querySelectorAll(".px-char")].filter(c => {
+                const r = c.getBoundingClientRect();
+                return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
+              });
+              if (chars.length) {
+                triggerCharGlitch(chars[Math.floor(Math.random() * chars.length)]);
+                if (Math.random() < 0.35 && chars.length > 1) {
+                  setTimeout(() => {
+                    triggerCharGlitch(chars[Math.floor(Math.random() * chars.length)]);
+                  }, 120);
+                }
+              }
+            } else {
+              const targets = [...document.querySelectorAll(".dim-target, .photo-card, .dim-bg-target.ready")].filter(el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+              });
+              if (targets.length) {
+                const pick = targets[Math.floor(Math.random() * targets.length)];
+                triggerDimensionalGlitch(pick, pick.id === "pfp-trigger");
               }
             }
           }
           scheduleGlitches();
-        }, 2100 + Math.random() * 2900);
+        }, 4600 + Math.random() * 3400);
       }
       scheduleGlitches();
 
-      /* Краткий многоцветный телепорт при нажатии кнопок */
-      document.addEventListener("click", e => {
-        const btn = e.target.closest("button");
-        if (btn && btn.id !== "pfp-edit-btn") {
-          triggerDimensionalGlitch(btn, false);
+      /* 7. ПЕРЕТЕКАЮЩИЕ LIQUID-GLASS ИНДИКАТОРЫ (APPLE FLUID MOTION) */
+      const dockEl = document.getElementById("aqua-dock");
+      const dockLiquid = document.getElementById("dock-liquid");
+      const dockBtns = [...dockEl.querySelectorAll("button.gel-btn")];
+
+      function moveDockLiquid(targetBtn, animate = true) {
+        if (!targetBtn) return;
+        dockBtns.forEach(b => b.classList.toggle("dock-selected", b === targetBtn));
+        if (!animate) dockLiquid.style.transition = "none";
+        const x = targetBtn.offsetLeft - 2;
+        const w = targetBtn.offsetWidth + 4;
+        dockLiquid.style.width = `${w}px`;
+        dockLiquid.style.transform = `translate3d(${x}px, 0, 0)`;
+        if (!animate) {
+          void dockLiquid.offsetWidth;
+          dockLiquid.style.transition = "";
+        } else {
+          dockLiquid.classList.add("stretching");
+          setTimeout(() => dockLiquid.classList.remove("stretching"), 360);
         }
+      }
+
+      dockBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          moveDockLiquid(btn, true);
+          if (Math.random() < 0.45) triggerDimensionalGlitch(btn, false);
+        });
       });
 
-      /* 6. Аватарка: localStorage -> profile.jpg -> assets/profile.jpg -> глобус */
+      const seriesStrip = document.getElementById("series-strip");
+      const seriesLiquid = document.getElementById("series-liquid");
+
+      function moveSeriesLiquid(activeBtn, animate = true) {
+        if (!activeBtn) {
+          seriesLiquid.style.opacity = "0";
+          return;
+        }
+        seriesLiquid.style.opacity = "1";
+        if (!animate) seriesLiquid.style.transition = "none";
+        seriesLiquid.style.width = `${activeBtn.offsetWidth}px`;
+        seriesLiquid.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+        if (!animate) {
+          void seriesLiquid.offsetWidth;
+          seriesLiquid.style.transition = "";
+        }
+      }
+
+      window.addEventListener("resize", () => {
+        const curDock = dockEl.querySelector(".dock-selected") || dockBtns[0];
+        moveDockLiquid(curDock, false);
+        const curSeries = seriesStrip.querySelector(".series-pill.active");
+        moveSeriesLiquid(curSeries, false);
+        updateAgentsLayerForLightbox();
+      }, { passive: true });
+
+      /* 8. Аватарка */
       const pfpImg = document.getElementById("pfp-img");
       const pfpInput = document.getElementById("input-pfp");
       const pfpTrigger = document.getElementById("pfp-trigger");
@@ -1173,12 +1430,11 @@
       const FALLBACK_GLOBE = "https://commons.wikimedia.org/wiki/Special:FilePath/A_simple_globe.png?width=180";
       let avatarLoadedReal = false;
 
-      function initAvatar() {
+      {
         const saved = localStorage.getItem("loooh42_pfp");
         const candidates = [];
         if (saved) candidates.push(saved);
         candidates.push("profile.jpg", "assets/profile.jpg", FALLBACK_GLOBE);
-
         let idx = 0;
         const tryNext = () => {
           if (idx >= candidates.length) return;
@@ -1189,15 +1445,11 @@
         pfpImg.onerror = tryNext;
         tryNext();
       }
-      initAvatar();
 
       pfpTrigger.addEventListener("click", e => {
         if (e.target === pfpEditBtn) return;
-        if (!avatarLoadedReal) {
-          pfpInput.click();
-        } else {
-          triggerDimensionalGlitch(pfpTrigger, true);
-        }
+        if (!avatarLoadedReal) pfpInput.click();
+        else triggerDimensionalGlitch(pfpTrigger, true);
       });
       pfpEditBtn.addEventListener("click", e => {
         e.stopPropagation();
@@ -1229,15 +1481,15 @@
         pfpInput.value = "";
       });
 
-      /* 7. EXIF-галерея и сортировка */
+      /* 9. EXIF-ГАЛЕРЕЯ С ПЛАВНОЙ FLIP-ПЕРЕСТРОЙКОЙ КАРТОЧЕК */
       let items = [];
       let visibleFlat = [];
       let activeSeries = "ALL";
       let sortMode = "date_desc";
       let oneCol = false;
       let lbIdx = 0;
+      let lbOriginCard = null;
 
-      const seriesStrip = document.getElementById("series-strip");
       const groupsList = document.getElementById("groups-list");
       const statCount = document.getElementById("stat-count");
       const statMb = document.getElementById("stat-mb");
@@ -1246,11 +1498,13 @@
       const jpgInput = document.getElementById("input-jpg");
 
       const lb = document.getElementById("lightbox");
+      const lbShell = document.getElementById("lb-shell");
       const lbTitle = document.getElementById("lb-title");
       const lbImg = document.getElementById("lb-img");
       const lbExif = document.getElementById("lb-exif");
       const lbOrigLink = document.getElementById("lb-orig-link");
       const lbOrigLabel = document.getElementById("lb-orig-label");
+      const agentsStage = document.getElementById("agents-stage");
 
       function fmtDate(iso) {
         const d = new Date(iso);
@@ -1270,23 +1524,37 @@
         return out;
       }
 
-      function renderSeries() {
+      function renderSeries(animatePill = true) {
         const list = ["ALL", ...new Set(items.map(i => i.series || "Архив"))];
-        seriesStrip.innerHTML = "";
+        [...seriesStrip.querySelectorAll(".series-pill")].forEach(n => n.remove());
+
+        let activeBtn = null;
         list.forEach(name => {
           const btn = document.createElement("button");
           btn.className = `series-pill${activeSeries === name ? " active" : ""}`;
-          btn.textContent = name === "ALL" ? "Все" : name;
+          setPixelText(btn, name === "ALL" ? "Все" : name);
           btn.addEventListener("click", () => {
+            if (activeSeries === name) return;
             activeSeries = name;
-            render();
+            render(true);
           });
           seriesStrip.appendChild(btn);
+          if (activeSeries === name) activeBtn = btn;
         });
+
+        requestAnimationFrame(() => moveSeriesLiquid(activeBtn, animatePill));
       }
 
-      function render() {
-        renderSeries();
+      function render(useFlip = false) {
+        /* Запоминаем старые координаты карточек для плавной FLIP-анимации */
+        const oldRects = new Map();
+        if (useFlip) {
+          groupsList.querySelectorAll(".photo-card[data-id]").forEach(card => {
+            oldRects.set(card.dataset.id, card.getBoundingClientRect());
+          });
+        }
+
+        renderSeries(useFlip);
 
         const totalMB = items.reduce((sum, i) => sum + Number(i.sizeMB || 0), 0);
         statCount.textContent = `${items.length} кадров`;
@@ -1296,10 +1564,11 @@
           visibleFlat = [];
           groupsList.innerHTML = `
             <div class="empty-glass">
-              <span>Нет загруженных кадров</span>
-              <button class="gel-btn green dim-target" id="btn-empty-pick">Выбрать JPG</button>
+              <span class="px-split">Нет загруженных кадров</span>
+              <button class="gel-btn green dim-target" id="btn-empty-pick"><span class="px-split">Выбрать JPG</span></button>
             </div>
           `;
+          groupsList.querySelectorAll(".px-split").forEach(el => setPixelText(el, el.textContent));
           document.getElementById("btn-empty-pick").addEventListener("click", () => jpgInput.click());
           return;
         }
@@ -1317,22 +1586,25 @@
         }
 
         groupsList.innerHTML = "";
+        const newCards = [];
         grouped.forEach((groupItems, groupName) => {
           const block = document.createElement("div");
           const gMB = groupItems.reduce((s, i) => s + Number(i.sizeMB || 0), 0);
           block.innerHTML = `
             <div class="group-bar">
-              <strong>${groupName}</strong>
+              <strong class="px-split">${groupName}</strong>
               <span>${groupItems.length} · ${gMB.toFixed(1)} МБ</span>
             </div>
             <div class="photo-grid${oneCol ? " one-col" : ""}"></div>
           `;
+          block.querySelectorAll(".px-split").forEach(el => setPixelText(el, el.textContent));
 
           const grid = block.querySelector(".photo-grid");
           groupItems.forEach(item => {
             const flatIdx = visibleFlat.indexOf(item);
             const card = document.createElement("article");
             card.className = "photo-card";
+            card.dataset.id = item.id;
             card.innerHTML = `
               <div class="photo-thumb">
                 <img src="${item.thumb}" alt="${item.title}" loading="lazy" />
@@ -1343,22 +1615,77 @@
                 <div class="photo-exif">${fmtDate(item.takenAt)} · ${item.camera}</div>
               </div>
             `;
-            card.addEventListener("click", () => openLightbox(flatIdx));
+            card.addEventListener("click", () => openLightbox(flatIdx, card));
             grid.appendChild(card);
+            newCards.push(card);
           });
 
           groupsList.appendChild(block);
         });
+
+        /* Запускаем плавный медленный FLIP-перелёт карточек на новые места */
+        if (useFlip && oldRects.size) {
+          newCards.forEach((card, i) => {
+            const prev = oldRects.get(card.dataset.id);
+            const next = card.getBoundingClientRect();
+            if (prev) {
+              const dx = prev.left - next.left;
+              const dy = prev.top - next.top;
+              const sx = prev.width / Math.max(1, next.width);
+              const sy = prev.height / Math.max(1, next.height);
+              card.style.transition = "none";
+              card.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+              requestAnimationFrame(() => {
+                card.style.transition = "transform 0.58s cubic-bezier(0.22, 1, 0.36, 1)";
+                card.style.transform = "translate3d(0, 0, 0) scale(1)";
+              });
+            } else {
+              card.style.transition = "none";
+              card.style.opacity = "0";
+              card.style.transform = "translate3d(0, 18px, 0) scale(0.94)";
+              setTimeout(() => {
+                card.style.transition = "transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease";
+                card.style.opacity = "1";
+                card.style.transform = "translate3d(0, 0, 0) scale(1)";
+              }, 24 + i * 35);
+            }
+          });
+        }
       }
 
-      /* 8. Просмотрщик со свайпами */
-      function openLightbox(idx) {
+      /* 10. НАТИВНЫЙ ПРОСМОТРЩИК (ОТКРЫТИЕ КАК ПРИЛОЖЕНИЕ НА ТЕЛЕФОНЕ + СКРЕПКА СНИЗУ ПРИ НАЛИЧИИ МЕСТА) */
+      function updateAgentsLayerForLightbox() {
+        if (!lb.classList.contains("open")) {
+          agentsStage.classList.remove("above-lb");
+          return;
+        }
+        const rect = lbShell.getBoundingClientRect();
+        const freeBottom = window.innerHeight - rect.bottom;
+        agentsStage.classList.toggle("above-lb", freeBottom >= 96);
+      }
+
+      lbImg.addEventListener("load", () => {
+        if (lb.classList.contains("open")) {
+          requestAnimationFrame(updateAgentsLayerForLightbox);
+        }
+      });
+
+      function populateLightbox(idx, animateSwap = false) {
         if (!visibleFlat.length) return;
         lbIdx = (idx + visibleFlat.length) % visibleFlat.length;
         const item = visibleFlat[lbIdx];
 
-        lbTitle.textContent = item.title;
-        lbImg.src = item.preview || item.thumb;
+        if (animateSwap) {
+          lbImg.classList.add("slide-swap");
+          setTimeout(() => {
+            lbImg.src = item.preview || item.thumb;
+            requestAnimationFrame(() => lbImg.classList.remove("slide-swap"));
+          }, 130);
+        } else {
+          lbImg.src = item.preview || item.thumb;
+        }
+
+        setPixelText(lbTitle, item.title);
         lbExif.innerHTML = `
           <div><b>Дата съёмки</b>${fmtDate(item.takenAt)} ${fmtTime(item.takenAt)}</div>
           <div><b>Камера</b>${item.camera || "—"}</div>
@@ -1366,39 +1693,123 @@
           <div><b>Серия</b>${item.series || "—"}</div>
         `;
         lbOrigLink.href = item.tgOriginalUrl || "#";
-        lbOrigLabel.textContent = `Оригинал (${Number(item.sizeMB || 0).toFixed(1)} МБ)`;
-        lb.classList.add("open");
+        setPixelText(lbOrigLabel, `Оригинал (${Number(item.sizeMB || 0).toFixed(1)} МБ)`);
+        lbOriginCard = groupsList.querySelector(`.photo-card[data-id="${item.id}"]`) || lbOriginCard;
       }
 
-      const closeLB = () => lb.classList.remove("open");
-      document.getElementById("lb-close").addEventListener("click", closeLB);
-      lb.addEventListener("click", e => { if (e.target === lb) closeLB(); });
-      document.getElementById("lb-prev").addEventListener("click", () => openLightbox(lbIdx - 1));
-      document.getElementById("lb-next").addEventListener("click", () => openLightbox(lbIdx + 1));
+      function openLightbox(idx, sourceCard) {
+        if (!visibleFlat.length) return;
+        lbOriginCard = sourceCard || null;
+        populateLightbox(idx, false);
 
+        /* Замеряем исходную карточку для FLIP-вылета как на iOS/Android */
+        const fromRect = lbOriginCard ? lbOriginCard.getBoundingClientRect() : null;
+
+        lbShell.style.transition = "none";
+        lb.classList.add("open");
+
+        requestAnimationFrame(() => {
+          const toRect = lbShell.getBoundingClientRect();
+          if (fromRect && toRect.width > 0 && toRect.height > 0) {
+            const dx = (fromRect.left + fromRect.width * 0.5) - (toRect.left + toRect.width * 0.5);
+            const dy = (fromRect.top + fromRect.height * 0.5) - (toRect.top + toRect.height * 0.5);
+            const scale = Math.max(0.28, Math.min(0.85, fromRect.width / toRect.width));
+            lbShell.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+            lbShell.style.opacity = "0.2";
+          } else {
+            lbShell.style.transform = "translate3d(0, 36px, 0) scale(0.86)";
+            lbShell.style.opacity = "0";
+          }
+
+          void lbShell.offsetWidth;
+          lbShell.style.transition = "transform 0.58s cubic-bezier(0.20, 0.96, 0.24, 1), opacity 0.42s ease";
+          lbShell.style.transform = "translate3d(0, 0, 0) scale(1)";
+          lbShell.style.opacity = "1";
+
+          setTimeout(updateAgentsLayerForLightbox, 180);
+          setTimeout(updateAgentsLayerForLightbox, 560);
+        });
+      }
+
+      function closeLightbox() {
+        if (!lb.classList.contains("open")) return;
+        agentsStage.classList.remove("above-lb");
+
+        const toRect = lbOriginCard ? lbOriginCard.getBoundingClientRect() : null;
+        const fromRect = lbShell.getBoundingClientRect();
+
+        lbShell.style.transition = "transform 0.50s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease";
+        if (toRect && toRect.width > 0 && fromRect.width > 0) {
+          const dx = (toRect.left + toRect.width * 0.5) - (fromRect.left + fromRect.width * 0.5);
+          const dy = (toRect.top + toRect.height * 0.5) - (fromRect.top + fromRect.height * 0.5);
+          const scale = Math.max(0.26, Math.min(0.8, toRect.width / fromRect.width));
+          lbShell.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
+          lbShell.style.opacity = "0";
+        } else {
+          lbShell.style.transform = "translate3d(0, 32px, 0) scale(0.88)";
+          lbShell.style.opacity = "0";
+        }
+        lb.classList.remove("open");
+      }
+
+      document.getElementById("lb-close").addEventListener("click", closeLightbox);
+      lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
+      document.getElementById("lb-prev").addEventListener("click", () => populateLightbox(lbIdx - 1, true));
+      document.getElementById("lb-next").addEventListener("click", () => populateLightbox(lbIdx + 1, true));
+
+      /* Свайп влево/вправо (перелистывание) + свайп вниз (нативное сворачивание) */
       {
         const stage = document.getElementById("lb-stage");
-        let startX = 0;
-        stage.addEventListener("touchstart", e => { if (e.touches[0]) startX = e.touches[0].clientX; }, { passive: true });
+        let sx = 0, sy = 0, swipingDown = false;
+        stage.addEventListener("touchstart", e => {
+          if (!e.touches[0]) return;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          swipingDown = false;
+        }, { passive: true });
+
+        stage.addEventListener("touchmove", e => {
+          if (!e.touches[0]) return;
+          const dx = e.touches[0].clientX - sx;
+          const dy = e.touches[0].clientY - sy;
+          if (dy > 14 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+            swipingDown = true;
+            lbShell.style.transition = "none";
+            const sc = Math.max(0.76, 1 - dy / 900);
+            lbShell.style.transform = `translate3d(${(dx * 0.25).toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+          }
+        }, { passive: true });
+
         stage.addEventListener("touchend", e => {
           if (!e.changedTouches[0]) return;
-          const dx = e.changedTouches[0].clientX - startX;
-          if (Math.abs(dx) > 45) openLightbox(dx < 0 ? lbIdx + 1 : lbIdx - 1);
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          if (swipingDown) {
+            if (dy > 95) {
+              closeLightbox();
+            } else {
+              lbShell.style.transition = "transform 0.46s cubic-bezier(0.22, 1, 0.36, 1)";
+              lbShell.style.transform = "translate3d(0, 0, 0) scale(1)";
+            }
+          } else if (Math.abs(dx) > 45) {
+            populateLightbox(dx < 0 ? lbIdx + 1 : lbIdx - 1, true);
+          }
         }, { passive: true });
       }
 
+      /* 11. Кнопки сортировки, колонок и загрузки JPG */
       const sortOrder = ["date_desc", "date_asc", "size_desc"];
       const sortNames = { date_desc: "Дата ↓", date_asc: "Дата ↑", size_desc: "Вес ↓" };
       document.getElementById("btn-sort").addEventListener("click", () => {
         sortMode = sortOrder[(sortOrder.indexOf(sortMode) + 1) % sortOrder.length];
-        sortLabel.textContent = sortNames[sortMode];
-        render();
+        setPixelText(sortLabel, sortNames[sortMode]);
+        render(true);
       });
 
       document.getElementById("btn-cols").addEventListener("click", () => {
         oneCol = !oneCol;
-        colsLabel.textContent = oneCol ? "1 кол." : "2 кол.";
-        render();
+        setPixelText(colsLabel, oneCol ? "1 кол." : "2 кол.");
+        render(true);
       });
 
       document.getElementById("btn-add-jpg").addEventListener("click", () => jpgInput.click());
@@ -1448,7 +1859,7 @@
         }
 
         activeSeries = "ALL";
-        render();
+        render(true);
         jpgInput.value = "";
       });
 
@@ -1459,16 +1870,19 @@
           const data = await res.json();
           if (Array.isArray(data?.items) && data.items.length) {
             items = data.items;
-            render();
+            render(true);
           }
         } catch {}
       })();
 
-      render();
+      /* Инициализация */
+      render(false);
+      requestAnimationFrame(() => moveDockLiquid(dockBtns[0], false));
+      window.__triggerGlitch = triggerDimensionalGlitch;
     })();
   </script>
 
-  <!-- Стабильные Скрепка и кот на траве -->
+  <!-- Кликабельные и стабильные Скрепка и кот на траве (100% без звуков) -->
   <script type="module">
     try {
       const { initAgent } = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/index.mjs");
@@ -1476,6 +1890,11 @@
 
       const clippyHost = document.getElementById("anchor-clippy");
       const catHost = document.getElementById("anchor-cat");
+      const tagClippy = document.getElementById("tag-clippy");
+      const tagCat = document.getElementById("tag-cat");
+
+      const clippyNotes = ["0x42", "???", "raw.jpg", "click!", "aero", "hi"];
+      const catNotes = ["meow", "...", "0_0", "404", "purr"];
 
       function lockSprite(node, host) {
         if (!node || !host) return;
@@ -1488,10 +1907,11 @@
         node.style.setProperty("display", "block", "important");
         node.style.setProperty("visibility", "visible", "important");
         node.style.setProperty("opacity", "1", "important");
-        node.style.setProperty("pointer-events", "none", "important");
+        node.style.setProperty("pointer-events", "auto", "important");
+        node.style.setProperty("cursor", "pointer", "important");
       }
 
-      async function mountStableAgent(agentDef, host, preferredList, intervalMs) {
+      async function mountInteractiveAgent(agentDef, host, tagEl, notes, preferredList, intervalMs) {
         if (!agentDef || !host) return;
         const before = new Set(document.querySelectorAll(".clippy"));
         const agent = await initAgent(agentDef);
@@ -1515,30 +1935,62 @@
         const safe = preferredList.filter(name => all.includes(name));
         const pool = safe.length ? safe : all.filter(name => !/Hide|Goodbye|SendMail|Save|Print|EmptyTrash/i.test(name));
 
+        let tagTimer = null;
+        const playReaction = e => {
+          if (e) e.stopPropagation();
+          host.classList.remove("agent-hop");
+          void host.offsetWidth;
+          host.classList.add("agent-hop");
+          setTimeout(() => host.classList.remove("agent-hop"), 440);
+
+          if (pool.length) {
+            try {
+              const pick = pool[Math.floor(Math.random() * pool.length)];
+              agent.play(pick, 4000);
+            } catch {}
+          }
+
+          if (tagEl && notes.length) {
+            tagEl.textContent = notes[Math.floor(Math.random() * notes.length)];
+            tagEl.classList.add("show");
+            clearTimeout(tagTimer);
+            tagTimer = setTimeout(() => tagEl.classList.remove("show"), 1400);
+          }
+
+          if (window.__triggerGlitch && Math.random() < 0.4) {
+            window.__triggerGlitch(host, false);
+          }
+        };
+
+        host.addEventListener("click", playReaction);
+
         if (pool.length) {
           setInterval(() => {
             if (document.hidden) return;
             try {
-              const next = pool[Math.floor(Math.random() * pool.length)];
-              agent.play(next, 4500);
+              agent.play(pool[Math.floor(Math.random() * pool.length)], 4500);
             } catch {}
           }, intervalMs);
         }
       }
 
-      await mountStableAgent(
+      await mountInteractiveAgent(
         agents.Clippy,
         clippyHost,
-        ["IdleEyeBrowRaise", "IdleFingerTap", "IdleHeadScratch", "IdleSideToSide", "LookLeft", "LookRight", "LookUp", "Wave", "Thinking"],
-        6400
+        tagClippy,
+        clippyNotes,
+        ["Wave", "GetAttention", "Alert", "IdleEyeBrowRaise", "IdleFingerTap", "IdleHeadScratch", "LookLeft", "LookRight", "Thinking"],
+        7400
       );
 
       if (agents.Links) {
-        await mountStableAgent(
+        await mountInteractiveAgent(
           agents.Links,
           catHost,
-          ["Idle1_1", "Idle1_2", "Idle1_3", "Idle1_4", "LookLeft", "LookRight", "LookUp", "LookDown", "Alert", "Wave"],
-          7600
+          tagCat,
+          catNotes,
+          ["Wave", "Alert", "Idle1_1", "Idle1_2", "Idle1_3", "LookLeft", "LookRight", "LookUp"],
+          8600
         );
       }
     } catch {}
