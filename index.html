@@ -3,18 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Desktop</title>
-  <meta name="theme-color" content="#0d5db8" />
-  <link rel="stylesheet" href="https://unpkg.com/7.css" />
+  <title>Photo Archive</title>
+  <meta name="theme-color" content="#1e88e5" />
   <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js" defer></script>
   <style>
     :root {
-      --glass-tint: #2b8cf0;
-      --glass-tint-rgb: 43, 140, 240;
-      --glass-alpha: 0.42;
-      --glass-blur: 16px;
-      --taskbar-h: 46px;
-      --font-win: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-aero: "Segoe UI", "Lucida Grande", "Frutiger", Verdana, -apple-system, BlinkMacSystemFont, sans-serif;
+      --ink: #0e243d;
+      --ink-soft: #436280;
+      --blue-border: rgba(16, 74, 146, 0.42);
+      --glass-rim: rgba(255, 255, 255, 0.78);
     }
 
     * {
@@ -26,1537 +24,860 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: #09418a;
-      font-family: var(--font-win);
-      user-select: none;
+      min-height: 100dvh;
+      background: #1778d6;
+      color: var(--ink);
+      font-family: var(--font-aero);
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= КОРОТКИЙ ЭКРАН ВХОДА WINDOWS 7 ================= */
-    #boot-overlay {
+    /* ================= КОРОТКАЯ СТЕКЛЯННАЯ ЗАГРУЗКА ================= */
+    #boot {
       position: fixed;
       inset: 0;
-      z-index: 250;
+      z-index: 200;
       display: grid;
       place-items: center;
-      background:
-        radial-gradient(ellipse 75% 65% at 50% 42%, #3ca8ff 0%, #1060c8 48%, #072d6e 100%);
-      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-      cursor: pointer;
+      padding: 20px;
+      background-color: #1a82e8;
+      background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Frutiger_Aero_Composite.jpg?width=1400");
+      background-size: cover;
+      background-position: center;
+      transition: opacity 0.42s ease, transform 0.42s ease;
     }
-    #boot-overlay.out {
+    #boot.out {
       opacity: 0;
-      transform: scale(1.04);
+      transform: scale(1.03);
       pointer-events: none;
     }
-    .boot-center {
+    .boot-glass {
+      width: min(82vw, 270px);
+      padding: 18px 18px 16px;
+      border-radius: 16px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
-      color: #fff;
-      text-shadow: 0 2px 12px rgba(0, 20, 64, 0.65);
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(224, 245, 255, 0.56) 50%, rgba(196, 234, 255, 0.64) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 18px 42px rgba(5, 48, 108, 0.38),
+        inset 0 1px 0 #ffffff;
+      backdrop-filter: blur(18px) saturate(1.5);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
     }
-    .boot-ring {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #c8f5ff;
-      border-right-color: #84ff3b;
-      animation: spinRing 0.85s linear infinite;
-      box-shadow: 0 0 24px rgba(110, 224, 255, 0.55);
+    .boot-globe {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 12px rgba(8, 62, 130, 0.35));
     }
-    @keyframes spinRing {
-      to { transform: rotate(360deg); }
+    .boot-track {
+      width: 100%;
+      height: 14px;
+      padding: 2px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #cde2f4 0%, #f5fbff 100%);
+      border: 1px solid #6b9bc7;
+      box-shadow: inset 0 1px 3px rgba(10, 48, 96, 0.25);
+      overflow: hidden;
     }
-    .boot-caption {
-      font-size: 16px;
-      font-weight: 300;
-      letter-spacing: 0.04em;
+    .boot-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #dcfb88 0%, #7de218 49%, #51be00 50%, #99f536 100%);
+      box-shadow: 0 0 8px rgba(114, 224, 20, 0.65);
+      transition: width 0.14s ease-out;
+    }
+    .boot-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #124075;
+      letter-spacing: 0.02em;
     }
 
-    /* ================= ЖИВЫЕ ОБОИ РАБОЧЕГО СТОЛА (БЕЗ БЕЛЫХ ЩЕЛЕЙ) ================= */
-    #desktop-bg {
+    /* ================= РЕАЛЬНЫЕ ФИКСИРОВАННЫЕ ОБОИ FRUTIGER AERO ================= */
+    #wallpaper {
       position: fixed;
       inset: 0;
       z-index: 0;
-      overflow: hidden;
-      background: #0a4ea8;
-      transition: background 0.5s ease;
-    }
-
-    /* Классическая Windows 7 Aurora / Harmony палитра */
-    .wp-layer {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.6s ease;
-      pointer-events: none;
-    }
-    .wp-layer.active {
-      opacity: 1;
-    }
-
-    #wp-aurora {
-      background:
-        radial-gradient(ellipse 95% 60% at 15% 15%, rgba(164, 238, 255, 0.85) 0%, transparent 56%),
-        radial-gradient(ellipse 85% 65% at 88% 24%, rgba(56, 214, 255, 0.72) 0%, transparent 60%),
-        radial-gradient(ellipse 90% 58% at 50% 94%, rgba(132, 238, 54, 0.68) 0%, rgba(34, 152, 82, 0.48) 38%, transparent 72%),
-        linear-gradient(168deg, #0c5bc7 0%, #1994e8 42%, #44d2e8 68%, #1065a8 100%);
-    }
-    #wp-aurora::before {
-      content: "";
-      position: absolute;
-      inset: -25%;
-      background:
-        radial-gradient(ellipse 65% 22% at 45% 42%, rgba(255, 255, 255, 0.42), transparent 72%),
-        radial-gradient(ellipse 75% 18% at 62% 58%, rgba(180, 255, 130, 0.34), transparent 74%),
-        radial-gradient(ellipse 60% 20% at 32% 68%, rgba(110, 240, 255, 0.36), transparent 70%);
-      transform: rotate(-14deg);
-      filter: blur(22px);
-      animation: auroraDrift 18s ease-in-out infinite alternate;
-    }
-    @keyframes auroraDrift {
-      0% { transform: rotate(-14deg) translate3d(-3%, -2%, 0) scale(1); }
-      100% { transform: rotate(-11deg) translate3d(3%, 2%, 0) scale(1.06); }
-    }
-
-    #wp-meadow {
-      background:
-        radial-gradient(ellipse 70% 44% at 80% 16%, rgba(255, 255, 255, 0.82), transparent 62%),
-        radial-gradient(ellipse 90% 50% at 24% 26%, rgba(190, 238, 255, 0.7), transparent 66%),
-        linear-gradient(180deg, #1b82f2 0%, #63c2ff 46%, #d2f2ff 64%, #7de026 67%, #3ba610 86%, #1f6b0a 100%);
-    }
-    #wp-meadow::after {
-      content: "";
-      position: absolute;
-      inset: 0;
+      background-color: #1f86e8;
       background-image:
-        radial-gradient(ellipse 130% 42% at 50% 96%, rgba(154, 245, 58, 0.72) 0%, transparent 62%),
-        linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-      background-size: 100% 100%, 30px 30px, 30px 30px;
+        url("assets/bg.jpg"),
+        url("https://commons.wikimedia.org/wiki/Special:FilePath/Frutiger_Aero_Composite.jpg?width=1400");
+      background-size: cover;
+      background-position: center;
+      pointer-events: none;
+      transition: background-image 0.35s ease;
     }
 
-    #wp-aqua {
-      background:
-        radial-gradient(ellipse 80% 55% at 30% 18%, rgba(164, 255, 248, 0.72), transparent 62%),
-        radial-gradient(ellipse 75% 60% at 78% 76%, rgba(42, 235, 198, 0.56), transparent 66%),
-        linear-gradient(175deg, #034e7b 0%, #098ab8 44%, #18c7d4 76%, #055278 100%);
+    /* ================= ОСНОВНОЙ МОБИЛЬНЫЙ ПОРТАЛ (ВНЕШНЯЯ AERO-РАМКА) ================= */
+    .page-wrap {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: max(10px, env(safe-area-inset-top)) 10px max(24px, env(safe-area-inset-bottom));
     }
-    #wp-aqua::before {
+
+    .aero-frame {
+      padding: 7px;
+      border-radius: 16px;
+      background: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(195, 236, 255, 0.34) 48%,
+        rgba(145, 214, 255, 0.30) 52%,
+        rgba(235, 250, 255, 0.48) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow:
+        0 18px 46px rgba(6, 48, 102, 0.34),
+        0 1px 3px rgba(6, 48, 102, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 2px rgba(20, 110, 200, 0.22);
+      backdrop-filter: blur(16px) saturate(1.55);
+      -webkit-backdrop-filter: blur(16px) saturate(1.55);
+    }
+
+    .aero-inner {
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid rgba(20, 86, 158, 0.45);
+      background: rgba(246, 252, 255, 0.88);
+      box-shadow: inset 0 1px 0 #ffffff;
+    }
+
+    /* ================= ВЕРХНИЙ ГЛЯНЦЕВЫЙ БАННЕР ПРОФИЛЯ (WEB 2.0 HEADER) ================= */
+    .hero-banner {
+      position: relative;
+      padding: 18px 14px 16px;
+      background-color: #1c85e8;
+      background-image:
+        url("assets/hero.jpg"),
+        url("https://commons.wikimedia.org/wiki/Special:FilePath/HD_Wallpapers_Sky_And_Way_Of_Paradise_1.jpg?width=1200");
+      background-size: cover;
+      background-position: center 42%;
+      overflow: hidden;
+      border-bottom: 1px solid #0e5ca8;
+    }
+    /* Классический изогнутый верхний стеклянный блик Web 2.0 */
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      top: 0;
+      height: 52%;
+      border-radius: 0 0 50% 50% / 0 0 26px 26px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.12) 100%);
+      pointer-events: none;
+    }
+    .hero-banner::after {
       content: "";
       position: absolute;
       inset: 0;
-      background:
-        repeating-linear-gradient(122deg, rgba(255, 255, 255, 0.09) 0 2px, transparent 2px 32px),
-        radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.24), transparent 44%);
-      mix-blend-mode: overlay;
-    }
-
-    #wp-custom {
-      background-size: cover;
-      background-position: center;
-      background-color: #0b4a9e;
-    }
-
-    /* Слой фото-обоев с Wikimedia (дневное небо) */
-    #wp-skyphoto {
-      background-size: cover;
-      background-position: center;
-      background-color: #2185f2;
-    }
-
-    /* ================= РАБОЧИЙ СТОЛ: ЯРЛЫКИ И ГАДЖЕТ ЧАСОВ ================= */
-    #desktop-area {
-      position: fixed;
-      inset: 0 0 var(--taskbar-h) 0;
-      z-index: 2;
-      overflow: hidden;
-    }
-
-    .desktop-icons {
-      position: absolute;
-      top: max(12px, env(safe-area-inset-top));
-      left: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 3;
-    }
-
-    .os-icon {
-      width: 74px;
-      padding: 6px 4px;
-      border-radius: 5px;
-      border: 1px solid transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      text-align: center;
-      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
-    }
-    .os-icon:active, .os-icon.selected {
-      background: linear-gradient(180deg, rgba(188, 232, 255, 0.42), rgba(112, 192, 255, 0.28));
-      border-color: rgba(255, 255, 255, 0.72);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 8px rgba(0, 26, 72, 0.25);
-    }
-    .os-icon:active {
-      transform: scale(0.95);
-    }
-    .os-icon svg {
-      width: 38px;
-      height: 38px;
-      filter: drop-shadow(0 3px 5px rgba(0, 22, 64, 0.45));
-    }
-    .os-icon span {
-      font-size: 11px;
-      line-height: 1.18;
-      color: #ffffff;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.88), 0 0 6px rgba(0, 0, 0, 0.65);
-      word-break: break-word;
-    }
-
-    /* Перетаскиваемый гаджет часов Windows 7 */
-    #clock-gadget {
-      position: absolute;
-      top: max(14px, env(safe-area-inset-top));
-      right: 14px;
-      width: 104px;
-      height: 104px;
-      z-index: 4;
-      cursor: grab;
-      touch-action: none;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.72) 0%, rgba(215, 242, 255, 0.28) 48%, rgba(16, 62, 128, 0.36) 100%);
-      border: 2px solid rgba(255, 255, 255, 0.8);
-      box-shadow:
-        0 10px 26px rgba(0, 24, 68, 0.38),
-        inset 0 2px 3px rgba(255, 255, 255, 0.95),
-        inset 0 -4px 10px rgba(0, 38, 96, 0.35);
-      backdrop-filter: blur(12px) saturate(1.5);
-      -webkit-backdrop-filter: blur(12px) saturate(1.5);
-      display: grid;
-      place-items: center;
-    }
-    #clock-gadget:active {
-      cursor: grabbing;
-    }
-    #clock-svg {
-      width: 92px;
-      height: 92px;
+      background: linear-gradient(180deg, rgba(8, 52, 114, 0.14) 0%, rgba(6, 44, 98, 0.48) 100%);
       pointer-events: none;
     }
 
-    /* ================= НАСТОЯЩИЕ AERO GLASS ОКНА (7.CSS + РЕАЛЬНЫЙ BLUR) ================= */
-    #windows-layer {
-      position: fixed;
-      inset: 0 0 var(--taskbar-h) 0;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .os-win {
-      position: absolute;
-      pointer-events: auto;
-      display: flex;
-      flex-direction: column;
-      --window-background-color: var(--glass-tint);
-      --w7-w-bg: var(--glass-tint);
-      background: rgba(var(--glass-tint-rgb), var(--glass-alpha)) !important;
-      backdrop-filter: blur(var(--glass-blur)) saturate(1.65) brightness(1.06);
-      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.65) brightness(1.06);
-      box-shadow:
-        0 18px 46px rgba(0, 18, 52, 0.42),
-        0 0 0 1px rgba(255, 255, 255, 0.62) inset,
-        0 0 0 1px rgba(0, 26, 68, 0.45);
-      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), width 0.22s ease, height 0.22s ease;
-      max-width: 100vw;
-      max-height: calc(100dvh - var(--taskbar-h));
-    }
-    .os-win.dragging {
-      transition: none !important;
-      box-shadow:
-        0 26px 60px rgba(0, 14, 44, 0.52),
-        0 0 0 1px rgba(255, 255, 255, 0.85) inset,
-        0 0 0 1px rgba(0, 26, 68, 0.55);
-    }
-    .os-win:not(.active) {
-      opacity: 0.92;
-      box-shadow:
-        0 10px 26px rgba(0, 18, 52, 0.26),
-        0 0 0 1px rgba(255, 255, 255, 0.45) inset;
-    }
-    .os-win.minimized {
-      opacity: 0 !important;
-      transform: translate3d(0, 36px, 0) scale(0.86) !important;
-      pointer-events: none !important;
-    }
-    .os-win.closed {
-      display: none !important;
-    }
-    .os-win.maximized {
-      top: 0 !important;
-      left: 0 !important;
-      width: 100vw !important;
-      height: calc(100dvh - var(--taskbar-h)) !important;
-      border-radius: 0 !important;
-    }
-
-    .os-win > .title-bar {
-      touch-action: none;
-      cursor: grab;
-      flex-shrink: 0;
-      padding: 6px 8px 6px 10px;
-    }
-    .os-win > .title-bar:active {
-      cursor: grabbing;
-    }
-    .os-win > .title-bar .title-bar-text {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #0b192e;
-      text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 4px rgba(255, 255, 255, 0.95);
-    }
-
-    .os-win > .window-body {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      background: rgba(246, 251, 255, 0.90);
-      margin: 0 6px 6px;
-      border-radius: 3px;
-      padding: 12px;
-      color: #101c2e;
-      user-select: text;
-    }
-
-    .os-win > .status-bar {
-      flex-shrink: 0;
-      margin: 0 6px 6px;
-      background: rgba(236, 245, 254, 0.92);
-    }
-
-    /* ================= СОДЕРЖИМОЕ ОКНА «ПРОФИЛЬ» ================= */
-    .prof-top {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    /* Настоящая стеклянная рамка аватарки Windows 7 */
-    .win7-avatar-frame {
+    .hero-row {
       position: relative;
-      width: 82px;
-      height: 82px;
-      flex-shrink: 0;
-      padding: 5px;
-      border-radius: 8px;
-      cursor: pointer;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(168, 222, 255, 0.65) 50%, rgba(82, 162, 236, 0.65) 100%);
-      border: 1px solid rgba(40, 102, 174, 0.72);
-      box-shadow:
-        0 6px 16px rgba(10, 48, 104, 0.25),
-        inset 0 1px 1px #ffffff;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-    .win7-avatar-inner {
+
+    /* Стеклянная рамка фото профиля */
+    .pfp-frame {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      flex-shrink: 0;
+      padding: 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(164, 224, 255, 0.65) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 18px rgba(4, 34, 82, 0.42), inset 0 1px 0 #ffffff;
+    }
+    .pfp-inner {
+      position: relative;
       width: 100%;
       height: 100%;
-      border-radius: 4px;
+      border-radius: 8px;
       overflow: hidden;
-      background: linear-gradient(180deg, #b8e2ff, #6bb6f5);
-      display: grid;
-      place-items: center;
-      position: relative;
-      border: 1px solid rgba(0, 32, 84, 0.35);
+      background: radial-gradient(circle at 35% 30%, #e4f7ff, #6cc2fa 65%, #1d7de0 100%);
+      border: 1px solid rgba(12, 64, 134, 0.35);
     }
-    .win7-avatar-inner img {
-      position: absolute;
-      inset: 0;
+    .pfp-inner img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
-    .win7-avatar-inner::after {
+    .pfp-inner::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, transparent 48%);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.08) 44%, transparent 46%);
       pointer-events: none;
     }
-    .avatar-placeholder {
-      font-size: 10px;
-      font-weight: 600;
-      color: #0b3366;
-      text-align: center;
-      padding: 4px;
-    }
 
-    .prof-meta h2 {
+    .hero-info {
+      flex: 1;
+      min-width: 0;
+      color: #ffffff;
+    }
+    .hero-title {
       margin: 0 0 4px;
-      font-size: 19px;
-      font-weight: 600;
-      color: #0c2b59;
+      font-size: 23px;
+      font-weight: 700;
       letter-spacing: -0.02em;
+      line-height: 1.1;
+      text-shadow: 0 2px 8px rgba(3, 30, 74, 0.72), 0 1px 0 rgba(0, 0, 0, 0.35);
     }
-    .prof-meta p {
-      margin: 0;
+    .hero-sub {
+      margin: 0 0 9px;
       font-size: 12px;
-      line-height: 1.4;
-      color: #364e6e;
+      line-height: 1.35;
+      color: rgba(238, 250, 255, 0.94);
+      text-shadow: 0 1px 4px rgba(3, 30, 74, 0.65);
     }
-
-    .prof-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .prof-stat-box {
-      background: linear-gradient(180deg, #ffffff 0%, #ebf4fc 100%);
-      border: 1px solid #b8d0e8;
-      border-radius: 4px;
-      padding: 7px 6px;
-      text-align: center;
-    }
-    .prof-stat-box strong {
-      display: block;
-      font-size: 14px;
-      color: #0d4ea8;
-    }
-    .prof-stat-box span {
-      font-size: 10px;
-      color: #526c8a;
-    }
-
-    .prof-actions {
+    .hero-badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
+    }
+    .glass-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(18, 92, 178, 0.42) 50%, rgba(8, 62, 134, 0.56) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 6px rgba(4, 30, 74, 0.25);
+      text-shadow: 0 1px 2px rgba(0, 22, 58, 0.6);
+    }
+    .glass-stat.eco {
+      background: linear-gradient(180deg, rgba(218, 255, 132, 0.82) 0%, rgba(112, 212, 24, 0.78) 50%, rgba(72, 168, 6, 0.88) 100%);
+      color: #0b2d00;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
     }
 
-    /* ================= СОДЕРЖИМОЕ ОКНА «ФОТОАРХИВ» (WINDOWS 7 EXPLORER) ================= */
-    .exp-toolbar {
+    /* ================= ГЛЯНЦЕВАЯ AQUA-ПАНЕЛЬ УПРАВЛЕНИЯ ================= */
+    .aqua-bar {
+      padding: 9px 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid #c6d8ec;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: linear-gradient(180deg, #dff3ff 0%, #c0e6ff 49%, #a7d9fc 50%, #d2efff 100%);
+      border-bottom: 1px solid #82b5de;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
-    .exp-address {
-      flex: 1;
-      min-width: 140px;
-      background: #ffffff;
-      border: 1px solid #9ab6d4;
-      border-radius: 3px;
-      padding: 4px 8px;
-      font-size: 11.5px;
-      color: #163a68;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: inset 0 1px 2px rgba(0, 32, 76, 0.1);
-    }
-    .exp-btns {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
+    .aqua-bar::-webkit-scrollbar {
+      display: none;
     }
 
-    .exp-series-row {
+    /* Подлинная глянцевая Frutiger Aero кнопка */
+    .aero-btn {
+      position: relative;
+      appearance: none;
+      flex-shrink: 0;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: var(--font-aero);
+      font-size: 12px;
+      font-weight: 700;
+      color: #0e3564;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+      border: 1px solid #6b9cc7;
+      background: linear-gradient(180deg, #ffffff 0%, #e5f5ff 48%, #c7e6fb 50%, #e6f6ff 100%);
+      box-shadow:
+        0 2px 5px rgba(10, 62, 128, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -2px 4px rgba(108, 178, 236, 0.25);
+      transition: transform 0.1s ease, filter 0.14s ease;
+    }
+    .aero-btn:active {
+      transform: scale(0.96);
+      filter: brightness(0.96);
+    }
+    .aero-btn img {
+      width: 17px;
+      height: 17px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .aero-btn.blue {
+      color: #ffffff;
+      text-shadow: 0 -1px 1px rgba(6, 42, 102, 0.65);
+      border-color: #165bb0;
+      background: linear-gradient(180deg, #8ed5ff 0%, #3798f5 48%, #1673dc 50%, #48b4ff 100%);
+      box-shadow:
+        0 3px 8px rgba(16, 98, 200, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -2px 5px rgba(124, 232, 255, 0.45);
+    }
+    .aero-btn.green {
+      color: #103600;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+      border-color: #469c0a;
+      background: linear-gradient(180deg, #e2ff8f 0%, #98ef26 48%, #68ce08 50%, #a8ff3e 100%);
+      box-shadow:
+        0 3px 8px rgba(62, 160, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -2px 5px rgba(212, 255, 118, 0.55);
+    }
+
+    /* ================= ОСНОВНОЕ СОДЕРЖИМОЕ ГАЛЕРЕИ ================= */
+    .content-area {
+      padding: 12px 12px 16px;
       display: flex;
-      gap: 5px;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Вкладки серий / месяцев */
+    .series-strip {
+      display: flex;
+      gap: 6px;
       overflow-x: auto;
-      padding-bottom: 8px;
+      padding-bottom: 2px;
       scrollbar-width: none;
     }
-    .exp-series-row::-webkit-scrollbar { display: none; }
-
-    .exp-group-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .series-strip::-webkit-scrollbar {
+      display: none;
+    }
+    .series-pill {
+      appearance: none;
+      flex-shrink: 0;
+      height: 29px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-family: var(--font-aero);
       font-size: 11.5px;
-      font-weight: 700;
-      color: #154d96;
-      margin: 8px 0 6px;
-      padding-bottom: 3px;
-      border-bottom: 1px solid #cfe0f2;
+      font-weight: 600;
+      cursor: pointer;
+      color: #164880;
+      border: 1px solid #96bee2;
+      background: linear-gradient(180deg, #ffffff 0%, #e7f4ff 100%);
+      box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(12, 64, 128, 0.1);
+    }
+    .series-pill.active {
+      color: #ffffff;
+      border-color: #145db4;
+      background: linear-gradient(180deg, #74c9ff 0%, #2486ec 49%, #126ad2 50%, #3aa6fc 100%);
+      text-shadow: 0 -1px 1px rgba(6, 40, 96, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 2px 6px rgba(18, 102, 204, 0.3);
     }
 
-    .exp-grid {
+    /* Группы кадров с глянцевой шапкой */
+    .groups-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .group-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .group-bar {
+      padding: 6px 11px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, #f3fbff 0%, #d8efff 49%, #c4e6fe 50%, #dff4ff 100%);
+      border: 1px solid #8ebce2;
+      box-shadow: inset 0 1px 0 #ffffff, 0 2px 4px rgba(12, 66, 128, 0.08);
+    }
+    .group-bar strong {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0e3b72;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .group-bar span {
+      font-size: 11px;
+      font-weight: 600;
+      color: #366494;
+    }
+
+    .photo-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 10px;
     }
-    .exp-grid.list-mode {
+    .photo-grid.one-col {
       grid-template-columns: 1fr;
     }
 
-    .exp-card {
-      background: linear-gradient(180deg, #ffffff 0%, #f1f7fd 100%);
-      border: 1px solid #bfd4ea;
-      border-radius: 4px;
-      padding: 5px;
+    /* Стеклянная карточка фотокарточки */
+    .photo-card {
+      border-radius: 10px;
+      padding: 6px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      gap: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #eff8ff 100%);
+      border: 1px solid #9cc2e4;
+      box-shadow:
+        0 4px 12px rgba(12, 68, 134, 0.12),
+        inset 0 1px 0 #ffffff;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
-    .exp-card:active {
-      border-color: #3692f2;
-      box-shadow: 0 0 0 2px rgba(54, 146, 242, 0.25);
+    .photo-card:active {
+      transform: scale(0.975);
+      border-color: #2c8ff0;
+      box-shadow: 0 2px 6px rgba(18, 108, 212, 0.22);
     }
-    .exp-grid.list-mode .exp-card {
-      flex-direction: row;
-      align-items: center;
-      gap: 10px;
-    }
-    .exp-thumb {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      border-radius: 2px;
-      overflow: hidden;
-      background: #dceaf7;
-      border: 1px solid #aec6df;
+    .photo-thumb {
       position: relative;
-      flex-shrink: 0;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #dceefa;
+      border: 1px solid #a8cbe8;
     }
-    .exp-grid.list-mode .exp-thumb {
-      width: 60px;
-      height: 46px;
-      aspect-ratio: auto;
+    .photo-grid.one-col .photo-thumb {
+      aspect-ratio: 3 / 2;
     }
-    .exp-thumb img {
+    .photo-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-    .exp-mb {
+    .mb-pill {
       position: absolute;
-      right: 4px;
-      bottom: 4px;
-      background: rgba(10, 34, 72, 0.78);
-      color: #e8f5ff;
-      font-size: 9px;
-      padding: 1px 4px;
-      border-radius: 2px;
-    }
-    .exp-meta {
-      min-width: 0;
-      flex: 1;
-    }
-    .exp-name {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #102440;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .exp-exif {
+      right: 6px;
+      bottom: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
       font-size: 10px;
-      color: #546e8c;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 1px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(180deg, rgba(64, 164, 255, 0.88) 0%, rgba(14, 92, 188, 0.9) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 2px 5px rgba(0, 24, 64, 0.35);
+      text-shadow: 0 1px 1px rgba(0, 20, 56, 0.6);
     }
 
-    .exp-empty {
-      padding: 22px 12px;
+    .photo-meta {
+      padding: 0 2px 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .photo-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .photo-exif {
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Чистое стартовое состояние до подключения gallery.json */
+    .empty-card {
+      border-radius: 12px;
+      padding: 24px 16px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      color: #3a5678;
-      font-size: 12px;
+      gap: 11px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(232, 246, 255, 0.88) 100%);
+      border: 1px solid #9cc2e4;
+      box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px rgba(10, 62, 128, 0.08);
     }
-
-    /* ================= СОДЕРЖИМОЕ ОКНА «ПРОСМОТР ФОТО» ================= */
-    .viewer-stage {
-      width: 100%;
-      min-height: 190px;
-      max-height: 44dvh;
-      background: #0d1a2d;
-      border: 1px solid #96b4d2;
-      border-radius: 3px;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      margin-bottom: 10px;
-      touch-action: pan-y;
-    }
-    .viewer-stage img {
-      width: 100%;
-      max-height: 44dvh;
+    .empty-card img {
+      width: 48px;
+      height: 48px;
       object-fit: contain;
-      display: block;
+      filter: drop-shadow(0 4px 8px rgba(12, 68, 134, 0.2));
     }
-    .viewer-exif {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      background: #ffffff;
-      border: 1px solid #c2d6eb;
-      border-radius: 3px;
-      padding: 8px;
-      font-size: 11px;
-      margin-bottom: 10px;
-    }
-    .viewer-exif b {
-      display: block;
-      font-size: 9.5px;
-      color: #506c8c;
-      text-transform: uppercase;
-    }
-    .viewer-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .viewer-controls a { text-decoration: none; }
-
-    /* ================= СОДЕРЖИМОЕ ОКНА «ПЕРСОНАЛИЗАЦИЯ» ================= */
-    .pers-section {
-      margin-bottom: 12px;
-    }
-    .pers-section:last-child { margin-bottom: 0; }
-    .pers-label {
-      font-size: 11.5px;
+    .empty-card h3 {
+      margin: 0;
+      font-size: 15px;
       font-weight: 700;
-      color: #164482;
-      margin-bottom: 7px;
+      color: #0d3668;
     }
-    .swatch-row {
+    .empty-card p {
+      margin: 0;
+      max-width: 310px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+
+    /* Нижняя информационная полоса внутри портала */
+    .portal-footer {
+      padding: 9px 12px;
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-    }
-    .aero-swatch {
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
-      border: 1.5px solid rgba(10, 32, 68, 0.45);
-      cursor: pointer;
-      position: relative;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.88), 0 3px 8px rgba(0, 22, 62, 0.2);
-    }
-    .aero-swatch::before {
-      content: "";
-      position: absolute;
-      inset: 1px 1px 50% 1px;
-      border-radius: 4px 4px 0 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.1));
-    }
-    .aero-swatch.active {
-      outline: 2px solid #0d62d6;
-      outline-offset: 2px;
-    }
-    .wp-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-    }
-    .wp-card {
-      height: 52px;
-      border-radius: 5px;
-      border: 1.5px solid #9ab6d4;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-end;
-      padding: 5px 7px;
-      color: #fff;
       font-size: 11px;
-      font-weight: 600;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-      background-size: cover;
-      background-position: center;
+      color: #2f5b8a;
+      background: linear-gradient(180deg, #e2f3ff 0%, #cde9fe 100%);
+      border-top: 1px solid #9bc4e6;
     }
-    .wp-card.active {
-      border-color: #0d62d6;
-      box-shadow: 0 0 0 2px rgba(13, 98, 214, 0.35);
-    }
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 11.5px;
-    }
-    .slider-row input[type="range"] {
-      flex: 1;
-    }
-
-    /* ================= ПАНЕЛЬ ЗАДАЧ WINDOWS 7 AERO GLASS + ORB ================= */
-    #taskbar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: var(--taskbar-h);
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 0 0 0 6px;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.38) 0%,
-        rgba(var(--glass-tint-rgb), 0.56) 6%,
-        rgba(8, 28, 60, 0.68) 52%,
-        rgba(var(--glass-tint-rgb), 0.58) 100%
-      );
-      border-top: 1px solid rgba(255, 255, 255, 0.62);
-      box-shadow: 0 -4px 18px rgba(0, 14, 42, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      backdrop-filter: blur(20px) saturate(1.8);
-      -webkit-backdrop-filter: blur(20px) saturate(1.8);
-    }
-
-    /* Глянцевая сфера Пуск (Windows 7 Orb) */
-    #start-orb {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      cursor: pointer;
-      position: relative;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      background:
-        radial-gradient(circle at 50% 82%, #74e8ff 0%, rgba(44, 152, 255, 0.2) 48%, transparent 70%),
-        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.85) 0%, rgba(82, 178, 255, 0.72) 44%, #0b469c 85%, #062862 100%);
-      box-shadow:
-        0 0 14px rgba(102, 214, 255, 0.72),
-        inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
-      transition: transform 0.12s ease, box-shadow 0.15s ease;
-    }
-    #start-orb:active, #start-orb.open {
-      transform: scale(0.93);
-      box-shadow: 0 0 20px rgba(152, 240, 255, 0.95), inset 0 1px 3px #fff;
-    }
-    .orb-flag {
-      display: grid;
-      grid-template-columns: 7px 7px;
-      gap: 2px;
-      transform: skewX(-6deg);
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
-    }
-    .orb-flag i { display: block; height: 7px; border-radius: 1px; }
-    .orb-flag i:nth-child(1) { background: linear-gradient(135deg, #ff6c4a, #e82c12); }
-    .orb-flag i:nth-child(2) { background: linear-gradient(135deg, #a6f232, #5ab80a); }
-    .orb-flag i:nth-child(3) { background: linear-gradient(135deg, #58c4ff, #1478eb); }
-    .orb-flag i:nth-child(4) { background: linear-gradient(135deg, #ffe95c, #f2b40a); }
-
-    .taskbar-items {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 0 2px;
-    }
-    .taskbar-items::-webkit-scrollbar { display: none; }
-
-    .tb-item {
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 4px;
+    .footer-left {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      flex-shrink: 0;
-      cursor: pointer;
-      color: #ffffff;
-      font-size: 11.5px;
-      font-weight: 500;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0.12) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
-      transition: background 0.14s ease, border-color 0.14s ease;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .tb-item.focused {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(164, 224, 255, 0.36) 50%, rgba(120, 206, 255, 0.45) 100%);
-      border-color: rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 12px rgba(132, 222, 255, 0.55), inset 0 1px 0 #fff;
-    }
-
-    .tb-tray {
-      display: flex;
-      align-items: center;
-      height: 100%;
+    .footer-left img {
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
     }
-    .tb-clock {
-      padding: 0 8px;
-      color: #fff;
-      font-size: 11px;
-      text-align: center;
-      line-height: 1.15;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-    }
-    .tb-peek {
-      width: 14px;
-      height: 100%;
-      cursor: pointer;
-      border-left: 1px solid rgba(255, 255, 255, 0.52);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08));
-    }
-    .tb-peek:active {
-      background: rgba(255, 255, 255, 0.52);
-    }
 
-    /* ================= СТЕКЛЯННОЕ МЕНЮ «ПУСК» WINDOWS 7 ================= */
-    #start-menu {
+    /* ================= СТЕКЛЯННЫЙ ПРОСМОТРЩИК ФОТО (AERO LIGHTBOX) ================= */
+    #lightbox {
       position: fixed;
-      left: 6px;
-      bottom: calc(var(--taskbar-h) + 6px);
-      width: min(88vw, 290px);
-      z-index: 95;
-      border-radius: 10px;
-      padding: 8px;
+      inset: 0;
+      z-index: 160;
       display: none;
-      background: rgba(var(--glass-tint-rgb), 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      box-shadow: 0 18px 44px rgba(0, 14, 42, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(22px) saturate(1.7);
-      -webkit-backdrop-filter: blur(22px) saturate(1.7);
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(8, 36, 76, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
-    #start-menu.open {
-      display: grid;
-      grid-template-columns: 1.25fr 0.9fr;
-      gap: 8px;
-    }
-    .sm-left {
-      background: rgba(255, 255, 255, 0.94);
-      border-radius: 6px;
-      border: 1px solid rgba(16, 44, 88, 0.35);
-      padding: 6px;
+    #lightbox.open {
       display: flex;
-      flex-direction: column;
-      gap: 3px;
     }
-    .sm-item {
-      padding: 8px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 500;
-      color: #10203a;
+    .lb-frame {
+      width: 100%;
+      max-width: 480px;
+      padding: 6px;
+      border-radius: 15px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.66) 0%, rgba(164, 224, 255, 0.44) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 22px 54px rgba(2, 22, 58, 0.52), inset 0 1px 0 #ffffff;
+      backdrop-filter: blur(18px) saturate(1.6);
+      -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    }
+    .lb-inner {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(16, 72, 140, 0.48);
+      background: #f5fbff;
+    }
+    .lb-head {
+      padding: 8px 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-    .sm-item:active {
-      background: linear-gradient(180deg, #e4f3ff, #c5e3ff);
-      outline: 1px solid #7ab6eb;
-    }
-    .sm-right {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 4px 2px;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, #74cbff 0%, #2486eb 49%, #126ad2 50%, #3ca6fc 100%);
+      border-bottom: 1px solid #0e54a4;
       color: #ffffff;
     }
-    .sm-link {
-      padding: 7px 8px;
-      border-radius: 4px;
-      font-size: 11.5px;
-      cursor: pointer;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+    .lb-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(0, 24, 68, 0.65);
     }
-    .sm-link:active {
-      background: rgba(255, 255, 255, 0.24);
+    .lb-close {
+      appearance: none;
+      width: 28px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(120, 12, 24, 0.65);
+      background: linear-gradient(180deg, #ffa0aa 0%, #e53548 49%, #c4182c 50%, #ec4b5c 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+
+    .lb-stage {
+      width: 100%;
+      max-height: 52dvh;
+      background: #0d1d34;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    .lb-stage img {
+      width: 100%;
+      max-height: 52dvh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lb-exif {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 10px 12px;
+      background: #edf6ff;
+      border-top: 1px solid #b5d4ef;
+      border-bottom: 1px solid #b5d4ef;
+      font-size: 11.5px;
+    }
+    .lb-exif b {
+      display: block;
+      font-size: 9.5px;
+      color: #4a6f96;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 1px;
+    }
+
+    .lb-foot {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, #f8fcff 0%, #e2f2ff 100%);
+    }
+    .lb-foot a {
+      text-decoration: none;
     }
   </style>
 </head>
 <body>
 
-  <!-- Вход Windows 7 -->
-  <div id="boot-overlay">
-    <div class="boot-center">
-      <div class="boot-ring"></div>
-      <div class="boot-caption">Добро пожаловать</div>
+  <!-- Короткая загрузка с настоящим глобусом Wikimedia -->
+  <div id="boot">
+    <div class="boot-glass" id="boot-card">
+      <img class="boot-globe" src="https://commons.wikimedia.org/wiki/Special:FilePath/A_simple_globe.png?width=160" alt="" />
+      <div class="boot-track"><div class="boot-fill" id="boot-fill"></div></div>
+      <div class="boot-label" id="boot-label">Загрузка архива...</div>
     </div>
   </div>
 
-  <!-- Скрытые инпуты для локальных тестов (EXIF JPG, аватар, обои) -->
-  <input type="file" id="input-exif-jpg" accept="image/jpeg,image/webp,image/png" multiple hidden />
-  <input type="file" id="input-avatar" accept="image/*" hidden />
-  <input type="file" id="input-wallpaper" accept="image/*" hidden />
+  <!-- Фиксированные реальные обои Frutiger Aero -->
+  <div id="wallpaper" aria-hidden="true"></div>
 
-  <!-- Обои рабочего стола -->
-  <div id="desktop-bg" aria-hidden="true">
-    <div class="wp-layer active" id="wp-aurora"></div>
-    <div class="wp-layer" id="wp-meadow"></div>
-    <div class="wp-layer" id="wp-aqua"></div>
-    <div class="wp-layer" id="wp-skyphoto"></div>
-    <div class="wp-layer" id="wp-custom"></div>
-  </div>
+  <!-- Скрытые инпуты для локального теста JPG и примерки фото профиля -->
+  <input type="file" id="input-jpg" accept="image/jpeg,image/webp,image/png" multiple hidden />
+  <input type="file" id="input-pfp" accept="image/*" hidden />
 
-  <!-- Рабочий стол: ярлыки и перетаскиваемый гаджет часов -->
-  <div id="desktop-area">
-    <div class="desktop-icons">
-      <div class="os-icon" role="button" tabindex="0" data-open="win-profile">
-        <svg viewBox="0 0 40 40">
-          <defs>
-            <linearGradient id="icBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9be0ff"/><stop offset="50%" stop-color="#278cf2"/><stop offset="100%" stop-color="#0b46a8"/></linearGradient>
-          </defs>
-          <rect x="4" y="4" width="32" height="32" rx="7" fill="url(#icBlue)" stroke="#fff" stroke-width="1.6"/>
-          <circle cx="20" cy="15" r="5.5" fill="#fff"/>
-          <path d="M10.5 31 C10.5 24 29.5 24 29.5 31" fill="#fff"/>
-        </svg>
-        <span>Профиль</span>
-      </div>
+  <main class="page-wrap">
+    <div class="aero-frame">
+      <div class="aero-inner">
 
-      <div class="os-icon" role="button" tabindex="0" data-open="win-archive">
-        <svg viewBox="0 0 40 40">
-          <defs>
-            <linearGradient id="icGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff4a8"/><stop offset="48%" stop-color="#f2c438"/><stop offset="100%" stop-color="#c48a10"/></linearGradient>
-          </defs>
-          <path d="M4 11 C4 9 6 8 8 8 H16 L19 11 H34 C36 11 37 12 37 14 V31 C37 33 36 34 34 34 H6 C4 34 4 33 4 31 Z" fill="url(#icGold)" stroke="#fff" stroke-width="1.3"/>
-          <rect x="8" y="15" width="24" height="14" rx="2" fill="#e9f6ff" opacity="0.9"/>
-          <polygon points="10,27 17,19 23,25 27,21 31,27" fill="#46b828"/>
-          <circle cx="25" cy="18" r="2.2" fill="#ffb822"/>
-        </svg>
-        <span>Фотоархив</span>
-      </div>
+        <!-- 1. Глянцевая шапка профиля -->
+        <header class="hero-banner">
+          <div class="hero-row">
+            <div class="pfp-frame" id="pfp-trigger" title="Нажми, чтобы выбрать фото профиля">
+              <div class="pfp-inner">
+                <img id="pfp-img" src="assets/profile.jpg" onerror="this.onerror=null;this.src='https://commons.wikimedia.org/wiki/Special:FilePath/A_simple_globe.png?width=180';" alt="" />
+              </div>
+            </div>
 
-      <div class="os-icon" role="button" tabindex="0" data-open="win-personalize">
-        <svg viewBox="0 0 40 40">
-          <defs>
-            <linearGradient id="icGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c4ff68"/><stop offset="50%" stop-color="#38d4ff"/><stop offset="100%" stop-color="#1c62eb"/></linearGradient>
-          </defs>
-          <circle cx="20" cy="20" r="15" fill="url(#icGlass)" stroke="#fff" stroke-width="1.8"/>
-          <ellipse cx="16" cy="13" rx="7" ry="3.5" fill="#fff" opacity="0.65" transform="rotate(-20 16 13)"/>
-        </svg>
-        <span>Стекло</span>
-      </div>
-    </div>
-
-    <!-- Перетаскиваемый гаджет аналоговых часов Windows 7 -->
-    <div id="clock-gadget" title="Перетащи часы">
-      <svg id="clock-svg" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="44" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/>
-        <g stroke="#ffffff" stroke-width="2" stroke-linecap="round">
-          <line x1="50" y1="10" x2="50" y2="17"/>
-          <line x1="90" y1="50" x2="83" y2="50"/>
-          <line x1="50" y1="90" x2="50" y2="83"/>
-          <line x1="10" y1="50" x2="17" y2="50"/>
-        </g>
-        <line id="hand-h" x1="50" y1="50" x2="50" y2="27" stroke="#0b2852" stroke-width="3.6" stroke-linecap="round"/>
-        <line id="hand-m" x1="50" y1="50" x2="50" y2="18" stroke="#0d4aa0" stroke-width="2.4" stroke-linecap="round"/>
-        <line id="hand-s" x1="50" y1="56" x2="50" y2="15" stroke="#8eff26" stroke-width="1.4" stroke-linecap="round"/>
-        <circle cx="50" cy="50" r="3.5" fill="#fff" stroke="#0b2852" stroke-width="1.5"/>
-      </svg>
-    </div>
-  </div>
-
-  <!-- Слой плавающих Aero Glass окон (на базе 7.css) -->
-  <div id="windows-layer">
-
-    <!-- 1. ОКНО «ПРОФИЛЬ» -->
-    <section class="window glass active os-win" id="win-profile" data-title="Профиль" data-icon="👤">
-      <div class="title-bar">
-        <div class="title-bar-text">Профиль</div>
-        <div class="title-bar-controls">
-          <button aria-label="Minimize" data-act="min"></button>
-          <button aria-label="Maximize" data-act="max"></button>
-          <button aria-label="Close" data-act="close"></button>
-        </div>
-      </div>
-      <div class="window-body">
-        <div class="prof-top">
-          <div class="win7-avatar-frame" id="avatar-picker" title="Нажми, чтобы примерить фото">
-            <div class="win7-avatar-inner">
-              <img id="profile-avatar-img" src="assets/profile.jpg" alt="" onerror="this.style.display='none'" />
-              <span class="avatar-placeholder" id="avatar-placeholder">Фото<br>профиля</span>
+            <div class="hero-info">
+              <h1 class="hero-title" id="profile-name">Photo Archive</h1>
+              <p class="hero-sub">Оригиналы в полном качестве из Telegram с сортировкой по EXIF-дате съёмки.</p>
+              <div class="hero-badges">
+                <span class="glass-stat eco" id="stat-count">0 кадров</span>
+                <span class="glass-stat" id="stat-mb">0 МБ</span>
+              </div>
             </div>
           </div>
-          <div class="prof-meta">
-            <h2 id="profile-heading">Личный архив</h2>
-            <p>Фотокарточки в полном качестве из Telegram с автоматической сортировкой по EXIF.</p>
-          </div>
+        </header>
+
+        <!-- 2. Глянцевая Aqua-панель действий с реальными иконками Oxygen / Crystal -->
+        <nav class="aqua-bar" aria-label="Управление">
+          <button class="aero-btn green" id="btn-add-jpg">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-devices-camera-web.svg" alt="" />
+            <span>Тест JPG</span>
+          </button>
+
+          <button class="aero-btn blue" id="btn-sort">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-apps-preferences-system-time.svg" alt="" />
+            <span id="sort-label">Дата ↓</span>
+          </button>
+
+          <button class="aero-btn" id="btn-cols">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-mimetypes-image-x-generic-icon.png?width=64" alt="" />
+            <span id="cols-label">2 кол.</span>
+          </button>
+
+          <button class="aero-btn" id="btn-bg">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Crystal_Project_browser.png?width=64" alt="" />
+            <span id="bg-label">Фон 1/3</span>
+          </button>
+        </nav>
+
+        <!-- 3. Серии и EXIF-галерея -->
+        <section class="content-area">
+          <div class="series-strip" id="series-strip"></div>
+          <div class="groups-list" id="groups-list"></div>
+        </section>
+
+        <!-- 4. Информационная строка внизу портала -->
+        <footer class="portal-footer">
+          <span class="footer-left">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-categories-preferences-system-network.svg" alt="" />
+            <span id="source-text">Ожидание gallery.json</span>
+          </span>
+          <span id="hud-xy">000 · 000</span>
+        </footer>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 5. Стеклянный просмотрщик фото + EXIF + ссылка на оригинал в ТГК -->
+  <div id="lightbox" role="dialog" aria-modal="true">
+    <div class="lb-frame">
+      <div class="lb-inner">
+        <div class="lb-head">
+          <span class="lb-title" id="lb-title">Просмотр фото</span>
+          <button class="lb-close" id="lb-close" aria-label="Закрыть">×</button>
         </div>
 
-        <div class="prof-stats">
-          <div class="prof-stat-box"><strong id="st-count">0</strong><span>кадров</span></div>
-          <div class="prof-stat-box"><strong id="st-series">0</strong><span>серий</span></div>
-          <div class="prof-stat-box"><strong id="st-mb">0 МБ</strong><span>архив</span></div>
+        <div class="lb-stage" id="lb-stage">
+          <img id="lb-img" src="" alt="" />
         </div>
 
-        <div class="prof-actions">
-          <button class="default" data-open="win-archive">Открыть фотоархив</button>
-          <button data-open="win-personalize">Настроить стекло</button>
-          <button id="btn-prof-test">Загрузить JPG</button>
-        </div>
-      </div>
-      <div class="status-bar">
-        <p class="status-bar-field" id="prof-status">Готово к подключению ТГК</p>
-        <p class="status-bar-field" id="prof-coords">000 × 000</p>
-      </div>
-    </section>
+        <div class="lb-exif" id="lb-exif"></div>
 
-    <!-- 2. ОКНО «ФОТОАРХИВ» (EXPLORER) -->
-    <section class="window glass active os-win" id="win-archive" data-title="Фотоархив" data-icon="🖼">
-      <div class="title-bar">
-        <div class="title-bar-text">Фотоархив — Проводник</div>
-        <div class="title-bar-controls">
-          <button aria-label="Minimize" data-act="min"></button>
-          <button aria-label="Maximize" data-act="max"></button>
-          <button aria-label="Close" data-act="close"></button>
-        </div>
-      </div>
-      <div class="window-body">
-        <div class="exp-toolbar">
-          <div class="exp-address" id="exp-path">Компьютер ▸ Фотоархив ▸ Все</div>
-          <div class="exp-btns">
-            <button id="btn-add-jpg">＋ JPG</button>
-            <button id="btn-sort">Дата ↓</button>
-            <button id="btn-view">Сетка</button>
+        <div class="lb-foot">
+          <div style="display:flex;gap:6px;">
+            <button class="aero-btn" id="lb-prev">Пред</button>
+            <button class="aero-btn" id="lb-next">След</button>
           </div>
-        </div>
-        <div class="exp-series-row" id="exp-series"></div>
-        <div id="exp-content"></div>
-      </div>
-      <div class="status-bar">
-        <p class="status-bar-field" id="exp-status-left">Элементов: 0</p>
-        <p class="status-bar-field" id="exp-status-right">EXIF сортировка</p>
-      </div>
-    </section>
-
-    <!-- 3. ОКНО «ПЕРСОНАЛИЗАЦИЯ» (НАСТРОЙКА СТЕКЛА И ОБОЕВ) -->
-    <section class="window glass os-win closed" id="win-personalize" data-title="Стекло и обои" data-icon="💧">
-      <div class="title-bar">
-        <div class="title-bar-text">Персонализация Aero</div>
-        <div class="title-bar-controls">
-          <button aria-label="Minimize" data-act="min"></button>
-          <button aria-label="Maximize" data-act="max"></button>
-          <button aria-label="Close" data-act="close"></button>
-        </div>
-      </div>
-      <div class="window-body">
-        <div class="pers-section">
-          <div class="pers-label">Оттенок стекла Aero</div>
-          <div class="swatch-row" id="swatch-row">
-            <div class="aero-swatch active" data-hex="#2b8cf0" data-rgb="43, 140, 240" style="background:#2b8cf0;" title="Небо"></div>
-            <div class="aero-swatch" data-hex="#4ec914" data-rgb="78, 201, 20" style="background:#4ec914;" title="Трава"></div>
-            <div class="aero-swatch" data-hex="#12b8c4" data-rgb="18, 184, 196" style="background:#12b8c4;" title="Аква"></div>
-            <div class="aero-swatch" data-hex="#9ec8f0" data-rgb="158, 200, 240" style="background:#9ec8f0;" title="Лёд"></div>
-            <div class="aero-swatch" data-hex="#28384c" data-rgb="40, 56, 76" style="background:#28384c;" title="Графит"></div>
-          </div>
-        </div>
-
-        <div class="pers-section">
-          <div class="pers-label">Прозрачность и размытие</div>
-          <div class="slider-row">
-            <span>Стекло</span>
-            <input type="range" id="range-alpha" min="16" max="76" value="42" />
-          </div>
-          <div class="slider-row" style="margin-top:6px;">
-            <span>Блюр</span>
-            <input type="range" id="range-blur" min="4" max="28" value="16" />
-          </div>
-        </div>
-
-        <div class="pers-section">
-          <div class="pers-label">Обои рабочего стола</div>
-          <div class="wp-grid">
-            <div class="wp-card active" data-wp="wp-aurora" style="background:linear-gradient(145deg,#0c5bc7,#44d2e8,#84ee36);">Aurora</div>
-            <div class="wp-card" data-wp="wp-meadow" style="background:linear-gradient(180deg,#2d96ff 52%,#63d018 55%);">Небо и трава</div>
-            <div class="wp-card" data-wp="wp-aqua" style="background:linear-gradient(160deg,#034e7b,#18c7d4);">Аква</div>
-            <div class="wp-card" id="wp-card-sky" data-wp="wp-skyphoto" style="background:linear-gradient(180deg,#48a8ff,#cdeaff);">Облака (фото)</div>
-          </div>
-          <div style="margin-top:8px;">
-            <button id="btn-pick-wp">Выбрать свои обои с телефона</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. ОКНО «ПРОСМОТР ФОТОГРАФИЙ» -->
-    <section class="window glass os-win closed" id="win-viewer" data-title="Просмотр фото" data-icon="🔍">
-      <div class="title-bar">
-        <div class="title-bar-text" id="viewer-title">Просмотр фотографий Windows</div>
-        <div class="title-bar-controls">
-          <button aria-label="Minimize" data-act="min"></button>
-          <button aria-label="Maximize" data-act="max"></button>
-          <button aria-label="Close" data-act="close"></button>
-        </div>
-      </div>
-      <div class="window-body">
-        <div class="viewer-stage" id="viewer-stage">
-          <img id="viewer-img" src="" alt="" />
-        </div>
-        <div class="viewer-exif" id="viewer-exif"></div>
-        <div class="viewer-controls">
-          <div style="display:flex;gap:5px;">
-            <button id="v-prev">◀ Пред</button>
-            <button id="v-next">След ▶</button>
-          </div>
-          <a id="v-orig-link" href="#" target="_blank" rel="noopener">
-            <button class="default" id="v-orig-btn">Оригинал</button>
+          <a id="lb-orig-link" href="#" target="_blank" rel="noopener">
+            <button class="aero-btn green" type="button">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-actions-document-save-all.svg" alt="" />
+              <span id="lb-orig-label">Оригинал</span>
+            </button>
           </a>
         </div>
       </div>
-      <div class="status-bar">
-        <p class="status-bar-field" id="v-st-size">—</p>
-        <p class="status-bar-field" id="v-st-date">—</p>
-      </div>
-    </section>
-
-  </div>
-
-  <!-- Стеклянное меню «Пуск» -->
-  <div id="start-menu" aria-label="Меню Пуск">
-    <div class="sm-left">
-      <div class="sm-item" data-open="win-profile"><span>👤</span><span>Профиль</span></div>
-      <div class="sm-item" data-open="win-archive"><span>🖼</span><span>Фотоархив</span></div>
-      <div class="sm-item" data-open="win-personalize"><span>💧</span><span>Стекло и обои</span></div>
-      <div class="sm-item" id="sm-add-jpg"><span>＋</span><span>Проверить JPG (EXIF)</span></div>
-    </div>
-    <div class="sm-right">
-      <div class="sm-link" id="sm-cascade">Выровнять окна</div>
-      <div class="sm-link" id="sm-show-desktop">Рабочий стол</div>
-      <div class="sm-link" id="sm-pick-wp">Свои обои…</div>
     </div>
   </div>
-
-  <!-- Стеклянная панель задач Windows 7 -->
-  <footer id="taskbar">
-    <div id="start-orb" role="button" tabindex="0" aria-label="Пуск">
-      <div class="orb-flag"><i></i><i></i><i></i><i></i></div>
-    </div>
-    <div class="taskbar-items" id="taskbar-items"></div>
-    <div class="tb-tray">
-      <div class="tb-clock" id="tb-clock">00:00</div>
-      <div class="tb-peek" id="tb-peek" role="button" tabindex="0" title="Свернуть все окна"></div>
-    </div>
-  </footer>
 
   <script>
     (() => {
-      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      /* 1. Быстрая загрузка (закрывается по тапу или через ~0.65 с) */
+      const boot = document.getElementById("boot");
+      const bootFill = document.getElementById("boot-fill");
+      const bootLabel = document.getElementById("boot-label");
+      let bootDone = false;
 
-      /* ================= 1. ЭКРАН ПРИВЕТСТВИЯ ================= */
-      const bootEl = document.getElementById("boot-overlay");
-      const dismissBoot = () => {
-        if (!bootEl.parentNode) return;
-        bootEl.classList.add("out");
-        setTimeout(() => bootEl.remove(), 520);
-      };
-      bootEl.addEventListener("click", dismissBoot);
-      setTimeout(dismissBoot, 650);
-
-      /* ================= 2. ОКОННЫЙ МЕНЕДЖЕР (DRAG, FOCUS, MIN, MAX, CASCADE) ================= */
-      const wins = [...document.querySelectorAll(".os-win")];
-      const tbItems = document.getElementById("taskbar-items");
-      const startOrb = document.getElementById("start-orb");
-      const startMenu = document.getElementById("start-menu");
-      let zCounter = 20;
-
-      function focusWindow(win) {
-        if (!win) return;
-        win.classList.remove("closed", "minimized");
-        wins.forEach(w => w.classList.remove("active"));
-        zCounter++;
-        win.style.zIndex = String(zCounter);
-        win.classList.add("active");
-        renderTaskbar();
+      function closeBoot() {
+        if (bootDone) return;
+        bootDone = true;
+        boot.classList.add("out");
+        setTimeout(() => boot.remove(), 440);
       }
+      document.getElementById("boot-card").addEventListener("click", closeBoot);
 
-      function toggleMaximize(win) {
-        if (win.classList.contains("maximized")) {
-          win.classList.remove("maximized");
-          if (win.dataset.prevLeft) win.style.left = win.dataset.prevLeft;
-          if (win.dataset.prevTop) win.style.top = win.dataset.prevTop;
-          if (win.dataset.prevW) win.style.width = win.dataset.prevW;
-          if (win.dataset.prevH) win.style.height = win.dataset.prevH;
-        } else {
-          win.dataset.prevLeft = win.style.left;
-          win.dataset.prevTop = win.style.top;
-          win.dataset.prevW = win.style.width;
-          win.dataset.prevH = win.style.height;
-          win.classList.add("maximized");
+      let bp = 0;
+      const bInt = setInterval(() => {
+        if (bootDone) { clearInterval(bInt); return; }
+        bp = Math.min(100, bp + 25);
+        bootFill.style.width = `${bp}%`;
+        bootLabel.textContent = bp < 100 ? `Загрузка ${bp}%` : "Готово";
+        if (bp >= 100) {
+          clearInterval(bInt);
+          setTimeout(closeBoot, 180);
         }
-        focusWindow(win);
-      }
+      }, 120);
 
-      function placeInitialLayout() {
-        const W = window.innerWidth;
-        const H = window.innerHeight - 46;
-        const winW = Math.min(W - 22, 390);
-        const leftA = Math.max(8, Math.round((W - winW) * 0.5));
+      /* 2. Переключатель 3 реальных Frutiger Aero обоев с Wikimedia Commons */
+      const WALLPAPERS = [
+        "https://commons.wikimedia.org/wiki/Special:FilePath/Frutiger_Aero_Composite.jpg?width=1400",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_Green_Nature_Wallpapers_1.jpg?width=1400",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/HD_Wallpapers_Sky_And_Way_Of_Paradise_1.jpg?width=1400"
+      ];
+      let wpIdx = 0;
+      const wpEl = document.getElementById("wallpaper");
+      const bgLabel = document.getElementById("bg-label");
 
-        const wProf = document.getElementById("win-profile");
-        wProf.style.width = `${winW}px`;
-        wProf.style.height = "auto";
-        wProf.style.left = `${leftA}px`;
-        wProf.style.top = `${Math.max(18, Math.round(H * 0.05))}px`;
-
-        const wArch = document.getElementById("win-archive");
-        wArch.style.width = `${winW}px`;
-        wArch.style.height = `${Math.min(410, Math.round(H * 0.54))}px`;
-        wArch.style.left = `${Math.min(W - winW - 6, leftA + 6)}px`;
-        wArch.style.top = `${Math.max(120, Math.round(H * 0.36))}px`;
-
-        const wPers = document.getElementById("win-personalize");
-        wPers.style.width = `${Math.min(W - 26, 340)}px`;
-        wPers.style.left = `${Math.max(10, Math.round((W - Math.min(W - 26, 340)) * 0.5))}px`;
-        wPers.style.top = `${Math.max(36, Math.round(H * 0.14))}px`;
-
-        const wView = document.getElementById("win-viewer");
-        wView.style.width = `${Math.min(W - 18, 420)}px`;
-        wView.style.left = `${Math.max(9, Math.round((W - Math.min(W - 18, 420)) * 0.5))}px`;
-        wView.style.top = `${Math.max(20, Math.round(H * 0.08))}px`;
-
-        focusWindow(wProf);
-        focusWindow(wArch);
-      }
-
-      function cascadeVisibleWindows() {
-        const W = window.innerWidth;
-        const H = window.innerHeight - 46;
-        const visible = wins.filter(w => !w.classList.contains("closed"));
-        visible.forEach((w, i) => {
-          w.classList.remove("maximized", "minimized");
-          const targetW = Math.min(W - 24, 380);
-          w.style.width = `${targetW}px`;
-          w.style.left = `${clamp(10 + i * 10, 6, Math.max(6, W - targetW - 6))}px`;
-          w.style.top = `${clamp(18 + i * 44, 10, Math.max(10, H - 220))}px`;
-          focusWindow(w);
-        });
-      }
-
-      function renderTaskbar() {
-        tbItems.innerHTML = "";
-        wins.forEach(w => {
-          if (w.classList.contains("closed")) return;
-          const item = document.createElement("div");
-          const isFocused = w.classList.contains("active") && !w.classList.contains("minimized");
-          item.className = `tb-item${isFocused ? " focused" : ""}`;
-          item.setAttribute("role", "button");
-          item.innerHTML = `<span>${w.dataset.icon || "❐"}</span><span>${w.dataset.title || "Окно"}</span>`;
-          item.addEventListener("click", e => {
-            e.stopPropagation();
-            if (isFocused) {
-              w.classList.add("minimized");
-              w.classList.remove("active");
-              renderTaskbar();
-            } else {
-              focusWindow(w);
-            }
-          });
-          tbItems.appendChild(item);
-        });
-      }
-
-      /* Подключаем перетягивание пальцем и кнопки управления для каждого окна */
-      wins.forEach(win => {
-        win.addEventListener("pointerdown", () => {
-          if (!win.classList.contains("active")) focusWindow(win);
-        });
-
-        const bar = win.querySelector(".title-bar");
-        let dragging = false;
-        let sx = 0, sy = 0, ox = 0, oy = 0;
-        let lastTap = 0;
-
-        bar.addEventListener("pointerdown", e => {
-          if (e.target.closest(".title-bar-controls")) return;
-          focusWindow(win);
-
-          const now = performance.now();
-          if (now - lastTap < 280) {
-            toggleMaximize(win);
-            lastTap = 0;
-            return;
-          }
-          lastTap = now;
-
-          if (win.classList.contains("maximized")) return;
-          dragging = true;
-          win.classList.add("dragging");
-          const r = win.getBoundingClientRect();
-          sx = e.clientX;
-          sy = e.clientY;
-          ox = r.left;
-          oy = r.top;
-          bar.setPointerCapture(e.pointerId);
-        });
-
-        bar.addEventListener("pointermove", e => {
-          if (!dragging) return;
-          const W = window.innerWidth;
-          const H = window.innerHeight - 46;
-          const w = win.offsetWidth;
-          const nx = clamp(ox + (e.clientX - sx), -w + 74, W - 74);
-          const ny = clamp(oy + (e.clientY - sy), 0, H - 36);
-          win.style.left = `${nx}px`;
-          win.style.top = `${ny}px`;
-        });
-
-        const endDrag = () => {
-          if (!dragging) return;
-          dragging = false;
-          win.classList.remove("dragging");
-        };
-        bar.addEventListener("pointerup", endDrag);
-        bar.addEventListener("pointercancel", endDrag);
-
-        win.querySelectorAll("[data-act]").forEach(btn => {
-          btn.addEventListener("click", e => {
-            e.stopPropagation();
-            const act = btn.dataset.act;
-            if (act === "min") {
-              win.classList.add("minimized");
-              win.classList.remove("active");
-              renderTaskbar();
-            } else if (act === "max") {
-              toggleMaximize(win);
-            } else if (act === "close") {
-              win.classList.add("closed");
-              win.classList.remove("active", "maximized", "minimized");
-              renderTaskbar();
-            }
-          });
-        });
+      document.getElementById("btn-bg").addEventListener("click", () => {
+        wpIdx = (wpIdx + 1) % WALLPAPERS.length;
+        wpEl.style.backgroundImage = `url("${WALLPAPERS[wpIdx]}")`;
+        bgLabel.textContent = `Фон ${wpIdx + 1}/${WALLPAPERS.length}`;
       });
 
-      /* Открытие окон по ярлыкам и кнопкам */
-      function openById(id) {
-        const w = document.getElementById(id);
-        if (!w) return;
-        startMenu.classList.remove("open");
-        startOrb.classList.remove("open");
-        focusWindow(w);
-      }
-
-      document.querySelectorAll("[data-open]").forEach(el => {
-        el.addEventListener("click", e => {
-          e.stopPropagation();
-          openById(el.dataset.open);
-        });
+      /* 3. Примерка своего фото профиля прямо с телефона */
+      const pfpInput = document.getElementById("input-pfp");
+      const pfpImg = document.getElementById("pfp-img");
+      document.getElementById("pfp-trigger").addEventListener("click", () => pfpInput.click());
+      pfpInput.addEventListener("change", () => {
+        const file = pfpInput.files?.[0];
+        if (!file) return;
+        pfpImg.src = URL.createObjectURL(file);
+        pfpInput.value = "";
       });
 
-      /* Меню «Пуск» и «Свернуть всё» */
-      startOrb.addEventListener("click", e => {
-        e.stopPropagation();
-        const open = startMenu.classList.toggle("open");
-        startOrb.classList.toggle("open", open);
-      });
-      document.addEventListener("pointerdown", e => {
-        if (!e.target.closest("#start-menu") && !e.target.closest("#start-orb")) {
-          startMenu.classList.remove("open");
-          startOrb.classList.remove("open");
-        }
-      });
-
-      function toggleShowDesktop() {
-        const anyUp = wins.some(w => !w.classList.contains("closed") && !w.classList.contains("minimized"));
-        wins.forEach(w => {
-          if (w.classList.contains("closed")) return;
-          w.classList.toggle("minimized", anyUp);
-          if (anyUp) w.classList.remove("active");
-        });
-        if (!anyUp) {
-          const first = wins.find(w => !w.classList.contains("closed"));
-          if (first) focusWindow(first);
-        } else {
-          renderTaskbar();
-        }
-        startMenu.classList.remove("open");
-        startOrb.classList.remove("open");
-      }
-
-      document.getElementById("tb-peek").addEventListener("click", toggleShowDesktop);
-      document.getElementById("sm-show-desktop").addEventListener("click", toggleShowDesktop);
-      document.getElementById("sm-cascade").addEventListener("click", () => {
-        startMenu.classList.remove("open");
-        startOrb.classList.remove("open");
-        cascadeVisibleWindows();
-      });
-
-      /* ================= 3. ПЕРЕТАСКИВАЕМЫЙ ГАДЖЕТ ЧАСОВ WINDOWS 7 ================= */
-      const clockGadget = document.getElementById("clock-gadget");
-      const handH = document.getElementById("hand-h");
-      const handM = document.getElementById("hand-m");
-      const handS = document.getElementById("hand-s");
-      const tbClock = document.getElementById("tb-clock");
-
-      function tickClocks() {
-        const now = new Date();
-        const h = now.getHours();
-        const m = now.getMinutes();
-        const s = now.getSeconds();
-        const degS = s * 6;
-        const degM = m * 6 + s * 0.1;
-        const degH = (h % 12) * 30 + m * 0.5;
-        handH.setAttribute("transform", `rotate(${degH} 50 50)`);
-        handM.setAttribute("transform", `rotate(${degM} 50 50)`);
-        handS.setAttribute("transform", `rotate(${degS} 50 50)`);
-        tbClock.innerHTML = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}<br><span style="font-size:9px;opacity:0.8;">${now.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" })}</span>`;
-      }
-      tickClocks();
-      setInterval(tickClocks, 1000);
-
-      {
-        let gDrag = false, gsx = 0, gsy = 0, gox = 0, goy = 0;
-        clockGadget.addEventListener("pointerdown", e => {
-          gDrag = true;
-          const r = clockGadget.getBoundingClientRect();
-          gsx = e.clientX; gsy = e.clientY;
-          gox = r.left; goy = r.top;
-          clockGadget.style.right = "auto";
-          clockGadget.style.left = `${gox}px`;
-          clockGadget.style.top = `${goy}px`;
-          clockGadget.setPointerCapture(e.pointerId);
-        });
-        clockGadget.addEventListener("pointermove", e => {
-          if (!gDrag) return;
-          const nx = clamp(gox + (e.clientX - gsx), 6, window.innerWidth - 110);
-          const ny = clamp(goy + (e.clientY - gsy), 6, window.innerHeight - 156);
-          clockGadget.style.left = `${nx}px`;
-          clockGadget.style.top = `${ny}px`;
-        });
-        const stopG = () => { gDrag = false; };
-        clockGadget.addEventListener("pointerup", stopG);
-        clockGadget.addEventListener("pointercancel", stopG);
-      }
-
-      /* ================= 4. ПЕРСОНАЛИЗАЦИЯ СТЕКЛА И ОБОЕВ ================= */
-      const root = document.documentElement;
-      document.querySelectorAll(".aero-swatch").forEach(sw => {
-        sw.addEventListener("click", () => {
-          document.querySelectorAll(".aero-swatch").forEach(s => s.classList.remove("active"));
-          sw.classList.add("active");
-          root.style.setProperty("--glass-tint", sw.dataset.hex);
-          root.style.setProperty("--glass-tint-rgb", sw.dataset.rgb);
-        });
-      });
-
-      document.getElementById("range-alpha").addEventListener("input", e => {
-        root.style.setProperty("--glass-alpha", (Number(e.target.value) / 100).toFixed(2));
-      });
-      document.getElementById("range-blur").addEventListener("input", e => {
-        root.style.setProperty("--glass-blur", `${e.target.value}px`);
-      });
-
-      function setWallpaper(id) {
-        document.querySelectorAll(".wp-layer").forEach(l => l.classList.toggle("active", l.id === id));
-        document.querySelectorAll(".wp-card").forEach(c => c.classList.toggle("active", c.dataset.wp === id));
-      }
-
-      document.querySelectorAll(".wp-card").forEach(card => {
-        card.addEventListener("click", () => setWallpaper(card.dataset.wp));
-      });
-
-      /* Автопроверка assets/wallpaper.jpg + выбор своих обоев с телефона */
-      const customWpLayer = document.getElementById("wp-custom");
-      const testCustomWp = new Image();
-      testCustomWp.onload = () => {
-        customWpLayer.style.backgroundImage = `url("assets/wallpaper.jpg")`;
-        setWallpaper("wp-custom");
-      };
-      testCustomWp.src = "assets/wallpaper.jpg";
-
-      const wpInput = document.getElementById("input-wallpaper");
-      document.getElementById("btn-pick-wp").addEventListener("click", () => wpInput.click());
-      document.getElementById("sm-pick-wp").addEventListener("click", () => {
-        startMenu.classList.remove("open");
-        startOrb.classList.remove("open");
-        wpInput.click();
-      });
-      wpInput.addEventListener("change", () => {
-        const f = wpInput.files?.[0];
-        if (!f) return;
-        const u = URL.createObjectURL(f);
-        customWpLayer.style.backgroundImage = `url("${u}")`;
-        setWallpaper("wp-custom");
-        wpInput.value = "";
-      });
-
-      /* Подгружаем 1 чистое дневное фото неба с Wikimedia Commons для пресета «Облака» */
-      (async () => {
-        try {
-          const url =
-            "https://commons.wikimedia.org/w/api.php?action=query" +
-            "&generator=categorymembers&gcmtitle=Category:Blue_sky_with_clouds" +
-            "&gcmtype=file&gcmlimit=15&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1200&format=json&origin=*";
-          const res = await fetch(url);
-          if (!res.ok) return;
-          const data = await res.json();
-          const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
-          const pick = pages.find(p => {
-            const info = p.imageinfo?.[0];
-            return info && info.mime === "image/jpeg" && (info.width || 0) >= 800;
-          });
-          const src = pick?.imageinfo?.[0]?.thumburl || pick?.imageinfo?.[0]?.url;
-          if (src) {
-            document.getElementById("wp-skyphoto").style.backgroundImage = `url("${src}")`;
-            document.getElementById("wp-card-sky").style.backgroundImage = `url("${src}")`;
-          }
-        } catch {}
-      })();
-
-      /* Примерка фото профиля с телефона */
-      const avatarInput = document.getElementById("input-avatar");
-      const avatarImg = document.getElementById("profile-avatar-img");
-      const avatarPh = document.getElementById("avatar-placeholder");
-      avatarImg.addEventListener("load", () => {
-        avatarImg.style.display = "block";
-        avatarPh.style.display = "none";
-      });
-      document.getElementById("avatar-picker").addEventListener("click", () => avatarInput.click());
-      avatarInput.addEventListener("change", () => {
-        const f = avatarInput.files?.[0];
-        if (!f) return;
-        avatarImg.src = URL.createObjectURL(f);
-        avatarImg.style.display = "block";
-        avatarPh.style.display = "none";
-        avatarInput.value = "";
-      });
-
-      /* ================= 5. ФОТОАРХИВ, EXIF-СОРТИРОВКА И ПРОСМОТРЩИК ================= */
+      /* 4. Галерея и EXIF-сортировка */
       let items = [];
-      let flatVisible = [];
+      let visibleFlat = [];
       let activeSeries = "ALL";
       let sortMode = "date_desc";
-      let listMode = false;
-      let viewerIdx = 0;
+      let oneCol = false;
+      let lbIdx = 0;
 
-      const expSeries = document.getElementById("exp-series");
-      const expContent = document.getElementById("exp-content");
-      const expPath = document.getElementById("exp-path");
-      const expStL = document.getElementById("exp-status-left");
-      const expStR = document.getElementById("exp-status-right");
-      const stCount = document.getElementById("st-count");
-      const stSeries = document.getElementById("st-series");
-      const stMb = document.getElementById("st-mb");
-      const profStatus = document.getElementById("prof-status");
-      const btnSort = document.getElementById("btn-sort");
-      const btnView = document.getElementById("btn-view");
-      const jpgInput = document.getElementById("input-exif-jpg");
+      const seriesStrip = document.getElementById("series-strip");
+      const groupsList = document.getElementById("groups-list");
+      const statCount = document.getElementById("stat-count");
+      const statMb = document.getElementById("stat-mb");
+      const sourceText = document.getElementById("source-text");
+      const sortLabel = document.getElementById("sort-label");
+      const colsLabel = document.getElementById("cols-label");
+      const jpgInput = document.getElementById("input-jpg");
+
+      const lb = document.getElementById("lightbox");
+      const lbTitle = document.getElementById("lb-title");
+      const lbImg = document.getElementById("lb-img");
+      const lbExif = document.getElementById("lb-exif");
+      const lbOrigLink = document.getElementById("lb-orig-link");
+      const lbOrigLabel = document.getElementById("lb-orig-label");
 
       function fmtDate(iso) {
         const d = new Date(iso);
@@ -1576,142 +897,145 @@
         return out;
       }
 
-      function renderExplorer() {
-        const seriesSet = new Set(items.map(i => i.series || "Архив"));
-        const totalMB = items.reduce((s, i) => s + Number(i.sizeMB || 0), 0);
-
-        stCount.textContent = String(items.length);
-        stSeries.textContent = String(seriesSet.size);
-        stMb.textContent = `${totalMB.toFixed(1)} МБ`;
-
-        expSeries.innerHTML = "";
-        ["ALL", ...seriesSet].forEach(name => {
-          const b = document.createElement("button");
-          b.textContent = name === "ALL" ? "Все" : name;
-          if (activeSeries === name) b.classList.add("default");
-          b.addEventListener("click", () => {
+      function renderSeries() {
+        const list = ["ALL", ...new Set(items.map(i => i.series || "Архив"))];
+        seriesStrip.innerHTML = "";
+        list.forEach(name => {
+          const btn = document.createElement("button");
+          btn.className = `series-pill${activeSeries === name ? " active" : ""}`;
+          btn.textContent = name === "ALL" ? "Все серии" : name;
+          btn.addEventListener("click", () => {
             activeSeries = name;
-            renderExplorer();
+            render();
           });
-          expSeries.appendChild(b);
-        });
-
-        expPath.textContent = `Компьютер ▸ Фотоархив ▸ ${activeSeries === "ALL" ? "Все" : activeSeries}`;
-
-        if (!items.length) {
-          flatVisible = [];
-          expStL.textContent = "Элементов: 0";
-          expContent.innerHTML = `
-            <div class="exp-empty">
-              <div>Эта папка автоматически подтянет <b>gallery.json</b> из твоего Telegram-канала.</div>
-              <button class="default" id="btn-empty-load">Проверить на своих JPG (EXIF)</button>
-            </div>
-          `;
-          document.getElementById("btn-empty-load").addEventListener("click", () => jpgInput.click());
-          return;
-        }
-
-        const filtered = activeSeries === "ALL" ? items : items.filter(i => (i.series || "Архив") === activeSeries);
-        flatVisible = sortItems(filtered);
-        expStL.textContent = `Элементов: ${flatVisible.length}`;
-        expStR.textContent = `${flatVisible.reduce((s, i) => s + Number(i.sizeMB || 0), 0).toFixed(1)} МБ`;
-
-        const groups = new Map();
-        for (const it of flatVisible) {
-          const g = it.series || "Архив";
-          if (!groups.has(g)) groups.set(g, []);
-          groups.get(g).push(it);
-        }
-
-        expContent.innerHTML = "";
-        groups.forEach((gItems, gName) => {
-          const head = document.createElement("div");
-          head.className = "exp-group-head";
-          head.innerHTML = `<span>${gName}</span><span>${gItems.length}</span>`;
-          expContent.appendChild(head);
-
-          const grid = document.createElement("div");
-          grid.className = `exp-grid${listMode ? " list-mode" : ""}`;
-
-          gItems.forEach(item => {
-            const idx = flatVisible.indexOf(item);
-            const card = document.createElement("div");
-            card.className = "exp-card";
-            card.innerHTML = `
-              <div class="exp-thumb">
-                <img src="${item.thumb}" alt="" loading="lazy" />
-                <span class="exp-mb">${Number(item.sizeMB || 0).toFixed(1)} MB</span>
-              </div>
-              <div class="exp-meta">
-                <div class="exp-name">${item.title}</div>
-                <div class="exp-exif">${fmtDate(item.takenAt)} · ${item.camera}</div>
-              </div>
-            `;
-            card.addEventListener("click", () => openViewer(idx));
-            grid.appendChild(card);
-          });
-
-          expContent.appendChild(grid);
+          seriesStrip.appendChild(btn);
         });
       }
 
-      function openViewer(idx) {
-        if (!flatVisible.length) return;
-        viewerIdx = (idx + flatVisible.length) % flatVisible.length;
-        const item = flatVisible[viewerIdx];
+      function render() {
+        renderSeries();
 
-        document.getElementById("viewer-title").textContent = `${item.title} — Просмотр фотографий`;
-        document.getElementById("viewer-img").src = item.preview || item.thumb;
-        document.getElementById("viewer-exif").innerHTML = `
+        const totalMB = items.reduce((sum, i) => sum + Number(i.sizeMB || 0), 0);
+        statCount.textContent = `${items.length} кадров`;
+        statMb.textContent = `${totalMB.toFixed(1)} МБ`;
+
+        if (!items.length) {
+          visibleFlat = [];
+          groupsList.innerHTML = `
+            <div class="empty-card">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-mimetypes-image-x-generic-icon.png?width=96" alt="" />
+              <h3>Архив готов к загрузке фото</h3>
+              <p>Подключи <b>gallery.json</b> из Telegram-канала или выбери свои JPG прямо с телефона, чтобы проверить чтение EXIF и группировку.</p>
+              <button class="aero-btn green" id="btn-empty-pick">
+                <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-devices-camera-web.svg" alt="" />
+                <span>Выбрать JPG с телефона</span>
+              </button>
+            </div>
+          `;
+          document.getElementById("btn-empty-pick").addEventListener("click", () => jpgInput.click());
+          return;
+        }
+
+        const filtered = activeSeries === "ALL"
+          ? items
+          : items.filter(i => (i.series || "Архив") === activeSeries);
+        visibleFlat = sortItems(filtered);
+
+        const grouped = new Map();
+        for (const it of visibleFlat) {
+          const key = it.series || "Архив";
+          if (!grouped.has(key)) grouped.set(key, []);
+          grouped.get(key).push(it);
+        }
+
+        groupsList.innerHTML = "";
+        grouped.forEach((groupItems, groupName) => {
+          const block = document.createElement("div");
+          block.className = "group-block";
+          const gMB = groupItems.reduce((s, i) => s + Number(i.sizeMB || 0), 0);
+          block.innerHTML = `
+            <div class="group-bar">
+              <strong>${groupName}</strong>
+              <span>${groupItems.length} шт · ${gMB.toFixed(1)} МБ</span>
+            </div>
+            <div class="photo-grid${oneCol ? " one-col" : ""}"></div>
+          `;
+
+          const grid = block.querySelector(".photo-grid");
+          groupItems.forEach(item => {
+            const flatIdx = visibleFlat.indexOf(item);
+            const card = document.createElement("article");
+            card.className = "photo-card";
+            card.innerHTML = `
+              <div class="photo-thumb">
+                <img src="${item.thumb}" alt="${item.title}" loading="lazy" />
+                <span class="mb-pill">${Number(item.sizeMB || 0).toFixed(1)} МБ</span>
+              </div>
+              <div class="photo-meta">
+                <div class="photo-name">${item.title}</div>
+                <div class="photo-exif">${fmtDate(item.takenAt)} · ${item.camera}</div>
+              </div>
+            `;
+            card.addEventListener("click", () => openLightbox(flatIdx));
+            grid.appendChild(card);
+          });
+
+          groupsList.appendChild(block);
+        });
+      }
+
+      /* 5. Просмотрщик фото со свайпами */
+      function openLightbox(idx) {
+        if (!visibleFlat.length) return;
+        lbIdx = (idx + visibleFlat.length) % visibleFlat.length;
+        const item = visibleFlat[lbIdx];
+
+        lbTitle.textContent = item.title;
+        lbImg.src = item.preview || item.thumb;
+        lbExif.innerHTML = `
           <div><b>Дата съёмки</b>${fmtDate(item.takenAt)} ${fmtTime(item.takenAt)}</div>
           <div><b>Камера</b>${item.camera || "—"}</div>
           <div><b>Параметры</b>${item.settings || "—"}</div>
           <div><b>Серия</b>${item.series || "—"}</div>
         `;
-        document.getElementById("v-st-size").textContent = `Файл: ${Number(item.sizeMB || 0).toFixed(2)} МБ`;
-        document.getElementById("v-st-date").textContent = `EXIF: ${String(item.takenAt || "").replace("T", " ").slice(0, 16)}`;
-        document.getElementById("v-orig-link").href = item.tgOriginalUrl || "#";
-        document.getElementById("v-orig-btn").textContent = `Оригинал (${Number(item.sizeMB || 0).toFixed(1)} МБ)`;
-
-        openById("win-viewer");
+        lbOrigLink.href = item.tgOriginalUrl || "#";
+        lbOrigLabel.textContent = `Оригинал (${Number(item.sizeMB || 0).toFixed(1)} МБ)`;
+        lb.classList.add("open");
       }
 
-      document.getElementById("v-prev").addEventListener("click", () => openViewer(viewerIdx - 1));
-      document.getElementById("v-next").addEventListener("click", () => openViewer(viewerIdx + 1));
+      const closeLB = () => lb.classList.remove("open");
+      document.getElementById("lb-close").addEventListener("click", closeLB);
+      lb.addEventListener("click", e => { if (e.target === lb) closeLB(); });
+      document.getElementById("lb-prev").addEventListener("click", () => openLightbox(lbIdx - 1));
+      document.getElementById("lb-next").addEventListener("click", () => openLightbox(lbIdx + 1));
 
-      /* Свайп влево / вправо по фотографии в просмотрщике */
       {
-        const stage = document.getElementById("viewer-stage");
-        let tx = 0;
-        stage.addEventListener("touchstart", e => { if (e.touches[0]) tx = e.touches[0].clientX; }, { passive: true });
+        const stage = document.getElementById("lb-stage");
+        let startX = 0;
+        stage.addEventListener("touchstart", e => { if (e.touches[0]) startX = e.touches[0].clientX; }, { passive: true });
         stage.addEventListener("touchend", e => {
           if (!e.changedTouches[0]) return;
-          const dx = e.changedTouches[0].clientX - tx;
-          if (Math.abs(dx) > 45) openViewer(dx < 0 ? viewerIdx + 1 : viewerIdx - 1);
+          const dx = e.changedTouches[0].clientX - startX;
+          if (Math.abs(dx) > 45) openLightbox(dx < 0 ? lbIdx + 1 : lbIdx - 1);
         }, { passive: true });
       }
 
-      const sortCycle = ["date_desc", "date_asc", "size_desc"];
+      /* 6. Кнопки панели и локальный EXIF-парсер */
+      const sortOrder = ["date_desc", "date_asc", "size_desc"];
       const sortNames = { date_desc: "Дата ↓", date_asc: "Дата ↑", size_desc: "Вес ↓" };
-      btnSort.addEventListener("click", () => {
-        sortMode = sortCycle[(sortCycle.indexOf(sortMode) + 1) % sortCycle.length];
-        btnSort.textContent = sortNames[sortMode];
-        renderExplorer();
-      });
-      btnView.addEventListener("click", () => {
-        listMode = !listMode;
-        btnView.textContent = listMode ? "Список" : "Сетка";
-        renderExplorer();
+      document.getElementById("btn-sort").addEventListener("click", () => {
+        sortMode = sortOrder[(sortOrder.indexOf(sortMode) + 1) % sortOrder.length];
+        sortLabel.textContent = sortNames[sortMode];
+        render();
       });
 
-      const triggerJpg = () => {
-        startMenu.classList.remove("open");
-        startOrb.classList.remove("open");
-        jpgInput.click();
-      };
-      document.getElementById("btn-add-jpg").addEventListener("click", triggerJpg);
-      document.getElementById("btn-prof-test").addEventListener("click", triggerJpg);
-      document.getElementById("sm-add-jpg").addEventListener("click", triggerJpg);
+      document.getElementById("btn-cols").addEventListener("click", () => {
+        oneCol = !oneCol;
+        colsLabel.textContent = oneCol ? "1 кол." : "2 кол.";
+        render();
+      });
+
+      document.getElementById("btn-add-jpg").addEventListener("click", () => jpgInput.click());
 
       jpgInput.addEventListener("change", async () => {
         const files = [...(jpgInput.files || [])];
@@ -1757,14 +1081,13 @@
           });
         }
 
-        profStatus.textContent = "Локальный EXIF-тест активен";
+        sourceText.textContent = "Локальный EXIF-тест";
         activeSeries = "ALL";
-        renderExplorer();
-        openById("win-archive");
+        render();
         jpgInput.value = "";
       });
 
-      /* Автозагрузка gallery.json после подключения ТГК */
+      /* 7. Автозагрузка gallery.json после подключения ТГК */
       (async () => {
         try {
           const res = await fetch("gallery.json", { cache: "no-store" });
@@ -1772,24 +1095,22 @@
           const data = await res.json();
           if (Array.isArray(data?.items) && data.items.length) {
             items = data.items;
-            profStatus.textContent = data.channel ? `Синхронизация: @${data.channel}` : "gallery.json подключён";
-            renderExplorer();
+            sourceText.textContent = data.channel ? `Telegram: @${data.channel}` : "gallery.json подключён";
+            render();
           }
         } catch {}
       })();
 
-      /* Координаты касания в статусной строке Профиля */
-      const profCoords = document.getElementById("prof-coords");
+      /* 8. Координаты касания в нижней полосе */
+      const hudXY = document.getElementById("hud-xy");
       const setXY = (x, y) => {
-        profCoords.textContent = `${String(Math.max(0, Math.round(x))).padStart(3, "0")} × ${String(Math.max(0, Math.round(y))).padStart(3, "0")}`;
+        hudXY.textContent = `${String(Math.max(0, Math.round(x))).padStart(3, "0")} · ${String(Math.max(0, Math.round(y))).padStart(3, "0")}`;
       };
       window.addEventListener("touchstart", e => { if (e.touches[0]) setXY(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
       window.addEventListener("touchmove", e => { if (e.touches[0]) setXY(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
       window.addEventListener("pointermove", e => { if (e.pointerType !== "touch") setXY(e.clientX, e.clientY); }, { passive: true });
 
-      placeInitialLayout();
-      renderExplorer();
-      renderTaskbar();
+      render();
     })();
   </script>
 </body>
