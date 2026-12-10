@@ -38,7 +38,7 @@
       align-items: baseline;
       gap: 10px;
       mix-blend-mode: difference;
-      color: rgba(238, 242, 240, 0.54);
+      color: rgba(238, 242, 240, 0.56);
     }
     #depth-px {
       font-size: 17px;
@@ -61,41 +61,54 @@
     }
     .bg-photo {
       position: absolute;
-      inset: -12% -6%;
+      inset: -10% -5%;
       background-size: cover;
       background-position: center;
       will-change: transform, opacity;
     }
     #bg-concrete {
       background-image: url("https://images.pexels.com/photos/31635618/pexels-photo-31635618.jpeg?auto=compress&cs=tinysrgb&w=900");
-      filter: grayscale(1) contrast(1.25) brightness(0.28);
-      opacity: 0.85;
+      filter: grayscale(1) contrast(1.26) brightness(0.30);
+      opacity: 0.9;
     }
     #bg-clouds {
       background-image: url("https://images.pexels.com/photos/12006619/pexels-photo-12006619.jpeg?auto=compress&cs=tinysrgb&w=900");
-      filter: grayscale(0.55) contrast(1.3) brightness(0.32) saturate(0.8);
+      filter: grayscale(0.55) contrast(1.28) brightness(0.32) saturate(0.85);
       mix-blend-mode: screen;
-      opacity: 0.42;
+      opacity: 0.44;
     }
     #bg-crt {
       background-image: url("https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=900");
-      filter: grayscale(0.75) contrast(1.5) brightness(0.24);
+      filter: grayscale(0.7) contrast(1.48) brightness(0.26);
       mix-blend-mode: lighten;
-      opacity: 0.34;
+      opacity: 0.36;
     }
     .bg-dither {
       position: absolute;
       inset: 0;
       background-image:
-        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 6px 6px, 48px 48px;
+      background-size: 6px 6px, 44px 44px;
       mix-blend-mode: overlay;
     }
     .bg-vignette {
       position: absolute;
       inset: 0;
-      background: radial-gradient(ellipse 84% 76% at 50% 50%, rgba(10, 12, 16, 0.12) 20%, rgba(4, 5, 8, 0.72) 100%);
+      background: radial-gradient(ellipse 84% 78% at 50% 50%, rgba(10, 12, 16, 0.10) 22%, rgba(4, 5, 8, 0.72) 100%);
+    }
+
+    #vhs-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 5px;
+      z-index: 84;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.45), rgba(255, 0, 96, 0.5), rgba(57, 255, 20, 0.4), rgba(0, 24, 255, 0.5));
+      mix-blend-mode: screen;
     }
 
     .scanlines {
@@ -122,7 +135,7 @@
     #world {
       position: relative;
       width: 100%;
-      height: 1480dvh;
+      height: 1520dvh;
       overflow: hidden;
       z-index: 10;
       touch-action: pan-y;
@@ -133,7 +146,7 @@
       z-index: 4;
       pointer-events: none;
       overflow: hidden;
-      opacity: 0.34;
+      opacity: 0.36;
       mix-blend-mode: screen;
       will-change: transform;
       mask-size: 100% 100%;
@@ -146,7 +159,36 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      filter: contrast(1.45) saturate(1.25);
+      filter: contrast(1.45) saturate(1.3);
+    }
+
+    .bg-smpte {
+      position: absolute;
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.46;
+      mix-blend-mode: hard-light;
+      mask-size: 100% 100%;
+      -webkit-mask-size: 100% 100%;
+      mask-repeat: no-repeat;
+      -webkit-mask-repeat: no-repeat;
+    }
+    .bg-smpte-top {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 68%;
+      background: linear-gradient(90deg, #c0c0c0 0 14.28%, #c0c000 14.28% 28.57%, #00c0c0 28.57% 42.85%, #00c000 42.85% 57.14%, #c000c0 57.14% 71.42%, #c00000 71.42% 85.71%, #0000c0 85.71% 100%);
+    }
+    .bg-smpte-bot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 68%;
+      height: 32%;
+      background: linear-gradient(90deg, #00214c 0 22%, #dcdcdc 22% 42%, #32006a 42% 64%, #111 64% 100%);
     }
 
     .bg-ticker {
@@ -159,7 +201,6 @@
       color: rgba(212, 224, 238, 0.28);
       white-space: pre;
       user-select: none;
-      will-change: transform;
     }
 
     .card {
@@ -186,7 +227,7 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      opacity: 0.86;
+      opacity: 0.85;
       background-size: cover;
       background-position: center;
       filter: contrast(1.45) saturate(1.6);
@@ -196,7 +237,7 @@
       -webkit-mask-repeat: no-repeat;
     }
     .card.plane-back .glitch-underlay {
-      opacity: 0.38;
+      opacity: 0.36;
     }
 
     .card-frame {
@@ -239,10 +280,6 @@
       pointer-events: none;
     }
     .sv-base {
-      opacity: 0;
-      transition: opacity 0.28s ease-out;
-    }
-    .card.loaded .sv-base {
       opacity: 1;
     }
 
@@ -256,7 +293,7 @@
       transition: opacity 0.28s ease-out;
       pointer-events: none;
     }
-    .card.loaded .card-video {
+    .card.has-video .card-video {
       opacity: 1;
     }
 
@@ -400,6 +437,182 @@
       100% { opacity: 0; }
     }
 
+    .fx-window {
+      position: absolute;
+      z-index: 32;
+      pointer-events: none;
+      user-select: none;
+      overflow: hidden;
+    }
+    .fx-window .fx-bar {
+      height: 16px;
+      padding: 0 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Courier New", monospace;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .fx-lens-invert {
+      border: 1.5px solid #0038ff;
+      backdrop-filter: invert(1) contrast(1.8) saturate(1.4);
+      -webkit-backdrop-filter: invert(1) contrast(1.8) saturate(1.4);
+    }
+    .fx-lens-invert .fx-bar {
+      background: #0038ff;
+      color: #ffffff;
+    }
+    .fx-lens-acid {
+      border: 1.5px solid #00ff41;
+      backdrop-filter: contrast(2.4) hue-rotate(84deg) saturate(3.1);
+      -webkit-backdrop-filter: contrast(2.4) hue-rotate(84deg) saturate(3.1);
+    }
+    .fx-lens-acid .fx-bar {
+      background: #00ff41;
+      color: #000000;
+    }
+    .fx-lens-xerox {
+      border: 1.5px solid #ff1428;
+      backdrop-filter: grayscale(1) contrast(4.0) brightness(0.96);
+      -webkit-backdrop-filter: grayscale(1) contrast(4.0) brightness(0.96);
+    }
+    .fx-lens-xerox .fx-bar {
+      background: #ff1428;
+      color: #ffffff;
+    }
+    .fx-lens-bsod {
+      border: 1.5px solid #66a3ff;
+      backdrop-filter: grayscale(1) sepia(1) hue-rotate(196deg) saturate(5.5) contrast(1.5);
+      -webkit-backdrop-filter: grayscale(1) sepia(1) hue-rotate(196deg) saturate(5.5) contrast(1.5);
+    }
+    .fx-lens-bsod .fx-bar {
+      background: #0014cc;
+      color: #e8f0ff;
+    }
+    .fx-lens-pixel {
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(3px) contrast(2.8) saturate(1.8);
+      -webkit-backdrop-filter: blur(3px) contrast(2.8) saturate(1.8);
+    }
+    .fx-lens-pixel .fx-bar {
+      background: rgba(16, 18, 24, 0.85);
+      color: #e0e6f0;
+    }
+
+    .fx-window.fx-flick {
+      animation: fxWindowPulse 4.6s steps(2) infinite;
+    }
+    @keyframes fxWindowPulse {
+      0%, 84%, 100% { opacity: 0.92; }
+      86% { opacity: 0.25; }
+      89% { opacity: 1; }
+      92% { opacity: 0.4; }
+    }
+
+    .retro-popup {
+      position: absolute;
+      z-index: 31;
+      pointer-events: none;
+      user-select: none;
+      background: #c0c0c0;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #181818;
+      border-bottom: 2px solid #181818;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 10px;
+    }
+    .retro-popup-bar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #ffffff;
+      padding: 2px 5px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+    }
+    .retro-popup-x {
+      width: 13px;
+      height: 13px;
+      background: #c0c0c0;
+      color: #000;
+      border-top: 1px solid #fff;
+      border-left: 1px solid #fff;
+      border-right: 1px solid #000;
+      border-bottom: 1px solid #000;
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      line-height: 1;
+    }
+    .retro-popup-body {
+      padding: 9px 10px 8px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .retro-popup-btns {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px 8px;
+    }
+    .retro-btn-fake {
+      background: #c0c0c0;
+      border-top: 1px solid #fff;
+      border-left: 1px solid #fff;
+      border-right: 1px solid #000;
+      border-bottom: 1px solid #000;
+      padding: 2px 12px;
+      font-size: 10px;
+    }
+
+    .retro-bsod-slip {
+      position: absolute;
+      z-index: 26;
+      pointer-events: none;
+      background: #0014cc;
+      color: rgba(235, 242, 255, 0.88);
+      font-size: 8.5px;
+      line-height: 1.3;
+      padding: 6px 8px;
+      border: 1px solid rgba(130, 180, 255, 0.35);
+      white-space: pre;
+      opacity: 0.88;
+    }
+
+    .retro-badge {
+      position: absolute;
+      z-index: 27;
+      pointer-events: none;
+      width: 88px;
+      height: 31px;
+      border: 1px solid #000;
+      font-family: "Courier New", monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      line-height: 1.05;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+    }
+
+    .frozen-cursor {
+      position: absolute;
+      z-index: 33;
+      pointer-events: none;
+      width: 16px;
+      height: 22px;
+      filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.7));
+    }
+
     .os-artifact {
       position: absolute;
       z-index: 28;
@@ -409,11 +622,10 @@
       gap: 3px;
       user-select: none;
       cursor: pointer;
-      will-change: transform, opacity;
     }
     .os-artifact.deep {
       z-index: 12;
-      opacity: 0.44;
+      opacity: 0.48;
       pointer-events: none;
     }
     .os-artifact svg {
@@ -427,33 +639,17 @@
       font-size: 9px;
       line-height: 1.1;
       color: #eef3ff;
-      background: rgba(0, 22, 134, 0.76);
+      background: rgba(0, 22, 134, 0.78);
       padding: 1px 4px;
       white-space: nowrap;
       border: 1px dotted rgba(255, 255, 255, 0.4);
-    }
-
-    .glass-tag {
-      position: absolute;
-      z-index: 27;
-      pointer-events: none;
-      padding: 3px 7px;
-      font-size: 9px;
-      letter-spacing: 0.14em;
-      color: rgba(240, 246, 255, 0.78);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      will-change: transform, opacity;
     }
 
     .wire-trace {
       position: absolute;
       z-index: 29;
       pointer-events: none;
-      border: 1px solid rgba(255, 24, 48, 0.44);
-      will-change: transform, opacity;
+      border: 1px solid rgba(255, 24, 48, 0.46);
     }
     .wire-trace::before {
       content: "";
@@ -468,19 +664,18 @@
     .clippy-slot {
       position: absolute;
       pointer-events: none !important;
-      z-index: 30;
-      opacity: 0.72;
-      filter: grayscale(0.28) contrast(1.18) brightness(0.84) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
+      z-index: 34;
+      opacity: 0.78;
+      filter: grayscale(0.2) contrast(1.18) brightness(0.86) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
       image-rendering: pixelated;
-      will-change: transform, opacity;
     }
     .clippy-slot.deep {
       z-index: 12;
-      opacity: 0.38;
-      filter: grayscale(0.72) brightness(0.58);
+      opacity: 0.44;
+      filter: grayscale(0.68) brightness(0.62);
     }
     .clippy-slot.chroma {
-      filter: sepia(0.5) hue-rotate(175deg) saturate(2.3) contrast(1.24) brightness(0.84);
+      filter: sepia(0.45) hue-rotate(175deg) saturate(2.2) contrast(1.22) brightness(0.86);
     }
     .clippy-slot .clippy {
       position: relative !important;
@@ -494,53 +689,70 @@
       display: none !important;
     }
 
-    #bottom-arc {
+    #bottom-u {
       position: fixed;
-      left: -4vw;
-      right: -4vw;
+      left: -2vw;
+      right: -2vw;
       bottom: -2dvh;
-      height: 26dvh;
-      z-index: 82;
+      height: 54dvh;
+      z-index: 80;
       pointer-events: none;
       overflow: hidden;
       opacity: 0;
-      transform: translate3d(0, 28dvh, 0);
+      transform: translate3d(0, 56dvh, 0);
       will-change: transform, opacity;
+    }
+
+    #u-shell {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
       mask-size: 100% 100%;
       -webkit-mask-size: 100% 100%;
       mask-repeat: no-repeat;
       -webkit-mask-repeat: no-repeat;
     }
 
-    .arc-layer {
+    .u-layer {
       position: absolute;
       inset: 0;
       background-size: cover;
       background-position: center;
       will-change: transform, filter;
     }
-    #arc-base {
+    #u-base {
       filter: contrast(1.48) saturate(1.55) url(#arc-fracture);
     }
-    #arc-chroma-a {
+    #u-chroma-a {
       mix-blend-mode: screen;
-      opacity: 0.72;
-      filter: hue-rotate(115deg) contrast(1.7) saturate(1.8);
+      opacity: 0.76;
+      filter: hue-rotate(115deg) contrast(1.75) saturate(1.85);
     }
-    #arc-chroma-b {
+    #u-chroma-b {
       mix-blend-mode: hard-light;
-      opacity: 0.64;
-      filter: hue-rotate(-130deg) contrast(1.85) saturate(1.9) url(#yuv-tear);
+      opacity: 0.66;
+      filter: hue-rotate(-130deg) contrast(1.9) saturate(1.9) url(#yuv-tear);
     }
-    .arc-bars {
+    .u-scan {
       position: absolute;
       inset: 0;
       background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.25) 0 2px,
+        rgba(0, 0, 0, 0.24) 0 2px,
         transparent 2px 4px
       );
-      pointer-events: none;
+    }
+
+    .u-inner-bit {
+      position: absolute;
+      z-index: 8;
+      background-size: cover;
+      background-position: center;
+      filter: contrast(1.8) saturate(1.9);
+      mix-blend-mode: screen;
+      opacity: 0.82;
+      box-shadow: 2px 0 0 #00f0ff, -2px 0 0 #ff0055;
+      will-change: transform, opacity;
     }
   </style>
 </head>
@@ -562,11 +774,11 @@
       </filter>
       <filter id="erode-hard" x="-18%" y="-18%" width="136%" height="136%">
         <feTurbulence type="fractalNoise" baseFrequency="0.14 0.34" numOctaves="3" seed="17" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="44" xChannelSelector="R" yChannelSelector="G"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="42" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
       <filter id="arc-fracture" x="-10%" y="-10%" width="120%" height="120%">
         <feTurbulence type="fractalNoise" baseFrequency="0.025 0.26" numOctaves="2" seed="5" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="28" xChannelSelector="R" yChannelSelector="B"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="B"/>
       </filter>
     </defs>
   </svg>
@@ -587,13 +799,16 @@
 
   <main id="world"></main>
 
-  <div id="bottom-arc" aria-hidden="true">
-    <div class="arc-layer" id="arc-base"></div>
-    <div class="arc-layer" id="arc-chroma-a"></div>
-    <div class="arc-layer" id="arc-chroma-b"></div>
-    <div class="arc-bars"></div>
+  <div id="bottom-u" aria-hidden="true">
+    <div id="u-shell">
+      <div class="u-layer" id="u-base"></div>
+      <div class="u-layer" id="u-chroma-a"></div>
+      <div class="u-layer" id="u-chroma-b"></div>
+      <div class="u-scan"></div>
+    </div>
   </div>
 
+  <div id="vhs-bar" aria-hidden="true"></div>
   <div class="scanlines" aria-hidden="true"></div>
   <div class="film-grain" aria-hidden="true"></div>
 
@@ -626,8 +841,6 @@
       } catch {}
 
       const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-      const pxUrl = (id, w = 640) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
-
       const world = document.getElementById("world");
       const depthPx = document.getElementById("depth-px");
       const depthPct = document.getElementById("depth-pct");
@@ -635,55 +848,63 @@
       const bgConcrete = document.getElementById("bg-concrete");
       const bgClouds = document.getElementById("bg-clouds");
       const bgCrt = document.getElementById("bg-crt");
-      const bottomArc = document.getElementById("bottom-arc");
-      const arcBase = document.getElementById("arc-base");
-      const arcChromaA = document.getElementById("arc-chroma-a");
-      const arcChromaB = document.getElementById("arc-chroma-b");
+      const vhsBar = document.getElementById("vhs-bar");
+      const bottomU = document.getElementById("bottom-u");
+      const uShell = document.getElementById("u-shell");
+      const uBase = document.getElementById("u-base");
+      const uChromaA = document.getElementById("u-chroma-a");
+      const uChromaB = document.getElementById("u-chroma-b");
 
-      const CURATED = {
-        brutalist: [
-          pxUrl(35437519), pxUrl(31635618), pxUrl(3188582), pxUrl(29345517),
-          pxUrl(16291606), pxUrl(7708419), pxUrl(35327758), pxUrl(16662690),
-          pxUrl(14237015), pxUrl(19291544), pxUrl(5195661), pxUrl(117335), pxUrl(11860020)
-        ],
-        pylons: [
-          pxUrl(34532812), pxUrl(16673059), pxUrl(27247228), pxUrl(10890744)
-        ],
-        liminal: [
-          pxUrl(29579676), pxUrl(16452322), pxUrl(22638364), pxUrl(36259605),
-          pxUrl(10500255), pxUrl(5158169), pxUrl(3370661), pxUrl(10150714),
-          pxUrl(34180084), pxUrl(17375886)
-        ],
-        sky: [
-          pxUrl(35548929), pxUrl(34672351), pxUrl(12006619), pxUrl(38359477), pxUrl(8824761)
-        ],
-        walkers: [
-          pxUrl(36599970), pxUrl(30171559), pxUrl(17950520), pxUrl(33681376),
-          pxUrl(15202448), pxUrl(41475449), pxUrl(26612511), pxUrl(939661)
-        ],
-        crt: [
-          pxUrl(37148217), pxUrl(9140590), pxUrl(6968874), pxUrl(6968875),
-          pxUrl(15573679), pxUrl(9623022), pxUrl(35753334), pxUrl(18867525)
-        ],
-        eyes: [
-          pxUrl(3732993), pxUrl(28295067), pxUrl(38227440)
-        ]
-      };
+      const VERIFIED_BASE = [
+        "https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1705034598432-1694e203cdf3?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1582787579699-37b709bbbb4d?auto=format&fit=crop&w=900&q=80",
+        "https://images.pexels.com/photos/31635618/pexels-photo-31635618.jpeg?auto=compress&cs=tinysrgb&w=700",
+        "https://images.pexels.com/photos/12006619/pexels-photo-12006619.jpeg?auto=compress&cs=tinysrgb&w=700",
+        "https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=700"
+      ];
+
+      const VERIFIED_EYES = [
+        "https://images.unsplash.com/photo-1657040540860-9744ac68a1d8?auto=format&fit=crop&w=800&q=80"
+      ];
 
       const GLITCH_ASSETS = [
-        pxUrl(6968874), pxUrl(6968875), pxUrl(9623022), pxUrl(15573679),
-        pxUrl(35753334), pxUrl(18867525)
+        "https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=700",
+        "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=800&q=80"
       ];
 
-      const CAT_ORDER = ["brutalist", "pylons", "liminal", "sky", "walkers", "crt"];
-      const ALL_CURATED = [
-        ...CURATED.brutalist,
-        ...CURATED.pylons,
-        ...CURATED.liminal,
-        ...CURATED.sky,
-        ...CURATED.walkers,
-        ...CURATED.crt
+      const WIKI_BATCHES = [
+        [
+          { key: "brutalist", q: "filetype:bitmap brutalist concrete architecture" },
+          { key: "pylons",    q: "filetype:bitmap electricity pylon power lines sky" },
+          { key: "subway",    q: "filetype:bitmap subway station underground platform" }
+        ],
+        [
+          { key: "walkers",   q: "filetype:bitmap shibuya tokyo pedestrian crossing" },
+          { key: "liminal",   q: "filetype:bitmap foggy highway concrete overpass" },
+          { key: "sky",       q: "filetype:bitmap cumulus clouds green meadow sky" }
+        ],
+        [
+          { key: "crt",       q: "filetype:bitmap crt monitor oscilloscope computer" },
+          { key: "platten",   q: "filetype:bitmap plattenbau concrete apartment facade" },
+          { key: "glitch",    q: "filetype:bitmap glitch art databending pixel sorting" }
+        ]
       ];
+
+      const EXCLUDE = /diagram|chart|map|logo|flag|coat|icon|drawing|sketch|painting|illustration|stamp|coin|book|page|poster|svg|museum|exhibit|statue|monument|temple|church|castle|ruin|flower|bird|insect|butterfly|cat|dog|cow|horse|sheep|elephant|monkey|tiger|animal|zoo|safari|food|cake|wedding|signpost|plaque|fantasy|ai_generated|midjourney|render|cgi|fractal|moon|eclipse|planet|galaxy|nebula|anime|manga|cartoon|comic|cosplay|blood|gore|horror|zombie|skeleton|skull|devil|demon|vampire|halloween|balloon|nude|naked|muybridge|locomotion|erotic|topless|nsfw|india|mumbai|delhi|kolkata|chennai|bengaluru|bangalore|hyderabad|varanasi|jaipur|kerala|punjab|gujarat|maharashtra|tamil|dhaka|bangladesh|pakistan|karachi|lahore|nepal|kathmandu|sri_lanka|africa|lagos|cairo|festival|parade|protest|beach|swim|bikini|child|children|baby|toddler|infant|portrait|selfie|table|spreadsheet|document|letter|text|van_gogh|balaclava/i;
+
+      const GLITCH_EXCLUDE = /diagram|chart|graph|table|spreadsheet|book|page|document|letter|pdf|text|map|van_gogh|painting|portrait|face|balaclava|nude|naked|logo|flag|icon|svg|meme/i;
+
+      const CAT_ORDER = ["brutalist", "pylons", "subway", "walkers", "liminal", "sky", "crt", "platten"];
+      const pools = {};
+      CAT_ORDER.forEach(c => { pools[c] = []; });
+      const liveAll = [];
+      const seenUrls = new Set();
 
       function shuffle(arr) {
         const copy = [...arr];
@@ -694,21 +915,16 @@
         return copy;
       }
 
-      const queues = {};
-      CAT_ORDER.forEach(c => { queues[c] = shuffle(CURATED[c]); });
-      queues.eyes = shuffle(CURATED.eyes);
-      const cursors = {};
-      [...CAT_ORDER, "eyes"].forEach(c => { cursors[c] = 0; });
-
-      function nextFromCat(cat) {
-        const q = queues[cat] || ALL_CURATED;
-        const idx = cursors[cat] || 0;
-        const url = q[idx % q.length];
-        cursors[cat] = idx + 1;
-        return url;
+      function pickPool(cat, current = "") {
+        const list = pools[cat]?.length ? pools[cat] : (liveAll.length ? liveAll : VERIFIED_BASE);
+        for (let i = 0; i < 6; i++) {
+          const u = list[Math.floor(Math.random() * list.length)];
+          if (u !== current) return u;
+        }
+        return list[0];
       }
 
-      function pickRandomGlitch() {
+      function pickGlitch() {
         return GLITCH_ASSETS[Math.floor(Math.random() * GLITCH_ASSETS.length)];
       }
 
@@ -723,11 +939,9 @@
 
         let rects = "";
         const threshold = 0.72 - expand;
-
         for (let y = 0; y < rows; y++) {
           const streak = rnd() < 0.24 ? (rnd() * 0.24) : 0;
           let runStart = -1;
-
           for (let x = 0; x <= cols; x++) {
             let keep = false;
             if (x < cols) {
@@ -775,7 +989,7 @@
               const cx = Math.abs((x / cols) * 2 - 1);
               const cy = Math.abs((y / rows) * 2 - 1);
               const edgeBias = Math.max(cx, cy) * 0.42;
-              const thresh = amount * 1.25 - (0.42 - edgeBias) + rowBurst;
+              const thresh = amount * 1.24 - (0.42 - edgeBias) + rowBurst;
               keep = rnd() > thresh;
             }
             if (keep && runStart === -1) runStart = x;
@@ -795,10 +1009,10 @@
         makeDisintegrateMask(0.74, 31)
       ];
 
-      function makeBottomArcMask() {
+      function makeBottomUMask() {
         const cols = 96;
-        const rows = 44;
-        let s = 4159;
+        const rows = 76;
+        let s = 7321;
         const rnd = () => {
           s = (s * 1664525 + 1013904223) % 4294967296;
           return s / 4294967296;
@@ -807,20 +1021,20 @@
         let rects = "";
         for (let y = 0; y < rows; y++) {
           let runStart = -1;
+          const ny = y / (rows - 1);
           for (let x = 0; x <= cols; x++) {
             let keep = false;
             if (x < cols) {
               const nx = (x / (cols - 1)) * 2 - 1;
-              const curve = 0.64 - Math.pow(Math.abs(nx), 1.9) * 0.56;
-              const jag = Math.sin(x * 0.7) * 0.045 + Math.cos(x * 1.8) * 0.025;
-              const border = curve + jag;
-              const ny = y / (rows - 1);
+              const uCurve = 0.80 - Math.pow(Math.abs(nx), 4.4) * 0.74;
+              const jag = Math.sin(x * 0.65) * 0.025 + Math.cos(x * 1.9) * 0.015;
+              const boundary = uCurve + jag;
 
-              if (ny >= border + 0.14) {
+              if (ny >= boundary + 0.09) {
                 keep = true;
-              } else if (ny >= border - 0.16) {
-                const t = clamp((ny - (border - 0.16)) / 0.30, 0, 1);
-                keep = rnd() < Math.pow(t, 1.5);
+              } else if (ny >= boundary - 0.14) {
+                const t = clamp((ny - (boundary - 0.14)) / 0.23, 0, 1);
+                keep = rnd() < Math.pow(t, 1.55);
               }
             }
             if (keep && runStart === -1) runStart = x;
@@ -874,6 +1088,14 @@
             <rect x="8" y="16" width="5" height="4" fill="#46c850"/>
           </svg>`;
         }
+        if (kind === "warn") {
+          return `<svg viewBox="0 0 16 15" shape-rendering="crispEdges">
+            <polygon points="8,0 16,15 0,15" fill="#000"/>
+            <polygon points="8,2 14,14 2,14" fill="#ffe600"/>
+            <rect x="7" y="5" width="2" height="5" fill="#000"/>
+            <rect x="7" y="11" width="2" height="2" fill="#000"/>
+          </svg>`;
+        }
         return `<svg viewBox="0 0 32 32" shape-rendering="crispEdges">
           <rect x="7" y="3" width="18" height="3" fill="#000"/>
           <polygon points="9,6 23,6 17,16 23,26 9,26 15,16" fill="#e8f4ff" stroke="#000" stroke-width="1.5"/>
@@ -887,8 +1109,10 @@
       const allCards = [];
       const uncannyCards = [];
       const eyeCards = [];
-      const movers = [];
+      const parallaxNodes = [];
       const reverbVideos = [];
+      const pctNodes = [];
+      const uInnerBits = [];
 
       const FRONT_GRADES = ["grade-front", "grade-vivid", "grade-mono", "grade-front"];
       const BACK_GRADES = ["grade-back", "grade-back-blue"];
@@ -896,6 +1120,18 @@
 
       const EYE_BEATS = new Set([4, 12, 20, 28]);
       const UNCANNY_BEATS = new Set([2, 6, 10, 14, 18, 22, 26, 30]);
+
+      function safeSetCardImage(card, url, withGlitch = false) {
+        const pre = new Image();
+        pre.decoding = "async";
+        pre.onload = () => {
+          card.src = url;
+          card.el.style.setProperty("--img", `url("${url}")`);
+          card.upgraded = true;
+          if (withGlitch) runSpiderGlitch(card, Math.random() < 0.55);
+        };
+        pre.src = url;
+      }
 
       function createCard(cfg) {
         const el = document.createElement("div");
@@ -912,7 +1148,7 @@
           const backMask = makeFinePixelMask(cfg.decaySide, cfg.seed, 0.14);
           underEl.style.maskImage = backMask;
           underEl.style.webkitMaskImage = backMask;
-          underEl.style.backgroundImage = `url("${pickRandomGlitch()}")`;
+          underEl.style.backgroundImage = `url("${pickGlitch()}")`;
           const shiftX = cfg.decaySide === "left" ? -5 : 5;
           underEl.style.transform = `translate3d(${shiftX}px, 2px, 0)`;
           el.appendChild(underEl);
@@ -929,19 +1165,11 @@
         frame.innerHTML = `<div class="sv-layer sv-base"></div><div class="sv-layer sv-c"></div><div class="sv-layer sv-m"></div><div class="sv-layer sv-slice"></div><div class="sv-dots"></div><div class="sv-asset-flash"></div>`;
         el.appendChild(frame);
 
-        const initialUrl = nextFromCat(cfg.cat);
+        const initialUrl = cfg.cat === "eyes"
+          ? VERIFIED_EYES[cfg.seed % VERIFIED_EYES.length]
+          : VERIFIED_BASE[cfg.seed % VERIFIED_BASE.length];
         el.style.setProperty("--img", `url("${initialUrl}")`);
-        el.style.setProperty("--g-img", `url("${pickRandomGlitch()}")`);
-
-        const pre = new Image();
-        pre.decoding = "async";
-        pre.onload = () => el.classList.add("loaded");
-        pre.onerror = () => {
-          const fb = ALL_CURATED[cfg.seed % ALL_CURATED.length];
-          el.style.setProperty("--img", `url("${fb}")`);
-          el.classList.add("loaded");
-        };
-        pre.src = initialUrl;
+        el.style.setProperty("--g-img", `url("${pickGlitch()}")`);
 
         const obj = {
           el,
@@ -951,6 +1179,7 @@
           cat: cfg.cat,
           plane: cfg.plane,
           src: initialUrl,
+          upgraded: false,
           glitching: false,
           erodeStage: -1,
           topDvh: cfg.top,
@@ -961,16 +1190,47 @@
           el.addEventListener("click", () => triggerSpiderGlitch(obj, cfg.plane === "front"));
         }
 
-        movers.push({
+        parallaxNodes.push({
           el,
           speed: cfg.speed,
-          recoil: cfg.recoil,
           tilt: cfg.tilt,
           baseY: 0
         });
 
         allCards.push(obj);
         return obj;
+      }
+
+      function buildBottomU() {
+        const uMask = makeBottomUMask();
+        uShell.style.maskImage = uMask;
+        uShell.style.webkitMaskImage = uMask;
+
+        uBase.style.backgroundImage = `url("${GLITCH_ASSETS[0]}")`;
+        uChromaA.style.backgroundImage = `url("${GLITCH_ASSETS[1]}")`;
+        uChromaB.style.backgroundImage = `url("${GLITCH_ASSETS[2]}")`;
+
+        const innerSpots = [
+          { left: 22, top: 26, w: 6,  h: 4 },
+          { left: 74, top: 18, w: 7,  h: 5 },
+          { left: 42, top: 52, w: 8,  h: 4 },
+          { left: 78, top: 44, w: 5,  h: 6 },
+          { left: 19, top: 68, w: 9,  h: 5 },
+          { left: 61, top: 64, w: 6,  h: 4 },
+          { left: 32, top: 38, w: 4,  h: 3 },
+          { left: 68, top: 56, w: 7,  h: 3 }
+        ];
+        innerSpots.forEach((sp, i) => {
+          const bit = document.createElement("div");
+          bit.className = "u-inner-bit";
+          bit.style.left = `${sp.left}%`;
+          bit.style.top = `${sp.top}%`;
+          bit.style.width = `${sp.w}%`;
+          bit.style.height = `${sp.h}%`;
+          bit.style.backgroundImage = `url("${GLITCH_ASSETS[i % GLITCH_ASSETS.length]}")`;
+          bottomU.appendChild(bit);
+          uInnerBits.push(bit);
+        });
       }
 
       function buildWorld() {
@@ -980,7 +1240,7 @@
           const strip = document.createElement("div");
           strip.className = "bg-drift-strip";
           const isLeft = g % 2 === 0;
-          strip.style.top = `${18 + g * 102}dvh`;
+          strip.style.top = `${20 + g * 102}dvh`;
           strip.style.left = isLeft ? `${-6 + (g % 3) * 8}vw` : `${48 + (g % 3) * 7}vw`;
           strip.style.width = `${46 + (g % 3) * 8}vw`;
           strip.style.height = `${16 + (g % 3) * 5}dvh`;
@@ -993,8 +1253,23 @@
           img.src = GLITCH_ASSETS[g % GLITCH_ASSETS.length];
           strip.appendChild(img);
           bgStrips.push({ el: strip, img });
-          movers.push({ el: strip, speed: -0.2, recoil: 0.35, tilt: (g % 2 ? -1.6 : 1.6), baseY: 0 });
+          parallaxNodes.push({ el: strip, speed: -0.09, tilt: (g % 2 ? -1.4 : 1.4), baseY: 0 });
           frag.appendChild(strip);
+        }
+
+        for (let s = 0; s < 6; s++) {
+          const sm = document.createElement("div");
+          sm.className = "bg-smpte";
+          const isLeft = s % 2 === 0;
+          sm.style.top = `${84 + s * 228}dvh`;
+          sm.style.left = isLeft ? "-4vw" : "66vw";
+          sm.style.width = "38vw";
+          sm.style.height = "14dvh";
+          const m = makeFinePixelMask(isLeft ? "right" : "left", 810 + s, 0.04);
+          sm.style.maskImage = m;
+          sm.style.webkitMaskImage = m;
+          sm.innerHTML = `<div class="bg-smpte-top"></div><div class="bg-smpte-bot"></div>`;
+          frag.appendChild(sm);
         }
 
         const tickerTexts = [
@@ -1006,10 +1281,9 @@
         for (let t = 0; t < 18; t++) {
           const tk = document.createElement("div");
           tk.className = "bg-ticker";
-          tk.style.top = `${26 + t * 78}dvh`;
+          tk.style.top = `${26 + t * 80}dvh`;
           tk.style.left = t % 2 === 0 ? `${8 + (t % 3) * 14}vw` : `${56 - (t % 3) * 10}vw`;
           tk.textContent = tickerTexts[t % tickerTexts.length];
-          movers.push({ el: tk, speed: -0.16, recoil: 0.3, tilt: 0, baseY: 0 });
           frag.appendChild(tk);
         }
 
@@ -1036,8 +1310,7 @@
             hasDecay,
             decaySide: isLeft ? "right" : (b % 4 === 1 ? "bottom" : "left"),
             seed: b + 23,
-            speed: isLeft ? 0.07 : -0.07,
-            recoil: 0.9,
+            speed: isLeft ? 0.045 : -0.045,
             tilt: TILTS[b % TILTS.length]
           });
 
@@ -1057,25 +1330,107 @@
               hasDecay: b % 4 === 0,
               decaySide: "bottom",
               seed: b + 410,
-              speed: -0.14,
-              recoil: 0.35,
-              tilt: (b % 4 === 0 ? -1.4 : 1.4)
+              speed: -0.06,
+              tilt: (b % 4 === 0 ? -1.2 : 1.2)
             });
             frag.appendChild(backObj.el);
           }
         }
 
+        const fxClasses = ["fx-lens-invert", "fx-lens-acid", "fx-lens-xerox", "fx-lens-bsod", "fx-lens-pixel"];
+        const fxTitles = ["INV_01", "CV_SCAN", "XEROX", "BSOD_MAP", "OPTIC_ERR"];
+        for (let w = 0; w < 14; w++) {
+          const idx = Math.floor(Math.random() * fxClasses.length);
+          const win = document.createElement("div");
+          win.className = `fx-window ${fxClasses[idx]}${Math.random() < 0.45 ? " fx-flick" : ""}`;
+          const topDvh = 18 + w * 96 + Math.floor(Math.random() * 44);
+          const widthVw = 24 + Math.floor(Math.random() * 22);
+          const leftVw = Math.floor(Math.random() * (96 - widthVw));
+          const heightDvh = 11 + Math.floor(Math.random() * 11);
+          win.style.top = `${topDvh}dvh`;
+          win.style.left = `${leftVw}vw`;
+          win.style.width = `${widthVw}vw`;
+          win.style.height = `${heightDvh}dvh`;
+
+          const pct = String(Math.floor(32 + Math.random() * 68)).padStart(3, "0") + "%";
+          win.innerHTML = `<div class="fx-bar"><span>${fxTitles[idx]}</span><span class="fx-pct">${pct}</span></div>`;
+          pctNodes.push(win.querySelector(".fx-pct"));
+          frag.appendChild(win);
+        }
+
+        const popupTemplates = [
+          { title: "System message", body: "", btns: ["Ok", "Cancel"] },
+          { title: "Error", body: "0x00000042", btns: ["Fix"] },
+          { title: "Memory", body: "Not responding", btns: ["Ignore"] },
+          { title: "System message", body: "", btns: ["Ok"] }
+        ];
+        for (let p = 0; p < 6; p++) {
+          const tpl = popupTemplates[Math.floor(Math.random() * popupTemplates.length)];
+          const pop = document.createElement("div");
+          pop.className = "retro-popup";
+          const pw = 40 + Math.floor(Math.random() * 16);
+          const pl = Math.floor(Math.random() * (94 - pw));
+          const pt = 64 + p * 220 + Math.floor(Math.random() * 65);
+          pop.style.top = `${pt}dvh`;
+          pop.style.left = `${pl}vw`;
+          pop.style.width = `${pw}vw`;
+          const btnsHTML = tpl.btns.map(b => `<span class="retro-btn-fake">${b}</span>`).join("");
+          pop.innerHTML = `<div class="retro-popup-bar"><span>${tpl.title}</span><span class="retro-popup-x">×</span></div><div class="retro-popup-body">${tpl.body ? `<span>${tpl.body}</span>` : ""}</div><div class="retro-popup-btns">${btnsHTML}</div>`;
+          frag.appendChild(pop);
+        }
+
+        const bsodTexts = [
+          "*** STOP: 0x0000007E\ndisable BIOS caching",
+          "FATAL_EXCEPTION 0E\n0028:C0011E36 VXD",
+          "PAGE_FAULT_IN_NONPAGED\nMEMORY_DUMP_FAILED"
+        ];
+        for (let bs = 0; bs < 5; bs++) {
+          const el = document.createElement("div");
+          el.className = "retro-bsod-slip";
+          el.style.top = `${112 + bs * 255 + Math.floor(Math.random() * 48)}dvh`;
+          el.style.left = `${6 + Math.floor(Math.random() * 46)}vw`;
+          el.textContent = bsodTexts[bs % bsodTexts.length];
+          frag.appendChild(el);
+        }
+
+        const badges = [
+          { bg: "#0000aa", col: "#fff", txt: "BSOD\nINSIDE" },
+          { bg: "#000", col: "#39ff75", txt: "NO SIGNAL\n0x42" },
+          { bg: "#d91420", col: "#fff", txt: "ERR_404\nLIVE" },
+          { bg: "#d4d0c8", col: "#000", txt: "BEST IN\n800x600" },
+          { bg: "#141418", col: "#00f0ff", txt: "NETSCAPE\nNOW" }
+        ];
+        badges.forEach((b, i) => {
+          const el = document.createElement("div");
+          el.className = "retro-badge";
+          el.style.background = b.bg;
+          el.style.color = b.col;
+          el.style.top = `${156 + i * 245 + Math.floor(Math.random() * 40)}dvh`;
+          el.style.left = `${8 + Math.floor(Math.random() * 68)}vw`;
+          el.innerText = b.txt;
+          frag.appendChild(el);
+        });
+
+        for (let fc = 0; fc < 8; fc++) {
+          const cur = document.createElement("div");
+          cur.className = "frozen-cursor";
+          cur.style.top = `${82 + fc * 168 + Math.floor(Math.random() * 45)}dvh`;
+          cur.style.left = `${10 + Math.floor(Math.random() * 78)}vw`;
+          cur.innerHTML = `<svg viewBox="0 0 14 20" shape-rendering="crispEdges"><polygon points="0,0 0,16 4,12 7,19 9,18 6,11 11,11" fill="#ffffff" stroke="#000000" stroke-width="1.2"/></svg>`;
+          frag.appendChild(cur);
+        }
+
         const artifacts = [
           { top: 54,   left: 6,  kind: "folder",    label: "SYS32",   deep: false },
           { top: 196,  left: 78, kind: "pc",        label: "MY_PC",   deep: false },
-          { top: 348,  left: 42, kind: "folder",    label: "CACHE",   deep: true },
+          { top: 348,  left: 42, kind: "warn",      label: "ALERT",   deep: false },
           { top: 502,  left: 5,  kind: "bin",       label: "TRASH",   deep: false },
           { top: 656,  left: 77, kind: "net",       label: "NET_98",  deep: false },
           { top: 812,  left: 40, kind: "hourglass", label: "WAIT",    deep: true },
           { top: 964,  left: 7,  kind: "folder",    label: "DUMP_42", deep: false },
-          { top: 1120, left: 76, kind: "pc",        label: "NODE_09", deep: false }
+          { top: 1120, left: 76, kind: "warn",      label: "0x0042",  deep: false }
         ];
-        artifacts.forEach((a, idx) => {
+        artifacts.forEach(a => {
           const el = document.createElement("div");
           el.className = `os-artifact${a.deep ? " deep" : ""}`;
           el.style.top = `${a.top}dvh`;
@@ -1093,23 +1448,6 @@
               }, 240);
             });
           }
-          movers.push({ el, speed: a.deep ? -0.15 : (idx % 2 === 0 ? 0.1 : -0.1), recoil: a.deep ? 0.35 : 1.2, tilt: (idx % 3 - 1) * 1.3, baseY: 0 });
-          frag.appendChild(el);
-        });
-
-        const glassTags = [
-          { top: 126,  left: 64, text: "REV // -1.0x" },
-          { top: 438,  left: 8,  text: "DRIFT_04" },
-          { top: 764,  left: 62, text: "DECAY_ZONE" },
-          { top: 1084, left: 10, text: "SIG_LOSS" }
-        ];
-        glassTags.forEach((g, idx) => {
-          const el = document.createElement("div");
-          el.className = "glass-tag";
-          el.style.top = `${g.top}dvh`;
-          el.style.left = `${g.left}vw`;
-          el.textContent = g.text;
-          movers.push({ el, speed: idx % 2 === 0 ? 0.09 : -0.09, recoil: 1.0, tilt: 0, baseY: 0 });
           frag.appendChild(el);
         });
 
@@ -1119,71 +1457,102 @@
           { top: 728,  left: 8,  w: 34, h: 12 },
           { top: 1044, left: 54, w: 36, h: 12 }
         ];
-        traces.forEach((t, idx) => {
+        traces.forEach(t => {
           const el = document.createElement("div");
           el.className = "wire-trace";
           el.style.top = `${t.top}dvh`;
           el.style.left = `${t.left}vw`;
           el.style.width = `${t.w}vw`;
           el.style.height = `${t.h}dvh`;
-          movers.push({ el, speed: idx % 2 === 0 ? 0.11 : -0.11, recoil: 1.2, tilt: 0, baseY: 0 });
           frag.appendChild(el);
         });
 
         world.appendChild(frag);
-
-        const arcMask = makeBottomArcMask();
-        bottomArc.style.maskImage = arcMask;
-        bottomArc.style.webkitMaskImage = arcMask;
-        arcBase.style.backgroundImage = `url("${GLITCH_ASSETS[0]}")`;
-        arcChromaA.style.backgroundImage = `url("${GLITCH_ASSETS[1]}")`;
-        arcChromaB.style.backgroundImage = `url("${GLITCH_ASSETS[2]}")`;
+        buildBottomU();
       }
 
-      async function enrichWithRealGlitchAndVideos() {
-        const glitchUrl =
+      async function fetchWikiSearch(query, isGlitch = false) {
+        const url =
           "https://commons.wikimedia.org/w/api.php?action=query" +
-          "&generator=categorymembers&gcmtitle=Category:Glitch_art" +
-          "&gcmtype=file&gcmlimit=24" +
+          "&generator=search&gsrnamespace=6&gsrlimit=45" +
+          "&gsrsearch=" + encodeURIComponent(query) +
           "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=440" +
           "&format=json&origin=*";
-
-        const walkVidUrl =
-          "https://commons.wikimedia.org/w/api.php?action=query" +
-          "&generator=search&gsrnamespace=6&gsrlimit=12" +
-          "&gsrsearch=" + encodeURIComponent("filetype:video shibuya crossing") +
-          "&prop=imageinfo&iiprop=url|mime|size" +
-          "&format=json&origin=*";
-
-        const badTitle = /diagram|chart|table|book|page|document|letter|text|map|van_gogh|painting|portrait|face|balaclava|nude|naked|logo|flag|icon|svg|meme/i;
-
-        try {
-          const res = await fetch(glitchUrl);
-          if (res.ok) {
-            const data = await res.json();
-            const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
-            const extra = [];
-            for (const p of pages) {
-              if (badTitle.test(p.title || "")) continue;
-              const info = p.imageinfo?.[0];
-              if (!info) continue;
-              if ((info.mime === "image/jpeg" || info.mime === "image/png") && (info.width || 0) >= 340) {
-                extra.push(info.thumburl || info.url);
-              }
-            }
-            if (extra.length) {
-              GLITCH_ASSETS.push(...shuffle(extra));
-              bgStrips.forEach((s, i) => {
-                s.img.src = GLITCH_ASSETS[(i + 2) % GLITCH_ASSETS.length];
-              });
-              arcBase.style.backgroundImage = `url("${GLITCH_ASSETS[GLITCH_ASSETS.length - 1]}")`;
-              arcChromaA.style.backgroundImage = `url("${GLITCH_ASSETS[Math.floor(GLITCH_ASSETS.length / 2)]}")`;
-            }
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+        const out = [];
+        for (const p of pages) {
+          const title = p.title || "";
+          if (isGlitch) {
+            if (GLITCH_EXCLUDE.test(title)) continue;
+          } else {
+            if (/eye|iris|pupil|cornea/i.test(title)) continue;
+            if (EXCLUDE.test(title)) continue;
           }
-        } catch {}
+          const info = p.imageinfo?.[0];
+          if (!info) continue;
+          if (info.mime !== "image/jpeg" && info.mime !== "image/png") continue;
+          const w = info.width || 0;
+          const h = info.height || 0;
+          if (w < 380 || h < 260) continue;
+          if (!isGlitch && (w / h < 0.55 || w / h > 2.2)) continue;
+          const src = info.thumburl || info.url;
+          if (src && !seenUrls.has(src)) {
+            seenUrls.add(src);
+            out.push(src);
+          }
+        }
+        return shuffle(out);
+      }
+
+      async function hydrateFromWikimedia() {
+        for (const batch of WIKI_BATCHES) {
+          await Promise.allSettled(
+            batch.map(async item => {
+              try {
+                const urls = await fetchWikiSearch(item.q, item.key === "glitch");
+                if (!urls.length) return;
+                if (item.key === "glitch") {
+                  GLITCH_ASSETS.push(...urls);
+                  bgStrips.forEach((s, i) => {
+                    s.img.src = GLITCH_ASSETS[(i + 3) % GLITCH_ASSETS.length];
+                  });
+                  uBase.style.backgroundImage = `url("${GLITCH_ASSETS[GLITCH_ASSETS.length - 1]}")`;
+                  uChromaA.style.backgroundImage = `url("${GLITCH_ASSETS[Math.floor(GLITCH_ASSETS.length / 2)]}")`;
+                  uInnerBits.forEach((b, i) => {
+                    b.style.backgroundImage = `url("${GLITCH_ASSETS[(i + 2) % GLITCH_ASSETS.length]}")`;
+                  });
+                } else {
+                  pools[item.key] = urls;
+                  liveAll.push(...urls);
+                  allCards.forEach(c => {
+                    if (!c.upgraded && c.cat === item.key) {
+                      safeSetCardImage(c, pickPool(item.key, c.src), false);
+                    }
+                  });
+                }
+              } catch {}
+            })
+          );
+          await new Promise(r => setTimeout(r, 260));
+        }
+
+        allCards.forEach(c => {
+          if (!c.upgraded && c.cat !== "eyes" && liveAll.length) {
+            safeSetCardImage(c, pickPool(c.cat, c.src), false);
+          }
+        });
 
         try {
-          const res = await fetch(walkVidUrl);
+          const vidUrl =
+            "https://commons.wikimedia.org/w/api.php?action=query" +
+            "&generator=search&gsrnamespace=6&gsrlimit=12" +
+            "&gsrsearch=" + encodeURIComponent("filetype:video shibuya crossing") +
+            "&prop=imageinfo&iiprop=url|mime|size" +
+            "&format=json&origin=*";
+          const res = await fetch(vidUrl);
           if (res.ok) {
             const data = await res.json();
             const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
@@ -1209,6 +1578,7 @@
                 vid.src = vids[i % vids.length];
                 vid.addEventListener("loadeddata", () => {
                   card.hasVideo = true;
+                  card.el.classList.add("has-video");
                   vid.play().catch(() => {});
                 });
                 vid.addEventListener("error", () => vid.remove());
@@ -1237,7 +1607,7 @@
         card.el.style.setProperty("--jx1", `${(Math.random() < 0.5 ? -1 : 1) * (4 + Math.floor(Math.random() * 6))}px`);
         card.el.style.setProperty("--jx2", `${(Math.random() < 0.5 ? -1 : 1) * (5 + Math.floor(Math.random() * 7))}px`);
         if (withAsset) {
-          card.el.style.setProperty("--g-img", `url("${pickRandomGlitch()}")`);
+          card.el.style.setProperty("--g-img", `url("${pickGlitch()}")`);
           card.el.classList.add("sv-glitch-hit");
         }
         card.el.classList.add("sv-active");
@@ -1248,18 +1618,10 @@
       }
 
       function triggerSpiderGlitch(card, swapAfter = false) {
-        if (swapAfter) {
-          const next = nextFromCat(card.cat);
+        if (swapAfter && card.cat !== "eyes") {
+          const next = pickPool(card.cat, card.src);
           runSpiderGlitch(card, Math.random() < 0.6);
-          setTimeout(() => {
-            const pre = new Image();
-            pre.decoding = "async";
-            pre.onload = () => {
-              card.src = next;
-              card.el.style.setProperty("--img", `url("${next}")`);
-            };
-            pre.src = next;
-          }, 145);
+          setTimeout(() => safeSetCardImage(card, next, false), 145);
           return;
         }
         runSpiderGlitch(card, Math.random() < 0.55);
@@ -1278,9 +1640,24 @@
             const canSwap = pick.plane === "front" || pick.plane === "back";
             triggerSpiderGlitch(pick, canSwap && Math.random() < 0.28);
           }
-          setTimeout(glitchBeat, 950 + Math.random() * 1450);
+          setTimeout(glitchBeat, 920 + Math.random() * 1400);
         }
-        setTimeout(glitchBeat, 1200);
+        setTimeout(glitchBeat, 1100);
+
+        setInterval(() => {
+          if (Math.random() < 0.42) {
+            vhsBar.style.top = `${6 + Math.random() * 88}%`;
+            vhsBar.style.height = `${2 + Math.floor(Math.random() * 6)}px`;
+            vhsBar.style.opacity = "0.65";
+            setTimeout(() => { vhsBar.style.opacity = "0"; }, 110);
+          }
+        }, 1700);
+
+        setInterval(() => {
+          if (!pctNodes.length) return;
+          const n = pctNodes[Math.floor(Math.random() * pctNodes.length)];
+          n.textContent = Math.random() < 0.2 ? "#S@*" : (String(Math.floor(24 + Math.random() * 76)).padStart(3, "0") + "%");
+        }, 520);
 
         setInterval(() => {
           const vh = window.innerHeight;
@@ -1314,7 +1691,7 @@
           for (const s of bgStrips) {
             const r = s.el.getBoundingClientRect();
             if (r.bottom > -80 && r.top < vh + 80 && Math.random() < 0.3) {
-              s.img.src = pickRandomGlitch();
+              s.img.src = pickGlitch();
             }
           }
         }, 2800);
@@ -1367,11 +1744,11 @@
       }
 
       function applyInPlaceDisintegration(progress) {
-        const globalSnap = clamp((progress - 0.62) / 0.34, 0, 1);
+        const globalSnap = clamp((progress - 0.64) / 0.32, 0, 1);
         for (let i = 0; i < allCards.length; i++) {
           const c = allCards[i];
-          const cardPos = clamp((c.topDvh / 1480 - 0.56) / 0.40, 0, 1);
-          const local = clamp(globalSnap * 0.48 + cardPos * globalSnap * 0.95, 0, 1);
+          const cardPos = clamp((c.topDvh / 1520 - 0.56) / 0.40, 0, 1);
+          const local = clamp(globalSnap * 0.46 + cardPos * globalSnap * 0.96, 0, 1);
 
           if (local < 0.16) {
             if (c.erodeStage !== -1) {
@@ -1393,35 +1770,38 @@
             c.frame.style.maskImage = m;
             c.frame.style.webkitMaskImage = m;
           }
-          c.el.style.opacity = String(clamp(1 - local * 0.72, 0.18, 1));
+          c.el.style.opacity = String(clamp(1 - local * 0.72, 0.2, 1));
         }
       }
 
-      let lastArcSwap = 0;
-      function updateBottomArc(progress, now) {
-        const intensity = clamp((progress - 0.89) / 0.105, 0, 1);
+      let lastUSwap = 0;
+      function updateBottomU(progress, now) {
+        const intensity = clamp((progress - 0.87) / 0.125, 0, 1);
         if (intensity <= 0.005) {
-          bottomArc.style.opacity = "0";
-          bottomArc.style.transform = "translate3d(0, 28dvh, 0)";
+          bottomU.style.opacity = "0";
+          bottomU.style.transform = "translate3d(0, 56dvh, 0)";
           return;
         }
 
-        const rise = (1 - intensity) * 26;
-        bottomArc.style.opacity = String(clamp(intensity * 1.15, 0, 1));
-        bottomArc.style.transform = `translate3d(0, ${rise.toFixed(1)}dvh, 0)`;
+        const rise = (1 - intensity) * 52;
+        bottomU.style.opacity = String(clamp(intensity * 1.18, 0, 1));
+        bottomU.style.transform = `translate3d(0, ${rise.toFixed(1)}dvh, 0)`;
 
-        if (now - lastArcSwap > 110) {
-          lastArcSwap = now;
+        if (now - lastUSwap > 105) {
+          lastUSwap = now;
           const ax = ((Math.random() - 0.5) * 14 * intensity).toFixed(1);
           const bx = ((Math.random() - 0.5) * 18 * intensity).toFixed(1);
-          arcChromaA.style.transform = `translate3d(${ax}px, -2px, 0) scale(1.04)`;
-          arcChromaB.style.transform = `translate3d(${bx}px, 2px, 0) scale(1.06)`;
-          if (Math.random() < 0.35) {
-            arcChromaA.style.backgroundImage = `url("${pickRandomGlitch()}")`;
-          }
-          if (Math.random() < 0.28) {
-            arcChromaB.style.backgroundImage = `url("${pickRandomGlitch()}")`;
-          }
+          uChromaA.style.transform = `translate3d(${ax}px, -2px, 0) scale(1.04)`;
+          uChromaB.style.transform = `translate3d(${bx}px, 2px, 0) scale(1.06)`;
+          if (Math.random() < 0.34) uChromaA.style.backgroundImage = `url("${pickGlitch()}")`;
+          if (Math.random() < 0.28) uChromaB.style.backgroundImage = `url("${pickGlitch()}")`;
+
+          uInnerBits.forEach(bit => {
+            const jx = ((Math.random() - 0.5) * 10 * intensity).toFixed(1);
+            const jy = ((Math.random() - 0.5) * 8 * intensity).toFixed(1);
+            bit.style.transform = `translate3d(${jx}px, ${jy}px, 0)`;
+            bit.style.opacity = Math.random() < 0.2 ? "0.18" : "0.86";
+          });
         }
       }
 
@@ -1443,13 +1823,12 @@
       }, { passive: true });
 
       function cacheLayoutPositions() {
-        for (let i = 0; i < movers.length; i++) {
-          const m = movers[i];
+        for (let i = 0; i < parallaxNodes.length; i++) {
+          const m = parallaxNodes[i];
           m.baseY = m.el.offsetTop + m.el.offsetHeight * 0.5;
         }
       }
 
-      let smoothY = window.scrollY;
       let lastFrame = performance.now();
 
       function loop(now) {
@@ -1459,24 +1838,21 @@
         const y = window.scrollY;
         const vh = window.innerHeight;
         const max = Math.max(1, document.documentElement.scrollHeight - vh);
-        smoothY += (y - smoothY) * 0.13;
-        const lag = y - smoothY;
-        const progress = clamp(smoothY / max, 0, 1);
+        const progress = clamp(y / max, 0, 1);
 
-        depthPx.textContent = String(Math.round(smoothY)).padStart(4, "0");
+        depthPx.textContent = String(Math.round(y)).padStart(4, "0");
         depthPct.textContent = String(Math.round(progress * 100)).padStart(2, "0") + "%";
 
-        bgConcrete.style.transform = `translate3d(0, ${(-progress * 9).toFixed(2)}%, 0) scale(${(1.04 + progress * 0.06).toFixed(3)})`;
-        bgClouds.style.transform = `translate3d(${(Math.sin(progress * 6) * 2).toFixed(2)}%, ${(progress * 7 - 3).toFixed(2)}%, 0)`;
-        bgCrt.style.transform = `translate3d(0, ${(-progress * 5).toFixed(2)}%, 0)`;
-        bgCrt.style.opacity = String((0.28 + progress * 0.24).toFixed(2));
+        bgConcrete.style.transform = `translate3d(0, ${(-progress * 8).toFixed(2)}%, 0) scale(${(1.04 + progress * 0.05).toFixed(3)})`;
+        bgClouds.style.transform = `translate3d(${(Math.sin(progress * 5) * 1.8).toFixed(2)}%, ${(progress * 6 - 3).toFixed(2)}%, 0)`;
+        bgCrt.style.transform = `translate3d(0, ${(-progress * 4).toFixed(2)}%, 0)`;
 
-        const viewMid = smoothY + vh * 0.5;
-        for (let i = 0; i < movers.length; i++) {
-          const m = movers[i];
+        const viewMid = y + vh * 0.5;
+        for (let i = 0; i < parallaxNodes.length; i++) {
+          const m = parallaxNodes[i];
           const delta = m.baseY - viewMid;
           if (Math.abs(delta) > vh * 1.45) continue;
-          const shiftY = delta * m.speed + clamp(lag * -0.14 * m.recoil, -38, 38);
+          const shiftY = delta * m.speed;
           m.el.style.transform = m.tilt
             ? `translate3d(0, ${shiftY.toFixed(1)}px, 0) rotate(${m.tilt}deg)`
             : `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
@@ -1484,7 +1860,7 @@
 
         applyInPlaceDisintegration(progress);
         stepReverbVideos(now, dt);
-        updateBottomArc(progress, now);
+        updateBottomU(progress, now);
 
         requestAnimationFrame(loop);
       }
@@ -1493,7 +1869,7 @@
       cacheLayoutPositions();
       window.addEventListener("resize", cacheLayoutPositions, { passive: true });
       startAmbientLoops();
-      enrichWithRealGlitchAndVideos();
+      hydrateFromWikimedia();
       requestAnimationFrame(loop);
     })();
   </script>
@@ -1504,45 +1880,55 @@
       const agents = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/agents/index.mjs");
       const world = document.getElementById("world");
 
+      const agentKeys = ["Clippy", "Rover", "Merlin", "Links", "Peedy", "F1"].filter(k => agents[k]);
       const SPOTS = [
-        { top: 112,  left: 2,  scale: 0.70, cls: "" },
-        { top: 348,  left: 28, scale: 0.50, cls: "deep" },
-        { top: 604,  left: 3,  scale: 0.72, cls: "chroma" },
-        { top: 862,  left: 26, scale: 0.52, cls: "deep" },
-        { top: 1118, left: 2,  scale: 0.68, cls: "" }
+        { top: 96,   left: 2,  scale: 0.70, cls: "",       key: "Clippy" },
+        { top: 248,  left: 72, scale: 0.62, cls: "",       key: "Rover" },
+        { top: 396,  left: 26, scale: 0.52, cls: "deep",   key: "Merlin" },
+        { top: 552,  left: 3,  scale: 0.72, cls: "chroma", key: "Clippy" },
+        { top: 708,  left: 70, scale: 0.60, cls: "",       key: "Links" },
+        { top: 864,  left: 28, scale: 0.54, cls: "deep",   key: "Peedy" },
+        { top: 1022, left: 4,  scale: 0.68, cls: "",       key: "F1" },
+        { top: 1184, left: 74, scale: 0.64, cls: "chroma", key: "Clippy" },
+        { top: 1326, left: 22, scale: 0.52, cls: "deep",   key: "Rover" }
       ];
 
       for (let i = 0; i < SPOTS.length; i++) {
         const s = SPOTS[i];
-        const before = new Set(document.querySelectorAll(".clippy"));
-        const agent = await initAgent(agents.Clippy);
-        agent.show(true);
+        const chosen = agents[s.key] || agents[agentKeys[i % agentKeys.length]] || agents.Clippy;
+        if (!chosen) continue;
 
-        const el = [...document.querySelectorAll(".clippy")].find(n => !before.has(n));
-        if (!el) continue;
+        try {
+          const before = new Set(document.querySelectorAll(".clippy"));
+          const agent = await initAgent(chosen);
+          agent.show(true);
 
-        const host = document.createElement("div");
-        host.className = `clippy-slot ${s.cls}`;
-        host.style.top = `${s.top}dvh`;
-        host.style.left = `${s.left}vw`;
-        host.style.transform = `scale(${s.scale})`;
-        host.style.transformOrigin = "top left";
-        host.appendChild(el);
-        world.appendChild(host);
+          const el = [...document.querySelectorAll(".clippy")].find(n => !before.has(n));
+          if (!el) continue;
 
-        const pool = (agent.animations ? agent.animations() : []).filter(name =>
-          /Look|Idle|Checking|Searching|Thinking|Scratch|Tap|Wave/i.test(name)
-        );
-        const anims = pool.length ? pool : ["LookRight", "IdleEyeBrowRaise", "CheckingSomething", "Thinking"];
+          const host = document.createElement("div");
+          host.className = `clippy-slot ${s.cls}`;
+          host.style.top = `${s.top}dvh`;
+          host.style.left = `${s.left}vw`;
+          host.style.transform = `scale(${s.scale})`;
+          host.style.transformOrigin = "top left";
+          host.appendChild(el);
+          world.appendChild(host);
 
-        const cycle = () => {
-          try {
-            agent.stop();
-            agent.play(anims[Math.floor(Math.random() * anims.length)]);
-          } catch {}
-          setTimeout(cycle, 3600 + Math.random() * 4200);
-        };
-        setTimeout(cycle, 1000 + i * 550);
+          const pool = (agent.animations ? agent.animations() : []).filter(name =>
+            /Look|Idle|Checking|Searching|Thinking|Scratch|Tap|Wave|Alert|Blink/i.test(name)
+          );
+          const anims = pool.length ? pool : (agent.animations ? agent.animations().slice(0, 6) : []);
+
+          const cycle = () => {
+            try {
+              agent.stop();
+              if (anims.length) agent.play(anims[Math.floor(Math.random() * anims.length)]);
+            } catch {}
+            setTimeout(cycle, 3400 + Math.random() * 4400);
+          };
+          setTimeout(cycle, 900 + i * 500);
+        } catch {}
       }
     } catch {}
   </script>
