@@ -3,1601 +3,1018 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ONLINE // 2006</title>
-  <meta name="theme-color" content="#3298ff" />
+  <title>⠀</title>
+  <meta name="theme-color" content="#1e88f5" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,700&family=Inter:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,600&family=Inter:wght@300;400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --sky-top: #1c78f2;
-      --sky-mid: #6dc3ff;
-      --sky-low: #dff4ff;
-      --lime: #a9ff2e;
-      --lime-deep: #5ec900;
-      --cobalt: #173bf2;
-      --cherry: #f02849;
-      --ink: #101624;
-      --glass: rgba(232, 248, 255, 0.54);
-      --glass-strong: rgba(255, 255, 255, 0.78);
-      --font-px: "Press Start 2P", "Courier New", monospace;
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-edge: rgba(14, 62, 128, 0.22);
+      --ink: #0c2340;
+      --ink-soft: rgba(12, 35, 64, 0.62);
       --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-px: "Silkscreen", "Courier New", monospace;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      min-height: 100dvh;
-      background: var(--sky-top);
+      height: 100dvh;
+      overflow: hidden;
+      background: #1a84f2;
       color: var(--ink);
       font-family: var(--font-ui);
-      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
     }
 
-    /* ================= МАЛЕНЬКОЕ МЕНЮ ЗАГРУЗКИ (AERO BOOT) ================= */
-    #boot-screen {
+    #boot {
       position: fixed;
       inset: 0;
-      z-index: 200;
+      z-index: 100;
       display: grid;
       place-items: center;
-      padding: 18px;
+      padding: 20px;
       background:
-        radial-gradient(ellipse 85% 65% at 50% 28%, #8cd4ff 0%, #2a88f7 56%, #134bc4 100%);
-      transition: opacity 0.48s ease, transform 0.48s ease;
+        radial-gradient(ellipse 90% 70% at 50% 24%, rgba(168, 232, 255, 0.92), rgba(28, 128, 240, 0.94) 62%, rgba(14, 82, 184, 0.98) 100%);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #boot-screen.done {
+    #boot.out {
       opacity: 0;
       transform: scale(1.04);
       pointer-events: none;
     }
 
-    .boot-window {
-      width: min(86vw, 320px);
-      background: rgba(240, 250, 255, 0.86);
-      border: 1.5px solid #0e2046;
-      border-radius: 14px;
+    .boot-card {
+      width: min(78vw, 256px);
+      padding: 18px 18px 16px;
+      border-radius: 22px;
+      position: relative;
       overflow: hidden;
-      box-shadow:
-        0 20px 50px rgba(7, 38, 102, 0.42),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       cursor: pointer;
+      background: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.64) 0%,
+        rgba(255, 255, 255, 0.24) 48%,
+        rgba(205, 240, 255, 0.22) 52%,
+        rgba(255, 255, 255, 0.44) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 22px 48px rgba(8, 52, 120, 0.28),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 6px rgba(32, 132, 240, 0.2);
+      backdrop-filter: blur(22px) saturate(1.6);
+      -webkit-backdrop-filter: blur(22px) saturate(1.6);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .boot-bar {
-      height: 30px;
-      padding: 0 10px;
+    .boot-card::before {
+      content: "";
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 4px;
+      height: 40%;
+      border-radius: 18px 18px 40% 40%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+    .boot-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: linear-gradient(180deg, #5eb8ff 0%, #1d74e8 50%, #145cc8 51%, #2890f8 100%);
-      color: #fff;
-      font-family: var(--font-px);
-      font-size: 8.5px;
-      letter-spacing: 0.06em;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-      border-bottom: 1.5px solid #0e2046;
+      position: relative;
+      z-index: 1;
     }
-    .boot-dots {
-      display: flex;
-      gap: 4px;
-    }
-    .boot-dots span {
-      width: 9px;
-      height: 9px;
+    .boot-orb {
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.45);
-      background: linear-gradient(180deg, #fff, #b8e4ff);
+      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #98f5ff 36%, #1c8cf5 74%, #0c48b8 100%);
+      box-shadow: 0 0 12px rgba(96, 224, 255, 0.8), inset 0 -1px 2px rgba(0, 38, 108, 0.4);
     }
-    .boot-dots span:last-child {
-      background: linear-gradient(180deg, #ff9ca8, #e6253c);
-    }
-    .boot-body {
-      padding: 16px 16px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 11px;
-    }
-    .boot-globe {
-      width: 46px;
-      height: 46px;
-      image-rendering: pixelated;
-      animation: globeFloat 2s ease-in-out infinite;
-    }
-    @keyframes globeFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    .boot-status {
+    .boot-num {
       font-family: var(--font-px);
-      font-size: 8px;
-      color: #10326e;
-      text-align: center;
-      line-height: 1.6;
-      min-height: 13px;
+      font-size: 11px;
+      color: #0d3266;
+      letter-spacing: 0.06em;
     }
-    .boot-track {
+    .boot-bar {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      height: 16px;
-      background: linear-gradient(180deg, #d7e8f5, #f5fbff);
-      border: 1.5px solid #122952;
+      height: 10px;
       border-radius: 999px;
-      padding: 2px;
+      padding: 1.5px;
+      background: rgba(12, 46, 98, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: inset 0 1.5px 3px rgba(8, 40, 90, 0.25);
       overflow: hidden;
-      box-shadow: inset 0 2px 4px rgba(0, 35, 85, 0.22);
     }
     .boot-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background:
-        repeating-linear-gradient(
-          90deg,
-          transparent 0 10px,
-          rgba(255, 255, 255, 0.35) 10px 12px
-        ),
-        linear-gradient(180deg, #dcff80 0%, #86eb17 49%, #5ac200 50%, #99ff2e 100%);
-      transition: width 0.14s ease-out;
-    }
-    .boot-foot {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      font-weight: 700;
-      color: #3d628f;
+      background: linear-gradient(180deg, #e0ff8a 0%, #86ef1f 48%, #5ac700 50%, #a2ff3c 100%);
+      box-shadow: 0 0 10px rgba(134, 239, 31, 0.65);
+      transition: width 0.16s ease-out;
     }
 
-    /* ================= ФОН: НЕБО, ОБЛАКА, МИЛЛИМЕТРОВКА И ЗЕЛЁНЫЙ ХОЛМ ================= */
-    #aero-bg {
+    #scene {
       position: fixed;
       inset: 0;
       z-index: 0;
-      pointer-events: none;
       overflow: hidden;
-      background: linear-gradient(180deg, #1b79f0 0%, #5cb9ff 44%, #bce6ff 72%, #e6f7ff 100%);
+      background: linear-gradient(180deg, #0d74e8 0%, #3ca9ff 38%, #98dcff 68%, #e4f7ff 84%);
+      transition: filter 0.65s ease;
     }
-    .bg-sky-photo {
+    body[data-mode="aqua"] #scene {
+      background: linear-gradient(180deg, #026699 0%, #0ea8cc 40%, #6ce4f0 74%, #c6fff8 92%);
+    }
+    body[data-mode="grid"] #scene {
+      background: linear-gradient(180deg, #1668e6 0%, #4cb0ff 42%, #b0e2ff 74%, #eef9ff 90%);
+    }
+
+    .sky-clouds {
       position: absolute;
-      inset: -8% -4% 20% -4%;
-      background-image: url("https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=1200&q=85");
+      inset: -6% -10% 18% -10%;
+      background-image: url("https://images.pexels.com/photos/12006619/pexels-photo-12006619.jpeg?auto=compress&cs=tinysrgb&w=1200");
       background-size: cover;
-      background-position: center top;
-      opacity: 0.78;
-      filter: saturate(1.18) brightness(1.06);
+      background-position: center 20%;
+      mix-blend-mode: screen;
+      opacity: 0.62;
+      filter: grayscale(0.55) brightness(1.16) contrast(1.06);
+      animation: cloudDrift 48s ease-in-out infinite alternate;
       will-change: transform;
     }
-    .bg-pixel-grid {
+    @keyframes cloudDrift {
+      0% { transform: translate3d(-2%, 0, 0) scale(1.04); }
+      100% { transform: translate3d(2%, -1.5%, 0) scale(1.08); }
+    }
+
+    .sun-bloom {
+      position: absolute;
+      top: -14%;
+      right: -14%;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(210, 246, 255, 0.45) 36%, rgba(120, 212, 255, 0.12) 64%, transparent 76%);
+      pointer-events: none;
+    }
+
+    .caustic-veil {
       position: absolute;
       inset: 0;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+      background:
+        radial-gradient(ellipse 46% 32% at 24% 26%, rgba(180, 255, 255, 0.34), transparent 70%),
+        radial-gradient(ellipse 52% 36% at 78% 48%, rgba(130, 255, 224, 0.28), transparent 72%),
+        repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.08) 0 2px, transparent 2px 26px);
+      mix-blend-mode: overlay;
+      pointer-events: none;
+    }
+    body[data-mode="aqua"] .caustic-veil {
+      opacity: 1;
+    }
+
+    .retro-grid {
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      transition: opacity 0.55s ease;
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
-      background-size: 28px 28px;
-      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.35) 58%, transparent 88%);
-      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.35) 58%, transparent 88%);
+        linear-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.2) 55%, transparent 82%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.2) 55%, transparent 82%);
+      pointer-events: none;
     }
-    .bg-sun-glow {
-      position: absolute;
-      top: -10%;
-      right: -12%;
-      width: 280px;
-      height: 280px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(190, 240, 255, 0.35) 45%, transparent 72%);
-      filter: blur(8px);
+    body[data-mode="grid"] .retro-grid {
+      opacity: 0.68;
+      background-size: 22px 22px;
     }
-    .bg-hill-wrap {
+
+    .hill-far {
       position: absolute;
-      left: -18%;
-      right: -18%;
+      left: -22%;
+      right: -22%;
+      bottom: 8dvh;
+      height: 26dvh;
+      border-radius: 56% 44% 0 0 / 55% 45% 0 0;
+      background: linear-gradient(180deg, #98ee44 0%, #56bd22 65%, #378f14 100%);
+      filter: blur(2px);
+      opacity: 0.85;
+      transition: filter 0.65s ease, opacity 0.65s ease;
+    }
+
+    .hill-near {
+      position: absolute;
+      left: -20%;
+      right: -20%;
       bottom: -8dvh;
-      height: 36dvh;
-      border-radius: 52% 48% 0 0 / 34% 42% 0 0;
+      height: 34dvh;
+      border-radius: 46% 54% 0 0 / 34% 44% 0 0;
       overflow: hidden;
-      background: linear-gradient(180deg, #86e822 0%, #48ba14 45%, #237d0e 100%);
+      background: linear-gradient(180deg, #86e624 0%, #4ab814 48%, #22780c 100%);
       box-shadow:
-        0 -8px 28px rgba(178, 255, 90, 0.45),
-        inset 0 6px 18px rgba(235, 255, 160, 0.55);
-      will-change: transform;
+        0 -8px 28px rgba(176, 255, 110, 0.38),
+        inset 0 6px 18px rgba(242, 255, 185, 0.55);
+      transition: filter 0.65s ease;
     }
-    .bg-hill-photo {
+    .hill-near::after {
+      content: "";
       position: absolute;
       inset: 0;
       background-image: url("https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=1200&q=85");
       background-size: cover;
-      background-position: center 72%;
-      opacity: 0.72;
-      filter: saturate(1.45) brightness(1.08) contrast(1.05);
+      background-position: center 76%;
+      opacity: 0.76;
+      filter: saturate(1.4) brightness(1.06);
       mix-blend-mode: hard-light;
     }
 
-    #bubble-layer {
+    body[data-mode="aqua"] .hill-far,
+    body[data-mode="aqua"] .hill-near {
+      filter: hue-rotate(48deg) saturate(1.15) brightness(0.92);
+    }
+
+    #bubble-canvas {
       position: fixed;
       inset: 0;
-      z-index: 2;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 4;
       pointer-events: none;
-      overflow: hidden;
-    }
-    .aero-bubble {
-      position: absolute;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.22) 26%, rgba(130, 225, 255, 0.12) 64%, rgba(169, 255, 46, 0.28) 92%, rgba(255, 255, 255, 0.65) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow: inset 0 -4px 10px rgba(0, 140, 255, 0.18), 0 4px 12px rgba(0, 75, 160, 0.12);
-      animation: bubbleRise linear forwards;
-    }
-    @keyframes bubbleRise {
-      0% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0; }
-      12% { opacity: 0.85; }
-      85% { opacity: 0.78; }
-      100% { transform: translate3d(var(--drift, 18px), -112dvh, 0) scale(1.08); opacity: 0; }
     }
 
-    /* Переключаемый режим "изюминки" (Y2K Chromatic Vibe) */
-    body.fx-twist #aero-bg {
-      filter: saturate(1.38) contrast(1.08) hue-rotate(-10deg);
+    .stage-ui {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: max(12px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      pointer-events: none;
     }
-    body.fx-twist .hero-title {
-      text-shadow: 2px 0 rgba(0, 240, 255, 0.8), -2px 0 rgba(255, 0, 128, 0.75);
-    }
-    body.fx-twist .aero-card {
+
+    .glass-surface {
+      background: linear-gradient(
+        158deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(255, 255, 255, 0.22) 44%,
+        rgba(210, 242, 255, 0.16) 54%,
+        rgba(255, 255, 255, 0.38) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.74);
       box-shadow:
-        4px 4px 0 #173bf2,
-        -2px -2px 0 #a9ff2e,
-        0 14px 32px rgba(8, 35, 84, 0.24);
+        0 20px 44px rgba(10, 56, 118, 0.20),
+        0 2px 6px rgba(10, 56, 118, 0.10),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+        inset 0 -1.5px 3px rgba(64, 162, 255, 0.22);
+      backdrop-filter: blur(22px) saturate(1.8) brightness(1.05);
+      -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.05);
     }
 
-    /* ================= ВЕРХНЯЯ ПАНЕЛЬ-ПИЛЮЛИ (КАК В РЕФЕРЕНСАХ 2126/2127) ================= */
-    .top-nav {
-      position: sticky;
-      top: 0;
-      z-index: 60;
+    .top-strip {
       width: 100%;
-      padding: 10px 10px 8px;
+      max-width: 420px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      background: linear-gradient(180deg, rgba(28, 120, 242, 0.55) 0%, rgba(28, 120, 242, 0) 100%);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-    }
-    .nav-pills {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .nav-pills::-webkit-scrollbar { display: none; }
-
-    .pill-btn {
-      appearance: none;
-      border: 1.5px solid #101624;
-      background: linear-gradient(180deg, #ffffff 0%, #e7f5ff 100%);
-      color: #101624;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-family: var(--font-ui);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-      cursor: pointer;
-      box-shadow: 0 2px 0 #101624, inset 0 1px 0 #fff;
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-    .pill-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 0 0 #101624;
-    }
-    .pill-btn.lime {
-      background: linear-gradient(180deg, #e1ff78 0%, #a9ff2e 55%, #7de20c 100%);
-    }
-    .pill-btn.active {
-      background: linear-gradient(180deg, #5483ff 0%, #173bf2 100%);
-      color: #fff;
+      pointer-events: auto;
     }
 
-    .hud-chip {
-      border: 1.5px solid #101624;
-      background: rgba(255, 255, 255, 0.84);
-      border-radius: 999px;
-      padding: 5px 9px;
-      font-family: "Courier New", monospace;
-      font-size: 10px;
-      font-weight: 700;
-      color: #102448;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 2px 0 rgba(16, 22, 36, 0.25);
-    }
-
-    /* ================= ОСНОВНОЙ МОБИЛЬНЫЙ ПОТОК ================= */
-    .page-shell {
-      position: relative;
-      z-index: 10;
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 8px 12px 110px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    /* ================= HERO-ПОСТЕР (МИКС ШРИФТОВ + ПИКСЕЛЬНАЯ ЗЕМЛЯ) ================= */
-    .hero-block {
-      position: relative;
-      padding: 16px 8px 8px;
-      text-align: center;
-    }
-    .hero-eyebrow {
+    .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.86);
-      border: 1.5px solid #101624;
+      gap: 7px;
+      height: 32px;
+      padding: 0 13px;
       border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #13347a;
-      box-shadow: 0 3px 0 rgba(16, 22, 36, 0.16);
-      margin-bottom: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #0b2d5c;
+      letter-spacing: 0.03em;
     }
-    .online-dot {
+    .status-jewel {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #46e014;
-      box-shadow: 0 0 8px #5eff26;
-      border: 1px solid #135a00;
+      background: radial-gradient(circle at 32% 28%, #efffb5 0%, #78ec14 55%, #349600 100%);
+      box-shadow: 0 0 8px rgba(120, 236, 20, 0.85);
     }
-
-    .hero-title {
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      line-height: 1.05;
-    }
-    .t-pixel {
-      font-family: var(--font-px);
-      font-size: clamp(20px, 6.8vw, 28px);
-      color: #ffffff;
-      text-shadow:
-        0 3px 0 #1538f5,
-        0 5px 14px rgba(10, 42, 120, 0.35);
-      letter-spacing: 0.02em;
-    }
-    .t-mix-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .t-serif {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-weight: 700;
-      font-size: clamp(32px, 10vw, 42px);
-      color: #0e1c3a;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(226, 246, 255, 0.78));
-      padding: 0 12px 2px;
-      border: 1.5px solid #101624;
-      border-radius: 999px;
-      box-shadow: 3px 3px 0 #a9ff2e;
-    }
-    .t-lime-tag {
-      font-family: var(--font-px);
-      font-size: 13px;
-      background: var(--lime);
-      color: #0f1b05;
-      border: 1.5px solid #101624;
-      padding: 7px 10px;
-      box-shadow: 3px 3px 0 #173bf2;
-      transform: rotate(-2deg);
-    }
-
-    .hero-stickers {
-      margin-top: 14px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 12px;
-    }
-    .pixel-earth-btn {
-      width: 58px;
-      height: 58px;
-      border: none;
-      background: transparent;
-      padding: 0;
-      cursor: pointer;
-      filter: drop-shadow(0 6px 10px rgba(14, 52, 128, 0.28));
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .pixel-earth-btn:active {
-      transform: scale(0.9) rotate(22deg);
-    }
-
-    /* Лаймовая бегущая лента (реф 2127) */
-    .lime-ticker {
-      width: 100%;
-      overflow: hidden;
-      background: linear-gradient(180deg, #dcff70 0%, #a9ff2e 100%);
-      border: 1.5px solid #101624;
-      border-radius: 999px;
-      padding: 6px 0;
-      box-shadow: 0 3px 0 #101624;
-    }
-    .lime-ticker-track {
-      display: flex;
-      width: max-content;
-      gap: 24px;
-      font-family: var(--font-px);
-      font-size: 8.5px;
-      color: #102006;
-      animation: tickerMove 18s linear infinite;
-    }
-    @keyframes tickerMove {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    /* ================= AERO GLASS ОКНО (WINDOWS EDITOR / РЕФ 2128) ================= */
-    .aero-card {
-      background: var(--glass);
-      border: 1.5px solid #112447;
-      border-radius: 16px;
-      overflow: hidden;
-      backdrop-filter: blur(14px) saturate(1.3);
-      -webkit-backdrop-filter: blur(14px) saturate(1.3);
-      box-shadow:
-        0 14px 34px rgba(10, 48, 118, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      transition: box-shadow 0.25s ease;
-    }
-    .aero-titlebar {
-      height: 32px;
-      padding: 0 11px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: linear-gradient(180deg, rgba(118, 206, 255, 0.92) 0%, rgba(44, 142, 240, 0.88) 49%, rgba(22, 110, 218, 0.92) 50%, rgba(62, 166, 255, 0.9) 100%);
-      border-bottom: 1.5px solid #112447;
-      color: #fff;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-shadow: 0 1px 2px rgba(0, 26, 74, 0.55);
-    }
-    .aero-title-left {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .aero-win-btns {
-      display: flex;
-      gap: 4px;
-    }
-    .aero-win-btns span {
-      width: 15px;
-      height: 15px;
-      border-radius: 4px;
-      border: 1px solid rgba(10, 25, 60, 0.55);
-      background: linear-gradient(180deg, #ffffff 0%, #b9e2ff 100%);
-      color: #102854;
-      font-size: 9px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      text-shadow: none;
-    }
-    .aero-win-btns span:last-child {
-      background: linear-gradient(180deg, #ff99a4 0%, #e3243b 100%);
-      color: #fff;
-    }
-    .aero-menubar {
-      background: rgba(16, 28, 52, 0.84);
-      color: #e4f3ff;
-      padding: 4px 11px;
-      font-size: 10.5px;
-      display: flex;
-      gap: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
-    }
-    .aero-body {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    /* ================= ГЛЯНЦЕВЫЙ ЛАЙМОВЫЙ ПЛЕЕР (РЕФ 2128 SPOTIFY.EXE) ================= */
-    .gloss-player {
-      position: relative;
-      border-radius: 999px;
-      padding: 10px 12px;
-      border: 1.5px solid #163800;
-      background: linear-gradient(180deg, #dcff74 0%, #99f224 48%, #68ca04 50%, #9af52e 100%);
-      box-shadow:
-        0 8px 18px rgba(32, 96, 0, 0.25),
-        inset 0 2px 1px rgba(255, 255, 255, 0.85),
-        inset 0 -3px 6px rgba(34, 96, 0, 0.28);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .player-art {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      border: 2px solid #112400;
-      overflow: hidden;
-      flex-shrink: 0;
-      position: relative;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
-    }
-    .player-art img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.3s ease;
-    }
-    .gloss-player.playing .player-art img {
-      animation: vinylSpin 10s linear infinite;
-    }
-    @keyframes vinylSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .player-art::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, transparent 48%);
-      pointer-events: none;
-    }
-    .player-mid {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .player-track {
-      font-family: "Courier New", monospace;
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #102b00;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .player-time {
-      font-family: var(--font-px);
-      font-size: 15px;
-      color: #ffffff;
-      text-shadow: 0 1.5px 0 #1f5400, 0 0 8px rgba(255, 255, 255, 0.55);
-      letter-spacing: 0.04em;
-    }
-    .player-progress {
-      width: 100%;
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(16, 48, 0, 0.28);
-      border: 1px solid rgba(16, 48, 0, 0.45);
-      overflow: hidden;
-    }
-    .player-progress-bar {
-      height: 100%;
-      width: 34%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #ffffff, #e4ff94);
-    }
-    .player-ctrl {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-    .orb-play {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 1.5px solid #0d2b6b;
-      background: linear-gradient(180deg, #b5e6ff 0%, #3d98ff 48%, #1562d8 50%, #44b5ff 100%);
-      box-shadow:
-        0 4px 10px rgba(10, 52, 130, 0.35),
-        inset 0 2px 1px rgba(255, 255, 255, 0.9);
-      color: #fff;
-      font-size: 14px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-    }
-    .orb-play:active, .mini-skip:active {
-      transform: scale(0.93);
-    }
-    .mini-skip {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 1px solid #1d4000;
-      background: linear-gradient(180deg, #ffffff, #d9e8f5);
-      color: #10203a;
-      font-size: 9px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-    }
-
-    /* ================= ЖЕЛЕЙНЫЕ КНОПКИ + РЕДАКЦИОННАЯ ПАНЕЛЬ (РЕФ 2128) ================= */
-    .gel-split {
-      display: grid;
-      grid-template-columns: 0.92fr 1.18fr;
-      gap: 10px;
-      align-items: stretch;
-    }
-    .gel-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      justify-content: space-between;
-    }
-    .gel-pill {
-      position: relative;
-      border: 1.5px solid #0f1c36;
-      border-radius: 999px;
-      padding: 11px 8px;
-      font-family: var(--font-serif);
-      font-weight: 700;
-      font-size: 22px;
-      line-height: 1;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.45);
-      cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-    .gel-pill::before {
-      content: "";
-      position: absolute;
-      left: 8%;
-      right: 8%;
-      top: 3px;
-      height: 44%;
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.08));
-      pointer-events: none;
-    }
-    .gel-pill:active { transform: scale(0.96); }
-    .gel-pill.blue {
-      background: linear-gradient(180deg, #4b74ff 0%, #1638d8 52%, #0d229c 100%);
-      box-shadow: 0 5px 12px rgba(18, 48, 178, 0.35);
-    }
-    .gel-pill.red {
-      background: linear-gradient(180deg, #ff6378 0%, #e01c34 52%, #9e0a1e 100%);
-      box-shadow: 0 5px 12px rgba(190, 20, 44, 0.32);
-    }
-    .gel-pill.green {
-      background: linear-gradient(180deg, #c2ff4d 0%, #6ee000 52%, #479e00 100%);
-      box-shadow: 0 5px 12px rgba(68, 156, 0, 0.3);
-    }
-    .gel-pill.selected {
-      outline: 2.5px solid #ffffff;
-      outline-offset: -4px;
-    }
-
-    .editorial-box {
-      background: #ffffff;
-      border: 1.5px solid #101624;
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 3px 3px 0 rgba(16, 22, 36, 0.16);
-    }
-    .editorial-head {
-      background: #173bf2;
-      color: #fff;
-      padding: 5px 8px;
-      font-family: "Courier New", monospace;
-      font-size: 10px;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-    }
-    .editorial-content {
-      padding: 10px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .editorial-content h3 {
-      margin: 0;
-      font-family: var(--font-ui);
-      font-size: 16px;
-      font-weight: 800;
-      color: #1330c4;
-      letter-spacing: -0.02em;
-    }
-    .editorial-content p {
-      margin: 0;
-      font-size: 11.5px;
-      line-height: 1.42;
-      color: #202838;
-    }
-    .editorial-foot {
-      font-family: var(--font-px);
-      font-size: 7.5px;
-      color: #5a7299;
-      border-top: 1px dashed #c8d8ec;
-      padding-top: 6px;
-    }
-
-    /* ================= КАРМАННЫЙ ПИКСЕЛЬНЫЙ ГАДЖЕТ (РЕФ 2124 + 2126) ================= */
-    .pocket-console {
-      background: linear-gradient(180deg, #eef4f8 0%, #d4dee6 100%);
-      border: 1.5px solid #101624;
-      border-radius: 18px;
-      padding: 12px;
-      box-shadow:
-        0 10px 24px rgba(10, 44, 108, 0.22),
-        inset 0 2px 0 #ffffff,
-        inset 0 -3px 0 #aab8c4;
-    }
-    .console-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      padding: 0 2px;
-    }
-    .console-brand {
-      font-family: var(--font-px);
-      font-size: 9px;
-      color: #1538f5;
-    }
-    .console-led {
+    .coords-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 10px;
-      font-weight: 700;
-      color: #3a4a5e;
-    }
-    .console-led::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #7bff14;
-      box-shadow: 0 0 8px #7bff14;
-      border: 1px solid #1e5e00;
-    }
-    .lcd-bezel {
-      background: #141920;
-      border: 2px solid #0b0e14;
-      border-radius: 10px;
-      padding: 6px;
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.7);
-    }
-    #lcd-canvas {
-      width: 100%;
-      height: 124px;
-      display: block;
-      border-radius: 5px;
-      image-rendering: pixelated;
-      background: #0d1216;
-    }
-    .console-controls {
-      margin-top: 10px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .toy-btn {
-      border: 1.5px solid #101624;
+      justify-content: center;
+      height: 32px;
+      padding: 0 12px;
       border-radius: 999px;
-      padding: 8px 6px;
       font-family: var(--font-px);
-      font-size: 7.5px;
-      cursor: pointer;
-      background: linear-gradient(180deg, #ffffff 0%, #dce6f0 100%);
-      color: #101624;
-      box-shadow: 0 3px 0 #101624;
-    }
-    .toy-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #101624;
-    }
-    .toy-btn.accent-lime {
-      background: linear-gradient(180deg, #e2ff7e 0%, #9ff822 100%);
-    }
-    .toy-btn.accent-blue {
-      background: linear-gradient(180deg, #5c8aff 0%, #173bf2 100%);
-      color: #fff;
-    }
-
-    /* ================= КОЛЛАЖ-ГАЛЕРЕЯ (NEO-Y2K / РЕФ 2125 + 2127) ================= */
-    .collage-section {
-      background: rgba(255, 255, 255, 0.86);
-      border: 1.5px solid #101624;
-      border-radius: 16px;
-      padding: 12px;
-      box-shadow: 0 12px 30px rgba(10, 48, 118, 0.18);
-      background-image:
-        linear-gradient(rgba(23, 59, 242, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(23, 59, 242, 0.06) 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
-    .collage-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .collage-title {
-      font-family: var(--font-px);
-      font-size: 11px;
-      color: #173bf2;
-    }
-    .collage-badge {
-      background: var(--lime);
-      border: 1.5px solid #101624;
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 10px;
-      font-weight: 800;
-    }
-
-    .photo-collage {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .sticker-card {
-      position: relative;
-      background: #ffffff;
-      border: 1.5px solid #101624;
-      border-radius: 10px;
-      padding: 5px;
-      cursor: pointer;
-      box-shadow: 3px 3px 0 #173bf2;
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-    }
-    .sticker-card:nth-child(2n) {
-      box-shadow: 3px 3px 0 #8ae80c;
-    }
-    .sticker-card.wide {
-      grid-column: 1 / -1;
-    }
-    .sticker-card:active {
-      transform: scale(0.98);
-    }
-    .sticker-img-wrap {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      border-radius: 6px;
-      overflow: hidden;
-      border: 1px solid rgba(16, 22, 36, 0.18);
-      background: linear-gradient(135deg, #bfe6ff, #d4ff9e);
-      position: relative;
-    }
-    .sticker-card.wide .sticker-img-wrap {
-      aspect-ratio: 16 / 9;
-    }
-    .sticker-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .sticker-tag {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid #101624;
-      border-radius: 999px;
-      padding: 2px 7px;
-      font-family: "Courier New", monospace;
-      font-size: 9px;
-      font-weight: 800;
-      color: #101624;
-    }
-    .sticker-meta {
-      margin-top: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #1c2c4a;
-      padding: 0 2px;
-    }
-    .sticker-meta span:last-child {
-      font-family: "Courier New", monospace;
       font-size: 9.5px;
-      color: #173bf2;
+      color: #0b2d5c;
+      letter-spacing: 0.05em;
     }
 
-    /* ================= AERO ПРОСМОТРЩИК ФОТО ================= */
-    #lightbox {
-      position: fixed;
+    .aero-pane {
+      position: relative;
+      width: min(88vw, 344px);
+      border-radius: 26px;
+      overflow: hidden;
+      pointer-events: auto;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .aero-pane::before {
+      content: "";
+      position: absolute;
       inset: 0;
-      z-index: 160;
-      background: rgba(14, 42, 92, 0.56);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      display: none;
+      background: linear-gradient(
+        132deg,
+        rgba(255, 255, 255, 0.44) 0%,
+        rgba(255, 255, 255, 0.08) 34%,
+        transparent 52%,
+        rgba(170, 235, 255, 0.16) 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .pane-chrome {
+      position: relative;
+      z-index: 3;
+      height: 36px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(182, 230, 255, 0.24) 50%,
+        rgba(128, 204, 255, 0.20) 51%,
+        rgba(220, 246, 255, 0.32) 100%
+      );
+    }
+    .chrome-label {
+      font-family: var(--font-px);
+      font-size: 9px;
+      color: rgba(12, 42, 86, 0.78);
+      letter-spacing: 0.08em;
+    }
+    .chrome-lights {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chrome-lights i {
+      display: block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 1px 3px rgba(10, 48, 108, 0.22);
+    }
+    .chrome-lights i:nth-child(1) {
+      background: radial-gradient(circle at 35% 30%, #ffffff, #88d4ff 65%, #3496f5);
+    }
+    .chrome-lights i:nth-child(2) {
+      background: radial-gradient(circle at 35% 30%, #ffffff, #b4ff66 65%, #5cc800);
+    }
+    .chrome-lights i:nth-child(3) {
+      background: radial-gradient(circle at 35% 30%, #ffffff, #ff99aa 65%, #e63950);
+    }
+
+    .pane-core {
+      position: relative;
+      z-index: 3;
+      padding: 26px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .glass-orb-wrap {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .glass-orb {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.28) 26%, rgba(84, 198, 255, 0.24) 56%, rgba(128, 245, 72, 0.34) 84%, rgba(255, 255, 255, 0.65) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 18px 34px rgba(12, 72, 148, 0.24),
+        0 0 24px rgba(154, 240, 255, 0.38),
+        inset 0 6px 14px rgba(255, 255, 255, 0.85),
+        inset 0 -10px 18px rgba(34, 148, 230, 0.32);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .glass-orb::before {
+      content: "";
+      position: absolute;
+      left: 16%;
+      top: 9%;
+      width: 58%;
+      height: 32%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+      transform: rotate(-14deg);
+    }
+    .glass-orb::after {
+      content: "";
+      position: absolute;
+      right: 14%;
+      bottom: 11%;
+      width: 44%;
+      height: 22%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(174, 255, 86, 0.72), transparent 72%);
+      filter: blur(3px);
+    }
+    .glass-orb-wrap:active .glass-orb {
+      transform: scale(0.92);
+    }
+
+    .orb-pixel-core {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 26px;
+      height: 26px;
+      opacity: 0.78;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 2px 6px rgba(16, 98, 198, 0.35));
+      animation: orbBob 3.6s ease-in-out infinite;
+    }
+    @keyframes orbBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .time-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .clock-main {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: 54px;
+      line-height: 0.94;
+      letter-spacing: -0.02em;
+      color: #0b2447;
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.75);
+    }
+    .clock-sub {
+      font-family: var(--font-px);
+      font-size: 9px;
+      color: rgba(12, 46, 94, 0.68);
+      letter-spacing: 0.14em;
+    }
+
+    .droplet {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      background: radial-gradient(circle at 36% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.15) 36%, rgba(160, 224, 255, 0.12) 72%, rgba(255, 255, 255, 0.75) 100%);
+      box-shadow:
+        0 3px 5px rgba(12, 46, 96, 0.22),
+        inset 0 -2px 3px rgba(255, 255, 255, 0.75);
+    }
+    body.dew-on .droplet {
+      opacity: 0.92;
+    }
+
+    .glass-dock {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+    }
+
+    .dock-btn {
+      position: relative;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      height: 38px;
+      padding: 0 16px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-    }
-    #lightbox.open {
-      display: flex;
-    }
-    .lightbox-win {
-      width: 100%;
-      max-width: 420px;
-      background: rgba(242, 250, 255, 0.94);
-      border: 1.5px solid #101624;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 20, 64, 0.45);
-    }
-    .lightbox-img {
-      width: 100%;
-      max-height: 60dvh;
-      object-fit: cover;
-      display: block;
-      background: #d8efff;
-    }
-    .lightbox-foot {
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    /* ================= НИЖНИЙ ГОРИЗОНТ-ДОК НА ТРАВЕ ================= */
-    .meadow-dock {
-      margin-top: 6px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1.5px solid #133804;
-      border-radius: 999px;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      gap: 6px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1;
+      color: #0d2b54;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(232, 247, 255, 0.44) 50%,
+        rgba(205, 236, 255, 0.36) 51%,
+        rgba(255, 255, 255, 0.62) 100%
+      );
       box-shadow:
-        0 8px 22px rgba(20, 82, 0, 0.25),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
-    }
-    .dock-text {
-      font-family: var(--font-px);
-      font-size: 8px;
-      color: #164004;
-    }
-    .dock-top-btn {
-      border: 1.5px solid #101624;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-family: var(--font-px);
-      font-size: 8px;
-      background: linear-gradient(180deg, #b8e8ff 0%, #399aff 50%, #1562d8 100%);
-      color: #fff;
+        0 4px 12px rgba(12, 54, 112, 0.14),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.96);
       cursor: pointer;
+      transition: transform 0.14s ease, background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
     }
-
-    /* Скрепка аккуратно на траве внизу слева (без звука и спама) */
-    #clippy-grass {
-      position: fixed;
-      left: 6px;
-      bottom: 8px;
-      z-index: 45;
-      pointer-events: none !important;
-      transform: scale(0.68);
-      transform-origin: bottom left;
-      filter: drop-shadow(0 6px 10px rgba(0, 48, 0, 0.35));
+    .dock-btn:active {
+      transform: scale(0.94);
     }
-    #clippy-grass .clippy {
-      position: relative !important;
-      top: 0 !important;
-      left: 0 !important;
-      margin: 0 !important;
-      pointer-events: none !important;
-      image-rendering: pixelated;
+    .dock-btn.active {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.85);
+      background: linear-gradient(
+        180deg,
+        #7dd0ff 0%,
+        #2288f5 49%,
+        #126de0 50%,
+        #3ca8ff 100%
+      );
+      box-shadow:
+        0 6px 16px rgba(18, 104, 218, 0.36),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
+      text-shadow: 0 1px 2px rgba(8, 36, 92, 0.45);
     }
-    .clippy-balloon {
-      display: none !important;
+    .dock-btn.icon-only {
+      width: 38px;
+      padding: 0;
+      font-size: 15px;
+    }
+    .dock-btn.dew-active {
+      color: #0e3800;
+      background: linear-gradient(
+        180deg,
+        #e4ff8f 0%,
+        #96f024 49%,
+        #6ed408 50%,
+        #a8ff3e 100%
+      );
+      box-shadow:
+        0 6px 14px rgba(72, 168, 0, 0.28),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.92);
     }
   </style>
 </head>
-<body>
+<body data-mode="sky" class="dew-on">
 
-  <!-- Маленькое меню загрузки -->
-  <div id="boot-screen" role="status" aria-label="Загрузка">
-    <div class="boot-window" id="boot-window">
-      <div class="boot-bar">
-        <span>AERO_OS // BOOT</span>
-        <div class="boot-dots"><span></span><span></span><span></span></div>
+  <div id="boot">
+    <div class="boot-card" id="boot-card">
+      <div class="boot-row">
+        <div class="boot-orb"></div>
+        <span class="boot-num" id="boot-num">00%</span>
       </div>
-      <div class="boot-body">
-        <svg class="boot-globe" viewBox="0 0 16 16" shape-rendering="crispEdges">
-          <rect x="5" y="1" width="6" height="1" fill="#102048"/>
-          <rect x="3" y="2" width="10" height="1" fill="#102048"/>
-          <rect x="2" y="3" width="12" height="10" fill="#2b8eff"/>
-          <rect x="5" y="2" width="6" height="12" fill="#2b8eff"/>
-          <rect x="1" y="5" width="14" height="6" fill="#2b8eff"/>
-          <rect x="4" y="3" width="4" height="3" fill="#8eff26"/>
-          <rect x="3" y="5" width="3" height="3" fill="#5fd108"/>
-          <rect x="9" y="4" width="4" height="3" fill="#8eff26"/>
-          <rect x="8" y="8" width="5" height="3" fill="#6ee212"/>
-          <rect x="5" y="10" width="3" height="2" fill="#9dff40"/>
-          <rect x="4" y="3" width="2" height="1" fill="#ffffff"/>
-          <rect x="10" y="5" width="2" height="1" fill="#ffffff"/>
-          <rect x="3" y="13" width="10" height="1" fill="#102048"/>
-          <rect x="5" y="14" width="6" height="1" fill="#102048"/>
-        </svg>
-        <div class="boot-status" id="boot-status">LOADING SKY.BMP...</div>
-        <div class="boot-track"><div class="boot-fill" id="boot-fill"></div></div>
-        <div class="boot-foot">
-          <span id="boot-pct">0%</span>
-          <span>TAP TO SKIP</span>
-        </div>
-      </div>
+      <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div></div>
     </div>
   </div>
 
-  <!-- Светлый фон: небо, облака, пиксельная сетка и зелёный холм -->
-  <div id="aero-bg" aria-hidden="true">
-    <div class="bg-sky-photo" id="bg-sky-photo"></div>
-    <div class="bg-sun-glow"></div>
-    <div class="bg-pixel-grid"></div>
-    <div class="bg-hill-wrap" id="bg-hill-wrap">
-      <div class="bg-hill-photo"></div>
-    </div>
+  <div id="scene" aria-hidden="true">
+    <div class="sky-clouds"></div>
+    <div class="sun-bloom"></div>
+    <div class="caustic-veil"></div>
+    <div class="retro-grid"></div>
+    <div class="hill-far"></div>
+    <div class="hill-near"></div>
   </div>
-  <div id="bubble-layer" aria-hidden="true"></div>
 
-  <!-- Верхняя компактная панель -->
-  <header class="top-nav">
-    <div class="nav-pills">
-      <button class="pill-btn active" data-jump="#sec-hero">SKY</button>
-      <button class="pill-btn" data-jump="#sec-aero">PLAYER</button>
-      <button class="pill-btn" data-jump="#sec-toy">TOY</button>
-      <button class="pill-btn" data-jump="#sec-gallery">ARCHIVE</button>
-      <button class="pill-btn lime" id="btn-fx">FX</button>
-    </div>
-    <div class="hud-chip" id="hud-xy">X:000 Y:000</div>
-  </header>
+  <canvas id="bubble-canvas" aria-hidden="true"></canvas>
 
-  <main class="page-shell">
-
-    <!-- 1. HERO-ПОСТЕР -->
-    <section class="hero-block" id="sec-hero">
-      <div class="hero-eyebrow">
-        <span class="online-dot"></span>
-        <span>ONLINE // 2006–2026</span>
+  <main class="stage-ui">
+    <header class="top-strip">
+      <div class="status-pill glass-surface">
+        <span class="status-jewel"></span>
+        <span id="mode-label">sky</span>
       </div>
-      <h1 class="hero-title">
-        <span class="t-pixel">DIGITAL</span>
-        <span class="t-mix-row">
-          <span class="t-serif">paradise</span>
-          <span class="t-lime-tag">v2.0</span>
-        </span>
-      </h1>
-      <div class="hero-stickers">
-        <button class="pixel-earth-btn" id="btn-globe-bubbles" title="Пузыри">
-          <svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="58" height="58">
-            <rect x="5" y="1" width="6" height="1" fill="#101624"/>
-            <rect x="3" y="2" width="10" height="1" fill="#101624"/>
-            <rect x="2" y="3" width="12" height="10" fill="#1f8bff"/>
-            <rect x="5" y="2" width="6" height="12" fill="#1f8bff"/>
-            <rect x="1" y="5" width="14" height="6" fill="#1f8bff"/>
-            <rect x="3" y="4" width="5" height="3" fill="#9dff2e"/>
-            <rect x="4" y="7" width="3" height="3" fill="#64d40a"/>
-            <rect x="9" y="3" width="4" height="4" fill="#9dff2e"/>
-            <rect x="9" y="8" width="4" height="3" fill="#64d40a"/>
-            <rect x="4" y="3" width="3" height="1" fill="#ffffff"/>
-            <rect x="10" y="6" width="2" height="1" fill="#ffffff"/>
-            <rect x="3" y="13" width="10" height="1" fill="#101624"/>
-            <rect x="5" y="14" width="6" height="1" fill="#101624"/>
-          </svg>
-        </button>
-      </div>
-    </section>
+      <div class="coords-pill glass-surface" id="coords">000 · 000</div>
+    </header>
 
-    <!-- Лаймовая лента -->
-    <div class="lime-ticker" aria-hidden="true">
-      <div class="lime-ticker-track">
-        <span>FRUTIGER AERO</span><span>★</span>
-        <span>PIXEL COLLAGE</span><span>★</span>
-        <span>SKY &amp; MEADOW</span><span>★</span>
-        <span>WEB 2.0 GLOSS</span><span>★</span>
-        <span>FRUTIGER AERO</span><span>★</span>
-        <span>PIXEL COLLAGE</span><span>★</span>
-        <span>SKY &amp; MEADOW</span><span>★</span>
-        <span>WEB 2.0 GLOSS</span><span>★</span>
-      </div>
-    </div>
-
-    <!-- 2. СТЕКЛЯННОЕ ОКНО AERO + ПЛЕЕР + ЖЕЛЕЙНЫЕ ВКЛАДКИ -->
-    <section class="aero-card" id="sec-aero">
-      <div class="aero-titlebar">
-        <div class="aero-title-left">
-          <span>🌐</span>
-          <span>Windows Editor</span>
-        </div>
-        <div class="aero-win-btns"><span>_</span><span>□</span><span>×</span></div>
-      </div>
-      <div class="aero-menubar">
-        <span>File</span><span>Edit</span><span>View</span><span>Vibe</span>
+    <section class="aero-pane glass-surface" id="aero-pane">
+      <div class="pane-chrome">
+        <span class="chrome-label">AERO // 06</span>
+        <div class="chrome-lights"><i></i><i></i><i></i></div>
       </div>
 
-      <div class="aero-body">
-        <!-- Глянцевый лаймовый плеер (визуальный, без звука) -->
-        <div class="gloss-player playing" id="gloss-player">
-          <div class="player-art">
-            <img id="player-cover" src="https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=400&q=80" alt="" />
-          </div>
-          <div class="player-mid">
-            <div class="player-track" id="player-track">DAYLIGHT_AERO.MP3</div>
-            <div class="player-time" id="player-time">01:24</div>
-            <div class="player-progress"><div class="player-progress-bar" id="player-bar"></div></div>
-          </div>
-          <div class="player-ctrl">
-            <button class="mini-skip" id="btn-prev" aria-label="Prev">◀</button>
-            <button class="orb-play" id="btn-play" aria-label="Play">❚❚</button>
-            <button class="mini-skip" id="btn-next" aria-label="Next">▶</button>
+      <div class="pane-core">
+        <div class="glass-orb-wrap" id="orb-trigger">
+          <div class="glass-orb">
+            <svg class="orb-pixel-core" viewBox="0 0 12 12" shape-rendering="crispEdges">
+              <rect x="4" y="1" width="4" height="10" fill="#ffffff" opacity="0.35"/>
+              <rect x="1" y="4" width="10" height="4" fill="#ffffff" opacity="0.35"/>
+              <rect x="5" y="2" width="2" height="8" fill="#ffffff"/>
+              <rect x="2" y="5" width="8" height="2" fill="#ffffff"/>
+              <rect x="4" y="4" width="4" height="4" fill="#d4ff78"/>
+              <rect x="5" y="5" width="2" height="2" fill="#ffffff"/>
+            </svg>
           </div>
         </div>
 
-        <!-- Три желейные кнопки + чистая редакционная карточка -->
-        <div class="gel-split">
-          <div class="gel-stack">
-            <button class="gel-pill blue selected" data-tab="thought">thought</button>
-            <button class="gel-pill red" data-tab="world">world</button>
-            <button class="gel-pill green" data-tab="search">archive</button>
-          </div>
-          <div class="editorial-box">
-            <div class="editorial-head">
-              <span id="ed-file">waking.txt</span>
-              <span>UTF-8</span>
-            </div>
-            <div class="editorial-content">
-              <h3 id="ed-title">CLEAR SIGNAL</h3>
-              <p id="ed-desc">Открытое небо, пиксельные шрифты и глянцевые кнопки из эпохи, когда интернет казался светлым и живым.</p>
-              <div class="editorial-foot" id="ed-foot">NODE 01 // READY</div>
-            </div>
-          </div>
+        <div class="time-block">
+          <div class="clock-main" id="clock-main">00:00</div>
+          <div class="clock-sub" id="clock-sub">00 SEC · 2006</div>
         </div>
       </div>
+
+      <span class="droplet" style="width:9px;height:11px;top:48px;left:18px;"></span>
+      <span class="droplet" style="width:6px;height:6px;top:64px;left:28px;"></span>
+      <span class="droplet" style="width:12px;height:14px;top:84px;right:20px;"></span>
+      <span class="droplet" style="width:7px;height:8px;bottom:34px;left:32px;"></span>
+      <span class="droplet" style="width:5px;height:5px;bottom:52px;right:34px;"></span>
+      <span class="droplet" style="width:10px;height:12px;bottom:22px;right:22px;"></span>
     </section>
 
-    <!-- 3. КАРМАННЫЙ ПИКСЕЛЬНЫЙ ГАДЖЕТ (ИНТЕРАКТИВНЫЙ ВИЗУАЛИЗАТОР) -->
-    <section class="pocket-console" id="sec-toy">
-      <div class="console-top">
-        <span class="console-brand">POCKET_OS // 06</span>
-        <span class="console-led" id="lcd-mode-name">WAVE</span>
-      </div>
-      <div class="lcd-bezel">
-        <canvas id="lcd-canvas" width="240" height="100"></canvas>
-      </div>
-      <div class="console-controls">
-        <button class="toy-btn accent-blue" id="btn-lcd-mode">MODE</button>
-        <button class="toy-btn accent-lime" id="btn-spawn-bubbles">BUBBLE</button>
-        <button class="toy-btn" id="btn-lcd-fx">TWIST</button>
-      </div>
-    </section>
-
-    <!-- 4. СТИКЕР-КОЛЛАЖ / АРХИВ ФОТОКАРТОЧЕК -->
-    <section class="collage-section" id="sec-gallery">
-      <div class="collage-header">
-        <span class="collage-title">ARCHIVE // 06</span>
-        <span class="collage-badge">RAW + PIXEL</span>
-      </div>
-
-      <div class="photo-collage" id="photo-collage">
-        <article class="sticker-card wide" data-full="https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=1200&q=85" data-label="SKY_LAYER.BMP">
-          <div class="sticker-img-wrap">
-            <img src="https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=900&q=80" alt="" loading="lazy" />
-            <span class="sticker-tag">01 // SKY</span>
-          </div>
-          <div class="sticker-meta"><span>CUMULUS_2006</span><span>BMP</span></div>
-        </article>
-
-        <article class="sticker-card" data-full="https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=1200&q=85" data-label="BLISS_FIELD.JPG">
-          <div class="sticker-img-wrap">
-            <img src="https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=700&q=80" alt="" loading="lazy" />
-            <span class="sticker-tag">02 // HILL</span>
-          </div>
-          <div class="sticker-meta"><span>MEADOW</span><span>JPG</span></div>
-        </article>
-
-        <article class="sticker-card" data-full="https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=1200&q=85" data-label="CROSSING_03.JPG">
-          <div class="sticker-img-wrap">
-            <img src="https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=700&q=80" alt="" loading="lazy" />
-            <span class="sticker-tag">03 // CITY</span>
-          </div>
-          <div class="sticker-meta"><span>SHADOWS</span><span>JPG</span></div>
-        </article>
-
-        <article class="sticker-card" data-full="https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=1200&q=85" data-label="WHITE_HALL.JPG">
-          <div class="sticker-img-wrap">
-            <img src="https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=700&q=80" alt="" loading="lazy" />
-            <span class="sticker-tag">04 // SPACE</span>
-          </div>
-          <div class="sticker-meta"><span>ATRIUM</span><span>RAW</span></div>
-        </article>
-
-        <article class="sticker-card" data-full="https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=1000" data-label="CRT_GLOW.PNG">
-          <div class="sticker-img-wrap">
-            <img src="https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=700" alt="" loading="lazy" />
-            <span class="sticker-tag">05 // TECH</span>
-          </div>
-          <div class="sticker-meta"><span>CRT_SIGNAL</span><span>PNG</span></div>
-        </article>
-      </div>
-    </section>
-
-    <!-- 5. ДОК НА ЗЕЛЁНОМ ХОЛМЕ -->
-    <footer class="meadow-dock">
-      <span class="dock-text">AERO // PIXEL // 2006</span>
-      <button class="dock-top-btn" id="btn-top">▲ TOP</button>
-    </footer>
-
+    <nav class="glass-dock glass-surface" aria-label="Controls">
+      <button class="dock-btn active" data-set-mode="sky">sky</button>
+      <button class="dock-btn" data-set-mode="aqua">aqua</button>
+      <button class="dock-btn" data-set-mode="grid">y2k</button>
+      <button class="dock-btn icon-only dew-active" id="btn-dew" aria-label="Dew">💧</button>
+    </nav>
   </main>
-
-  <!-- Просмотрщик фото -->
-  <div id="lightbox" role="dialog" aria-modal="true">
-    <div class="lightbox-win">
-      <div class="aero-titlebar">
-        <span id="lb-title">VIEWER.EXE</span>
-        <button class="pill-btn" id="lb-close" style="padding:2px 9px;font-size:10px;">×</button>
-      </div>
-      <img class="lightbox-img" id="lb-img" src="" alt="" />
-      <div class="lightbox-foot">
-        <span id="lb-caption">IMAGE</span>
-        <span style="color:#173bf2;font-family:monospace;">100%</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Тихая Скрепка на траве -->
-  <div id="clippy-grass" aria-hidden="true"></div>
 
   <script>
     (() => {
-      try {
-        window.Audio = function () {
-          return { play: () => Promise.resolve(), pause: () => {}, load: () => {}, addEventListener: () => {}, removeEventListener: () => {}, canPlayType: () => "" };
-        };
-        window.AudioContext = undefined;
-        window.webkitAudioContext = undefined;
-      } catch {}
-
       const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-      /* 1. МАЛЕНЬКОЕ МЕНЮ ЗАГРУЗКИ */
-      const bootScreen = document.getElementById("boot-screen");
+      const boot = document.getElementById("boot");
       const bootFill = document.getElementById("boot-fill");
-      const bootStatus = document.getElementById("boot-status");
-      const bootPct = document.getElementById("boot-pct");
+      const bootNum = document.getElementById("boot-num");
+      let bootDone = false;
 
-      const bootSteps = [
-        { p: 24, t: "LOADING SKY.BMP..." },
-        { p: 56, t: "MOUNTING MEADOW..." },
-        { p: 84, t: "POLISHING AERO GLASS..." },
-        { p: 100, t: "WELCOME ONLINE" }
-      ];
-
-      let bootClosed = false;
-      function closeBoot() {
-        if (bootClosed) return;
-        bootClosed = true;
-        bootScreen.classList.add("done");
-        setTimeout(() => bootScreen.remove(), 520);
+      function finishBoot() {
+        if (bootDone) return;
+        bootDone = true;
+        boot.classList.add("out");
+        setTimeout(() => boot.remove(), 580);
       }
 
-      document.getElementById("boot-window").addEventListener("click", closeBoot);
+      document.getElementById("boot-card").addEventListener("click", finishBoot);
 
-      bootSteps.forEach((step, idx) => {
-        setTimeout(() => {
-          if (bootClosed) return;
-          bootFill.style.width = `${step.p}%`;
-          bootPct.textContent = `${step.p}%`;
-          bootStatus.textContent = step.t;
-          if (step.p === 100) setTimeout(closeBoot, 320);
-        }, 220 + idx * 320);
-      });
-
-      /* 2. ПЛАВАЮЩИЕ AERO-ПУЗЫРИ */
-      const bubbleLayer = document.getElementById("bubble-layer");
-      function spawnBubble(fromBottom = true) {
-        const b = document.createElement("div");
-        b.className = "aero-bubble";
-        const size = 16 + Math.random() * 44;
-        b.style.width = `${size}px`;
-        b.style.height = `${size}px`;
-        b.style.left = `${4 + Math.random() * 88}vw`;
-        b.style.bottom = fromBottom ? `-${size + 10}px` : `${10 + Math.random() * 55}dvh`;
-        b.style.setProperty("--drift", `${(Math.random() - 0.5) * 60}px`);
-        const dur = 6 + Math.random() * 7;
-        b.style.animationDuration = `${dur}s`;
-        bubbleLayer.appendChild(b);
-        setTimeout(() => b.remove(), dur * 1000 + 200);
-      }
-
-      for (let i = 0; i < 6; i++) setTimeout(() => spawnBubble(false), i * 180);
-      setInterval(() => {
-        if (bubbleLayer.childElementCount < 12) spawnBubble(true);
-      }, 1500);
-
-      function burstBubbles() {
-        for (let i = 0; i < 7; i++) {
-          setTimeout(() => spawnBubble(true), i * 95);
+      let pct = 0;
+      const bootTimer = setInterval(() => {
+        if (bootDone) {
+          clearInterval(bootTimer);
+          return;
         }
-      }
-      document.getElementById("btn-globe-bubbles").addEventListener("click", burstBubbles);
-      document.getElementById("btn-spawn-bubbles").addEventListener("click", burstBubbles);
+        pct = Math.min(100, pct + Math.floor(14 + Math.random() * 19));
+        bootFill.style.width = `${pct}%`;
+        bootNum.textContent = `${String(pct).padStart(2, "0")}%`;
+        if (pct >= 100) {
+          clearInterval(bootTimer);
+          setTimeout(finishBoot, 240);
+        }
+      }, 150);
 
-      /* 3. НАВИГАЦИЯ, ПЕРЕКЛЮЧАТЕЛЬ FX И КООРДИНАТЫ КАСАНИЯ */
-      document.querySelectorAll("[data-jump]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("[data-jump]").forEach(b => b.classList.remove("active"));
+      const clockMain = document.getElementById("clock-main");
+      const clockSub = document.getElementById("clock-sub");
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        clockMain.textContent = `${hh}:${mm}`;
+        clockSub.textContent = `${ss} SEC · 06`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      const modeLabel = document.getElementById("mode-label");
+      const modeNames = { sky: "sky", aqua: "aqua", grid: "y2k" };
+      document.querySelectorAll("[data-set-mode]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const m = btn.dataset.setMode;
+          document.body.dataset.mode = m;
+          modeLabel.textContent = modeNames[m] || m;
+          document.querySelectorAll("[data-set-mode]").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
-          const target = document.querySelector(btn.dataset.jump);
-          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          burstBubbles(window.innerWidth * 0.5, window.innerHeight * 0.82, 5);
         });
       });
 
-      document.getElementById("btn-top").addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+      const btnDew = document.getElementById("btn-dew");
+      btnDew.addEventListener("click", e => {
+        e.stopPropagation();
+        const on = document.body.classList.toggle("dew-on");
+        btnDew.classList.toggle("dew-active", on);
       });
 
-      const toggleTwist = () => {
-        document.body.classList.toggle("fx-twist");
-        document.getElementById("btn-fx").classList.toggle("active", document.body.classList.contains("fx-twist"));
-      };
-      document.getElementById("btn-fx").addEventListener("click", toggleTwist);
-      document.getElementById("btn-lcd-fx").addEventListener("click", toggleTwist);
+      const canvas = document.getElementById("bubble-canvas");
+      const ctx = canvas.getContext("2d");
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let DPR = Math.min(window.devicePixelRatio || 1, 2);
 
-      const hudXY = document.getElementById("hud-xy");
-      const updateXY = (x, y) => {
-        hudXY.textContent = `X:${String(clamp(Math.round(x), 0, 999)).padStart(3, "0")} Y:${String(clamp(Math.round(y), 0, 999)).padStart(3, "0")}`;
-      };
-      window.addEventListener("touchstart", e => { if (e.touches[0]) updateXY(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      window.addEventListener("touchmove", e => { if (e.touches[0]) updateXY(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-      window.addEventListener("pointermove", e => { if (e.pointerType !== "touch") updateXY(e.clientX, e.clientY); }, { passive: true });
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
 
-      /* 4. ГЛЯНЦЕВЫЙ ПЛЕЕР (ВИЗУАЛЬНЫЙ, БЕЗ ЗВУКА) */
-      const tracks = [
-        { name: "DAYLIGHT_AERO.MP3", dur: 210, cover: "https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=400&q=80" },
-        { name: "GREEN_HILL_2006.WAV", dur: 184, cover: "https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=400&q=80" },
-        { name: "PIXEL_GLASS.OGG", dur: 246, cover: "https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=400" }
-      ];
-      let trackIdx = 0;
-      let playing = true;
-      let elapsed = 84;
+      const bubbles = [];
+      const pops = [];
 
-      const playerEl = document.getElementById("gloss-player");
-      const playerCover = document.getElementById("player-cover");
-      const playerTrack = document.getElementById("player-track");
-      const playerTime = document.getElementById("player-time");
-      const playerBar = document.getElementById("player-bar");
-      const btnPlay = document.getElementById("btn-play");
-
-      function renderPlayer() {
-        const t = tracks[trackIdx];
-        playerTrack.textContent = t.name;
-        playerCover.src = t.cover;
-        const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
-        const ss = String(elapsed % 60).padStart(2, "0");
-        playerTime.textContent = `${mm}:${ss}`;
-        playerBar.style.width = `${clamp((elapsed / t.dur) * 100, 2, 100).toFixed(1)}%`;
+      function createBubble(x, y, r) {
+        const radius = r || (12 + Math.random() * 34);
+        return {
+          x: x ?? (radius + Math.random() * (W - radius * 2)),
+          y: y ?? (H + radius + Math.random() * 90),
+          r: radius,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: -(0.35 + Math.random() * 0.85) * (28 / Math.max(18, radius)),
+          phase: Math.random() * Math.PI * 2,
+          wobbleSpeed: 0.018 + Math.random() * 0.022,
+          hueShift: Math.random() * 360,
+          depth: 0.55 + Math.random() * 0.45
+        };
       }
 
-      btnPlay.addEventListener("click", () => {
-        playing = !playing;
-        playerEl.classList.toggle("playing", playing);
-        btnPlay.textContent = playing ? "❚❚" : "▶";
-      });
-      document.getElementById("btn-next").addEventListener("click", () => {
-        trackIdx = (trackIdx + 1) % tracks.length;
-        elapsed = 0;
-        renderPlayer();
-      });
-      document.getElementById("btn-prev").addEventListener("click", () => {
-        trackIdx = (trackIdx - 1 + tracks.length) % tracks.length;
-        elapsed = 0;
-        renderPlayer();
-      });
-
-      setInterval(() => {
-        if (!playing) return;
-        elapsed = (elapsed + 1) % tracks[trackIdx].dur;
-        renderPlayer();
-      }, 1000);
-      renderPlayer();
-
-      /* 5. ЖЕЛЕЙНЫЕ ВКЛАДКИ */
-      const tabData = {
-        thought: {
-          file: "waking.txt",
-          title: "CLEAR SIGNAL",
-          desc: "Открытое небо, пиксельные шрифты и глянцевые кнопки из эпохи, когда интернет казался светлым и живым.",
-          foot: "NODE 01 // READY"
-        },
-        world: {
-          file: "horizon.log",
-          title: "SKY & GRASS",
-          desc: "Контраст между живой природой и аккуратным ретро-интерфейсом: минимум шума, максимум тактильного вайба.",
-          foot: "NODE 02 // ONLINE"
-        },
-        search: {
-          file: "gallery.idx",
-          title: "PHOTO ARCHIVE",
-          desc: "Листай ниже — карточки открываются на весь экран и готовы под твои собственные фотокарточки.",
-          foot: "NODE 03 // 05 FILES"
-        }
-      };
-
-      document.querySelectorAll("[data-tab]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("[data-tab]").forEach(b => b.classList.remove("selected"));
-          btn.classList.add("selected");
-          const d = tabData[btn.dataset.tab];
-          if (!d) return;
-          document.getElementById("ed-file").textContent = d.file;
-          document.getElementById("ed-title").textContent = d.title;
-          document.getElementById("ed-desc").textContent = d.desc;
-          document.getElementById("ed-foot").textContent = d.foot;
-        });
-      });
-
-      /* 6. ПИКСЕЛЬНЫЙ LCD-ВИЗУАЛИЗАТОР В КАРМАННОМ ГАДЖЕТЕ */
-      const lcd = document.getElementById("lcd-canvas");
-      const lctx = lcd.getContext("2d");
-      const modeNames = ["WAVE", "MATRIX", "ORBIT"];
-      let lcdMode = 0;
-
-      document.getElementById("btn-lcd-mode").addEventListener("click", () => {
-        lcdMode = (lcdMode + 1) % modeNames.length;
-        document.getElementById("lcd-mode-name").textContent = modeNames[lcdMode];
-      });
-
-      let tick = 0;
-      function drawLCD() {
-        tick++;
-        const w = lcd.width;
-        const h = lcd.height;
-
-        lctx.fillStyle = "#0e151a";
-        lctx.fillRect(0, 0, w, h);
-
-        lctx.fillStyle = "rgba(169, 255, 46, 0.08)";
-        for (let x = 0; x < w; x += 10) lctx.fillRect(x, 0, 1, h);
-        for (let y = 0; y < h; y += 10) lctx.fillRect(0, y, w, 1);
-
-        if (lcdMode === 0) {
-          for (let x = 0; x < w; x += 4) {
-            const y1 = Math.floor(h * 0.5 + Math.sin(x * 0.06 + tick * 0.08) * 24);
-            const y2 = Math.floor(h * 0.5 + Math.cos(x * 0.04 - tick * 0.06) * 16);
-            lctx.fillStyle = "#a9ff2e";
-            lctx.fillRect(x, y1, 3, 3);
-            lctx.fillStyle = "#48c8ff";
-            lctx.fillRect(x, y2, 3, 3);
-          }
-        } else if (lcdMode === 1) {
-          for (let col = 0; col < 24; col++) {
-            const cx = col * 10 + 2;
-            const cy = ((tick * (1 + (col % 3)) + col * 23) % (h + 30)) - 15;
-            lctx.fillStyle = col % 4 === 0 ? "#48c8ff" : "#a9ff2e";
-            lctx.fillRect(cx, cy, 5, 5);
-            lctx.fillStyle = "rgba(169, 255, 46, 0.35)";
-            lctx.fillRect(cx, cy - 8, 5, 5);
-            lctx.fillRect(cx, cy - 16, 5, 5);
-          }
-        } else {
-          const cx = w * 0.5;
-          const cy = h * 0.5;
-          lctx.strokeStyle = "rgba(72, 200, 255, 0.55)";
-          lctx.strokeRect(cx - 26, cy - 26, 52, 52);
-          for (let i = 0; i < 12; i++) {
-            const a = tick * 0.04 + (i / 12) * Math.PI * 2;
-            const px = Math.floor(cx + Math.cos(a) * 44);
-            const py = Math.floor(cy + Math.sin(a) * 26);
-            lctx.fillStyle = i % 2 === 0 ? "#a9ff2e" : "#ffffff";
-            lctx.fillRect(px, py, 4, 4);
-          }
-        }
-
-        requestAnimationFrame(drawLCD);
+      for (let i = 0; i < 16; i++) {
+        bubbles.push(createBubble(Math.random() * W, Math.random() * H));
       }
-      requestAnimationFrame(drawLCD);
 
-      /* 7. ПРОСМОТРЩИК ФОТО */
-      const lightbox = document.getElementById("lightbox");
-      const lbImg = document.getElementById("lb-img");
-      const lbTitle = document.getElementById("lb-title");
-      const lbCaption = document.getElementById("lb-caption");
+      function burstBubbles(x, y, count = 6) {
+        for (let i = 0; i < count; i++) {
+          if (bubbles.length > 36) bubbles.shift();
+          const b = createBubble(
+            x + (Math.random() - 0.5) * 52,
+            y + (Math.random() - 0.5) * 32,
+            10 + Math.random() * 24
+          );
+          b.vx = (Math.random() - 0.5) * 2.2;
+          b.vy = -(1.1 + Math.random() * 1.9);
+          bubbles.push(b);
+        }
+      }
 
-      document.querySelectorAll(".sticker-card").forEach(card => {
-        card.addEventListener("click", () => {
-          lbImg.src = card.dataset.full;
-          lbTitle.textContent = card.dataset.label;
-          lbCaption.textContent = card.dataset.label;
-          lightbox.classList.add("open");
-        });
+      function popBubble(b) {
+        const count = Math.min(14, Math.max(8, Math.floor(b.r * 0.35)));
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2 + Math.random() * 0.35;
+          const spd = 1.4 + Math.random() * 2.6;
+          pops.push({
+            x: b.x + Math.cos(ang) * b.r * 0.72,
+            y: b.y + Math.sin(ang) * b.r * 0.72,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.4,
+            r: 1.3 + Math.random() * 2.4,
+            life: 1
+          });
+        }
+      }
+
+      function drawSoapBubble(b, t) {
+        const wob = Math.sin(t * b.wobbleSpeed + b.phase);
+        const sx = 1 + wob * 0.045;
+        const sy = 1 - wob * 0.045;
+        const r = b.r;
+
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.scale(sx, sy);
+        ctx.globalAlpha = 0.78 * b.depth;
+
+        const body = ctx.createRadialGradient(0, 0, r * 0.12, 0, 0, r);
+        body.addColorStop(0, "rgba(255, 255, 255, 0.02)");
+        body.addColorStop(0.68, "rgba(210, 245, 255, 0.08)");
+        body.addColorStop(0.88, "rgba(160, 232, 255, 0.28)");
+        body.addColorStop(0.96, "rgba(255, 255, 255, 0.62)");
+        body.addColorStop(1, "rgba(255, 255, 255, 0.08)");
+        ctx.fillStyle = body;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.globalCompositeOperation = "screen";
+
+        const iriA = ctx.createRadialGradient(-r * 0.45, -r * 0.35, r * 0.25, -r * 0.15, -r * 0.1, r * 1.15);
+        iriA.addColorStop(0.55, "rgba(0, 240, 255, 0)");
+        iriA.addColorStop(0.84, "rgba(84, 240, 255, 0.36)");
+        iriA.addColorStop(0.93, "rgba(255, 118, 224, 0.34)");
+        iriA.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = iriA;
+        ctx.fillRect(-r, -r, r * 2, r * 2);
+
+        const iriB = ctx.createRadialGradient(r * 0.42, r * 0.44, r * 0.2, r * 0.12, r * 0.18, r * 1.05);
+        iriB.addColorStop(0.58, "rgba(165, 255, 72, 0)");
+        iriB.addColorStop(0.86, "rgba(165, 255, 72, 0.34)");
+        iriB.addColorStop(0.95, "rgba(110, 210, 255, 0.28)");
+        iriB.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = iriB;
+        ctx.fillRect(-r, -r, r * 2, r * 2);
+
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.48)";
+        ctx.lineWidth = Math.max(0.8, r * 0.032);
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(-0.62);
+        const spec = ctx.createRadialGradient(0, -r * 0.58, r * 0.02, 0, -r * 0.58, r * 0.34);
+        spec.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+        spec.addColorStop(0.45, "rgba(255, 255, 255, 0.52)");
+        spec.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = spec;
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.58, r * 0.32, r * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.beginPath();
+        ctx.arc(-r * 0.52, -r * 0.18, Math.max(1.2, r * 0.065), 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.rotate(2.45);
+        const bounce = ctx.createRadialGradient(0, -r * 0.64, 0, 0, -r * 0.64, r * 0.28);
+        bounce.addColorStop(0, "rgba(220, 255, 175, 0.68)");
+        bounce.addColorStop(1, "rgba(220, 255, 175, 0)");
+        ctx.fillStyle = bounce;
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.64, r * 0.24, r * 0.11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      const coordsEl = document.getElementById("coords");
+      const paneEl = document.getElementById("aero-pane");
+      let ptrX = W * 0.5;
+      let ptrY = H * 0.5;
+      let ptrDown = false;
+      let lastTrail = 0;
+
+      function handlePointer(x, y, isTap = false) {
+        ptrX = x;
+        ptrY = y;
+        coordsEl.textContent = `${String(clamp(Math.round(x), 0, 999)).padStart(3, "0")} · ${String(clamp(Math.round(y), 0, 999)).padStart(3, "0")}`;
+
+        const nx = (x / W - 0.5) * 2;
+        const ny = (y / H - 0.5) * 2;
+        paneEl.style.transform = `perspective(700px) rotateY(${(nx * 4.5).toFixed(2)}deg) rotateX(${(-ny * 4.5).toFixed(2)}deg)`;
+
+        if (isTap) {
+          let popped = false;
+          for (let i = bubbles.length - 1; i >= 0; i--) {
+            const b = bubbles[i];
+            if (Math.hypot(b.x - x, b.y - y) <= b.r + 12) {
+              popBubble(b);
+              bubbles.splice(i, 1);
+              popped = true;
+              break;
+            }
+          }
+          if (!popped) {
+            burstBubbles(x, y, 3);
+          }
+        }
+      }
+
+      document.getElementById("orb-trigger").addEventListener("click", e => {
+        e.stopPropagation();
+        const r = e.currentTarget.getBoundingClientRect();
+        burstBubbles(r.left + r.width * 0.5, r.top + r.height * 0.5, 8);
       });
 
-      const closeLB = () => lightbox.classList.remove("open");
-      document.getElementById("lb-close").addEventListener("click", closeLB);
-      lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLB(); });
-
-      /* 8. МЯГКИЙ ПАРАЛЛАКС НЕБА И ТРАВЫ НА СКРОЛЛЕ */
-      const bgSky = document.getElementById("bg-sky-photo");
-      const bgHill = document.getElementById("bg-hill-wrap");
-      window.addEventListener("scroll", () => {
-        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const p = clamp(window.scrollY / max, 0, 1);
-        bgSky.style.transform = `translate3d(0, ${(-p * 26).toFixed(1)}px, 0) scale(${(1.03 + p * 0.04).toFixed(3)})`;
-        bgHill.style.transform = `translate3d(0, ${((1 - p) * 28).toFixed(1)}px, 0)`;
+      window.addEventListener("pointerdown", e => {
+        ptrDown = true;
+        if (e.target.closest("button") || e.target.closest("#boot")) return;
+        handlePointer(e.clientX, e.clientY, true);
       }, { passive: true });
+
+      window.addEventListener("pointermove", e => {
+        if (ptrDown || e.pointerType !== "touch") {
+          handlePointer(e.clientX, e.clientY, false);
+        }
+        const now = performance.now();
+        if (ptrDown && now - lastTrail > 90) {
+          lastTrail = now;
+          if (bubbles.length < 34) {
+            const b = createBubble(e.clientX, e.clientY, 6 + Math.random() * 12);
+            b.vx = (Math.random() - 0.5) * 1.4;
+            b.vy = -(0.6 + Math.random() * 1.1);
+            bubbles.push(b);
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("pointerup", () => {
+        ptrDown = false;
+        paneEl.style.transform = "perspective(700px) rotateY(0deg) rotateX(0deg)";
+      }, { passive: true });
+
+      let t = 0;
+      function tick() {
+        t++;
+        ctx.clearRect(0, 0, W, H);
+
+        if (bubbles.length < 15 && Math.random() < 0.04) {
+          bubbles.push(createBubble());
+        }
+
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          if (ptrDown) {
+            const dx = b.x - ptrX;
+            const dy = b.y - ptrY;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 110 && dist > 1) {
+              const f = (1 - dist / 110) * 0.45;
+              b.vx += (dx / dist) * f;
+              b.vy += (dy / dist) * f;
+            }
+          }
+
+          b.vx *= 0.985;
+          b.x += b.vx + Math.sin(t * 0.016 + b.phase) * 0.32;
+          b.y += b.vy;
+
+          if (b.y < -b.r - 20 || b.x < -b.r - 40 || b.x > W + b.r + 40) {
+            bubbles.splice(i, 1);
+            continue;
+          }
+
+          drawSoapBubble(b, t);
+        }
+
+        for (let i = pops.length - 1; i >= 0; i--) {
+          const p = pops[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= 0.045;
+          if (p.life <= 0) {
+            pops.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
     })();
-  </script>
-
-  <!-- Тихая Скрепка внизу слева -->
-  <script type="module">
-    try {
-      const { initAgent } = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/index.mjs");
-      const agents = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/agents/index.mjs");
-      const agent = await initAgent(agents.Clippy);
-      agent.show(true);
-
-      const host = document.getElementById("clippy-grass");
-      const el = document.querySelector(".clippy");
-      if (host && el) host.appendChild(el);
-
-      const anims = ["LookRight", "IdleEyeBrowRaise", "CheckingSomething", "Wave", "Thinking"];
-      const loopAnim = () => {
-        try {
-          agent.stop();
-          agent.play(anims[Math.floor(Math.random() * anims.length)]);
-        } catch {}
-        setTimeout(loopAnim, 5000 + Math.random() * 4500);
-      };
-      setTimeout(loopAnim, 2600);
-    } catch {}
   </script>
 </body>
 </html>
