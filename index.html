@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>loooh-42/archive</title>
-  <meta name="theme-color" content="#0b68d6" />
+  <meta name="theme-color" content="#084eb8" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Handjet:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Handjet:wght@600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js" defer></script>
   <style>
     :root {
       --font-logo: "Press Start 2P", monospace;
       --font-px: "Handjet", "Courier New", monospace;
       --spring-lush: cubic-bezier(0.22, 1, 0.36, 1);
-      --spring-liquid: cubic-bezier(0.32, 1.16, 0.36, 1);
+      --spring-liquid: cubic-bezier(0.32, 1.14, 0.36, 1);
       --spring-hero: cubic-bezier(0.20, 0.92, 0.24, 1);
     }
 
@@ -28,11 +28,12 @@
       padding: 0;
       width: 100%;
       min-height: 100dvh;
-      background: #0b68d6;
+      background: #084eb8;
       color: #ffffff;
       font-family: var(--font-px);
-      font-variation-settings: "ELGR" 1, "ELSH" 2;
-      letter-spacing: 0.03em;
+      font-weight: 700;
+      font-variation-settings: "ELGR" 2, "ELSH" 2;
+      letter-spacing: 0.045em;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
@@ -44,14 +45,14 @@
       width: 100vw;
       height: 100lvh;
       z-index: 0;
-      background-color: #0b68d6;
+      background-color: #084eb8;
       background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_Green_Nature_Wallpapers_1.jpg?width=1400");
       background-size: cover;
       background-position: center bottom;
       pointer-events: none;
     }
 
-    /* ================= ФОНОВЫЙ СЛОЙ РЕАЛЬНЫХ РЕТРО-АССЕТОВ ================= */
+    /* ================= ФОНОВЫЕ РЕТРО-ОБЪЕКТЫ В ВИДИМЫХ ПРОМЕЖУТКАХ И ПО БОКАМ ================= */
     #retro-field {
       position: fixed;
       inset: 0;
@@ -68,17 +69,17 @@
       transition: opacity 0.45s ease;
     }
     .retro-prop.ready {
-      opacity: var(--op, 0.86);
+      opacity: var(--op, 0.9);
     }
     .retro-prop img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 6px 14px rgba(4, 34, 88, 0.32));
+      filter: drop-shadow(0 6px 14px rgba(4, 34, 88, 0.36));
     }
 
-    /* ================= КЛИКАБЕЛЬНЫЕ СКРЕПКА И КОТ ================= */
+    /* ================= ПЛАВНЫЕ КЛИКАБЕЛЬНЫЕ СКРЕПКА И КОТ ================= */
     #agents-stage {
       position: fixed;
       inset: 0;
@@ -102,26 +103,42 @@
       cursor: pointer;
       image-rendering: pixelated;
       filter: drop-shadow(0 8px 14px rgba(4, 48, 0, 0.38));
-      transition: transform 0.42s var(--spring-liquid), opacity 0.32s ease;
+      transition:
+        transform 0.56s var(--spring-liquid),
+        opacity 0.42s var(--spring-lush);
+      will-change: transform, opacity;
     }
     #anchor-clippy {
       left: 14px;
-      bottom: 12px;
-      transform: scale(0.96);
+      bottom: 10px;
+      transform: translate3d(0, 0, 0) scale(0.95) rotate(0deg);
       transform-origin: bottom left;
     }
     #anchor-clippy.agent-hop {
-      transform: scale(1.08) translateY(-12px) rotate(-4deg);
+      transform: translate3d(0, -14px, 0) scale(1.06) rotate(-5deg);
     }
     #anchor-cat {
       right: 12px;
-      bottom: 12px;
-      transform: scale(0.84);
+      bottom: 10px;
+      transform: translate3d(0, 0, 0) scale(0.84) rotate(0deg);
       transform-origin: bottom right;
     }
     #anchor-cat.agent-hop {
-      transform: scale(0.94) translateY(-10px) rotate(4deg);
+      transform: translate3d(0, -12px, 0) scale(0.94) rotate(5deg);
     }
+
+    /* Плавный PowerPoint-выезд/скрытие агентов при переходе в просмотрщик и чёрный режим */
+    #agents-stage.tucked-away #anchor-clippy {
+      transform: translate3d(-16px, 115px, 0) scale(0.72) rotate(-18deg);
+      opacity: 0;
+      pointer-events: none !important;
+    }
+    #agents-stage.tucked-away #anchor-cat {
+      transform: translate3d(16px, 115px, 0) scale(0.68) rotate(18deg);
+      opacity: 0;
+      pointer-events: none !important;
+    }
+
     .agent-anchor .clippy {
       position: relative !important;
       top: 0 !important;
@@ -141,18 +158,18 @@
       left: 50%;
       bottom: calc(100% + 4px);
       transform: translateX(-50%) translateY(6px) scale(0.88);
-      padding: 3px 10px;
+      padding: 3px 11px;
       border-radius: 999px;
       white-space: nowrap;
       font-family: var(--font-px);
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 800;
       color: #ffffff;
-      background: rgba(8, 42, 102, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: rgba(6, 36, 98, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.8);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 6px 16px rgba(4, 28, 72, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 16px rgba(4, 28, 72, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.85);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.3s var(--spring-lush), transform 0.36s var(--spring-liquid);
@@ -162,22 +179,22 @@
       transform: translateX(-50%) translateY(0) scale(1);
     }
 
-    /* ================= ЧИСТОЕ БЫСТРОЕ AERO СТЕКЛО (БЕЗ ТОРМОЗЯЩЕГО БЛИКА) ================= */
+    /* ================= AERO GLASS ПАНЕЛИ ================= */
     .aero-glass {
       position: relative;
       border-radius: 24px;
       overflow: hidden;
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.22) 0%,
         rgba(255, 255, 255, 0.08) 44%,
-        rgba(14, 72, 158, 0.14) 54%,
-        rgba(255, 255, 255, 0.18) 100%
+        rgba(10, 62, 152, 0.16) 54%,
+        rgba(255, 255, 255, 0.16) 100%
       );
       border: 1px solid rgba(255, 255, 255, 0.66);
       box-shadow:
-        0 16px 38px -6px rgba(4, 32, 84, 0.30),
-        0 0 0 1px rgba(6, 42, 98, 0.20),
+        0 16px 38px -6px rgba(4, 32, 84, 0.32),
+        0 0 0 1px rgba(6, 42, 98, 0.22),
         inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
         inset 0 -1.5px 4px rgba(154, 232, 255, 0.36);
       backdrop-filter: blur(18px) saturate(190%) brightness(1.04);
@@ -190,9 +207,21 @@
       right: 0;
       top: 0;
       height: 36%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 100%);
       pointer-events: none;
       z-index: 1;
+    }
+
+    /* Глубокий небесно-синий оттенок для шапки профиля (под цвет верхнего неба) */
+    .profile-card.aero-glass {
+      background: linear-gradient(
+        180deg,
+        rgba(18, 92, 206, 0.44) 0%,
+        rgba(8, 56, 154, 0.46) 48%,
+        rgba(6, 40, 118, 0.56) 52%,
+        rgba(14, 78, 184, 0.46) 100%
+      );
+      border-color: rgba(188, 226, 255, 0.72);
     }
 
     /* ================= КОРОТКАЯ ЗАГРУЗКА ================= */
@@ -204,10 +233,10 @@
       align-items: center;
       justify-content: center;
       padding: 0 22px 10dvh;
-      background: rgba(6, 42, 104, 0.14);
+      background: rgba(6, 38, 98, 0.18);
       backdrop-filter: blur(10px) saturate(160%);
       -webkit-backdrop-filter: blur(10px) saturate(160%);
-      animation: bootAutoOut 0.36s var(--spring-lush) 0.75s forwards;
+      animation: bootAutoOut 0.36s var(--spring-lush) 0.72s forwards;
       cursor: pointer;
     }
     #boot.out {
@@ -217,11 +246,7 @@
       transition: opacity 0.24s ease;
     }
     @keyframes bootAutoOut {
-      to {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-      }
+      to { opacity: 0; visibility: hidden; pointer-events: none; }
     }
     .boot-box {
       width: min(76vw, 252px);
@@ -267,7 +292,7 @@
       border-radius: 999px;
       background: linear-gradient(180deg, #eeffaa 0%, #82ed18 50%, #4ec200 100%);
       box-shadow: 0 0 10px rgba(130, 237, 24, 0.9);
-      animation: bootFill 0.65s var(--spring-lush) forwards;
+      animation: bootFill 0.62s var(--spring-lush) forwards;
     }
     @keyframes bootFill {
       0% { width: 10%; }
@@ -282,13 +307,13 @@
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      padding: max(14px, env(safe-area-inset-top)) 14px 164px;
+      padding: max(14px, env(safe-area-inset-top)) 16px 168px;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 16px;
     }
 
-    /* 1. Профиль (без плюсика) */
+    /* 1. Профиль */
     .profile-card {
       padding: 14px 15px;
     }
@@ -307,16 +332,12 @@
       padding: 4px;
       border-radius: 22px;
       cursor: pointer;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.16) 55%, rgba(154, 232, 255, 0.36) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      box-shadow:
-        0 10px 24px rgba(4, 34, 86, 0.34),
-        inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.18) 55%, rgba(154, 232, 255, 0.36) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 24px rgba(4, 34, 86, 0.36), inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96);
       transition: transform 0.34s var(--spring-liquid);
     }
-    .pfp-jewel:active {
-      transform: scale(0.95);
-    }
+    .pfp-jewel:active { transform: scale(0.95); }
     .pfp-inner {
       position: relative;
       width: 100%;
@@ -337,7 +358,7 @@
       content: "";
       position: absolute;
       inset: 0 0 58% 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, transparent 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, transparent 100%);
       pointer-events: none;
     }
 
@@ -354,40 +375,45 @@
       font-size: clamp(12px, 3.6vw, 15px);
       font-weight: 400;
       letter-spacing: 0.02em;
-      line-height: 1.35;
+      line-height: 1.38;
       word-break: break-word;
       color: #ffffff;
-      text-shadow: 0 2px 8px rgba(3, 28, 76, 0.85), 0 1.5px 0 rgba(0, 18, 56, 0.8);
+      text-shadow: 0 2px 8px rgba(2, 20, 62, 0.9), 0 1.5px 0 rgba(0, 14, 48, 0.85);
     }
     .stat-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
     }
     .jewel-pill {
       position: relative;
       display: inline-flex;
       align-items: center;
-      height: 26px;
-      padding: 0 11px;
+      height: 27px;
+      padding: 0 12px;
       border-radius: 999px;
       font-family: var(--font-px);
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 17px;
+      font-weight: 800;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.68);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(14, 78, 174, 0.36) 52%, rgba(8, 52, 128, 0.48) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 3px 8px rgba(4, 32, 84, 0.22);
-      text-shadow: 0 1px 2px rgba(0, 20, 62, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(14, 78, 174, 0.44) 52%, rgba(8, 52, 128, 0.56) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 3px 8px rgba(4, 32, 84, 0.24);
+      text-shadow: 0 1px 2px rgba(0, 18, 56, 0.8);
     }
     .jewel-pill.lime {
-      color: #0b3000;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+      color: #092b00;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
       border-color: rgba(242, 255, 206, 0.92);
       background: linear-gradient(180deg, #ecffa6 0%, #96f022 49%, #64cc04 50%, #b0ff48 100%);
     }
 
-    /* ================= 2. ПЕРЕТЕКАЮЩАЯ LIQUID-GLASS ПАНЕЛЬ КНОПОК ================= */
+    /* ================= 2. ПАНЕЛЬ КНОПОК + СТЕКЛЯННОЕ МЕНЮ СОРТИРОВКИ ================= */
+    .dock-anchor {
+      position: relative;
+      z-index: 45;
+    }
+
     .aqua-dock {
       position: relative;
       padding: 7px;
@@ -413,21 +439,16 @@
         rgba(255, 255, 255, 0.38) 100%
       );
       border: 1px solid rgba(255, 255, 255, 0.90);
-      box-shadow:
-        0 6px 18px rgba(8, 56, 134, 0.26),
-        inset 0 1.5px 1px #ffffff;
+      box-shadow: 0 6px 18px rgba(8, 56, 134, 0.26), inset 0 1.5px 1px #ffffff;
       will-change: transform, width;
-      transition:
-        transform 0.62s var(--spring-liquid),
-        width 0.62s var(--spring-liquid),
-        opacity 0.35s ease;
+      transition: transform 0.60s var(--spring-liquid), width 0.60s var(--spring-liquid), opacity 0.35s ease;
     }
 
     .gel-btn {
       position: relative;
       z-index: 3;
       appearance: none;
-      height: 39px;
+      height: 40px;
       padding: 0 10px;
       border-radius: 999px;
       display: inline-flex;
@@ -436,9 +457,9 @@
       gap: 5px;
       cursor: pointer;
       font-family: var(--font-px);
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
       white-space: nowrap;
       overflow: hidden;
       transition: transform 0.36s var(--spring-liquid), box-shadow 0.36s var(--spring-lush);
@@ -454,36 +475,89 @@
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.04) 100%);
       pointer-events: none;
     }
-    .gel-btn:active {
-      transform: scale(0.93);
-    }
-    .gel-btn.dock-selected {
-      transform: scale(1.03);
-    }
+    .gel-btn:active { transform: scale(0.93); }
+    .gel-btn.dock-selected { transform: scale(1.03); }
 
     .gel-btn.green {
-      color: #0b3000;
+      color: #092b00;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
       border: 1px solid rgba(232, 255, 186, 0.88);
-      background: linear-gradient(180deg, rgba(196, 255, 96, 0.88) 0%, rgba(114, 224, 16, 0.82) 49%, rgba(74, 188, 0, 0.86) 50%, rgba(146, 246, 42, 0.90) 100%);
+      background: linear-gradient(180deg, rgba(196, 255, 96, 0.90) 0%, rgba(114, 224, 16, 0.84) 49%, rgba(74, 188, 0, 0.88) 50%, rgba(146, 246, 42, 0.92) 100%);
       box-shadow: 0 6px 16px rgba(48, 146, 0, 0.32), inset 0 1px 0.5px rgba(255, 255, 255, 0.96);
     }
     .gel-btn.blue {
       color: #ffffff;
-      text-shadow: 0 1px 2px rgba(4, 32, 86, 0.75);
-      border: 1px solid rgba(208, 240, 255, 0.82);
-      background: linear-gradient(180deg, rgba(124, 210, 255, 0.80) 0%, rgba(32, 138, 244, 0.78) 49%, rgba(14, 102, 212, 0.82) 50%, rgba(68, 182, 255, 0.82) 100%);
-      box-shadow: 0 6px 16px rgba(10, 88, 196, 0.34), inset 0 1px 0.5px rgba(255, 255, 255, 0.92);
+      text-shadow: 0 1px 2px rgba(4, 30, 82, 0.8);
+      border: 1px solid rgba(208, 240, 255, 0.84);
+      background: linear-gradient(180deg, rgba(110, 198, 255, 0.84) 0%, rgba(26, 128, 238, 0.84) 49%, rgba(10, 88, 198, 0.88) 50%, rgba(56, 168, 252, 0.86) 100%);
+      box-shadow: 0 6px 16px rgba(10, 88, 196, 0.36), inset 0 1px 0.5px rgba(255, 255, 255, 0.92);
     }
     .gel-btn.crystal {
       color: #ffffff;
-      text-shadow: 0 1px 3px rgba(4, 30, 80, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 49%, rgba(8, 48, 118, 0.20) 50%, rgba(255, 255, 255, 0.18) 100%);
-      box-shadow: 0 6px 14px rgba(6, 40, 102, 0.20), inset 0 1px 0.5px rgba(255, 255, 255, 0.94);
+      text-shadow: 0 1px 3px rgba(4, 28, 76, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.74);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.08) 49%, rgba(8, 48, 118, 0.24) 50%, rgba(255, 255, 255, 0.20) 100%);
+      box-shadow: 0 6px 14px rgba(6, 40, 102, 0.22), inset 0 1px 0.5px rgba(255, 255, 255, 0.94);
     }
 
-    /* ================= 3. ГАЛЕРЕЯ (ИСПРАВЛЕНА ДВУХКОЛОНОЧНАЯ СЕТКА) ================= */
+    /* Выпадающее стеклянное меню выбора сортировки */
+    .sort-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      width: min(76vw, 248px);
+      padding: 6px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: linear-gradient(180deg, rgba(12, 62, 152, 0.84) 0%, rgba(6, 36, 98, 0.90) 100%);
+      border: 1px solid rgba(206, 236, 255, 0.78);
+      box-shadow: 0 18px 40px rgba(2, 18, 56, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      transform: translate3d(-50%, -10px, 0) scale(0.92);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.34s var(--spring-liquid), opacity 0.24s ease, visibility 0s linear 0.34s;
+      z-index: 60;
+    }
+    .sort-menu.open {
+      transform: translate3d(-50%, 0, 0) scale(1);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: transform 0.36s var(--spring-liquid), opacity 0.24s ease, visibility 0s linear 0s;
+    }
+    .sort-opt {
+      appearance: none;
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #ffffff;
+      font-family: var(--font-px);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+    .sort-opt:active { transform: scale(0.97); }
+    .sort-opt.active {
+      background: linear-gradient(180deg, #e4ff88 0%, #86ec18 52%, #a8ff3e 100%);
+      color: #082800;
+      border-color: rgba(242, 255, 210, 0.9);
+      box-shadow: inset 0 1px 0 #ffffff;
+    }
+
+    /* ================= 3. ГАЛЕРЕЯ ================= */
     .gallery-panel {
       padding: 13px;
       display: flex;
@@ -511,7 +585,7 @@
       position: absolute;
       top: 0;
       left: 0;
-      height: 31px;
+      height: 32px;
       border-radius: 999px;
       pointer-events: none;
       z-index: 1;
@@ -526,22 +600,22 @@
       z-index: 2;
       appearance: none;
       flex-shrink: 0;
-      height: 31px;
+      height: 32px;
       padding: 0 14px;
       border-radius: 999px;
       font-family: var(--font-px);
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 18px;
+      font-weight: 800;
       cursor: pointer;
       color: #ffffff;
-      text-shadow: 0 1px 3px rgba(4, 30, 80, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.52);
-      background: rgba(10, 56, 134, 0.22);
+      text-shadow: 0 1px 3px rgba(4, 30, 80, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.54);
+      background: rgba(10, 56, 134, 0.24);
       transition: color 0.36s ease, border-color 0.36s ease, background 0.36s ease, transform 0.28s var(--spring-liquid);
     }
     .series-pill:active { transform: scale(0.94); }
     .series-pill.active {
-      color: #0b3000;
+      color: #092b00;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
       border-color: transparent;
       background: transparent;
@@ -568,24 +642,23 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 9px;
-      background: rgba(8, 42, 98, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.56);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68);
+      background: rgba(8, 42, 98, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
     .group-bar strong {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(3, 24, 68, 0.9);
+    }
+    .group-bar span {
       font-size: 17px;
       font-weight: 700;
       color: #ffffff;
-      text-shadow: 0 1px 4px rgba(3, 24, 68, 0.88);
-    }
-    .group-bar span {
-      font-size: 15px;
-      font-weight: 600;
-      color: rgba(235, 248, 255, 0.94);
-      text-shadow: 0 1px 3px rgba(3, 24, 68, 0.82);
+      text-shadow: 0 1px 3px rgba(3, 24, 68, 0.85);
     }
 
-    /* КРИТИЧЕСКИЙ ФИКС: minmax(0, 1fr) + min-width: 0 на карточках — вторая колонка никогда не вылезает */
     .photo-grid {
       width: 100%;
       display: grid;
@@ -608,14 +681,12 @@
       flex-direction: column;
       gap: 6px;
       background: linear-gradient(165deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 52%, rgba(8, 44, 104, 0.26) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.68);
       box-shadow: 0 10px 22px rgba(4, 34, 88, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.90);
       transition: transform 0.34s var(--spring-liquid), opacity 0.3s ease;
       will-change: transform;
     }
-    .photo-card:active {
-      transform: scale(0.96);
-    }
+    .photo-card:active { transform: scale(0.96); }
     .photo-thumb {
       position: relative;
       width: 100%;
@@ -625,9 +696,7 @@
       background: rgba(8, 42, 96, 0.24);
       border: 1px solid rgba(255, 255, 255, 0.48);
     }
-    .photo-grid.one-col .photo-thumb {
-      aspect-ratio: 3 / 2;
-    }
+    .photo-grid.one-col .photo-thumb { aspect-ratio: 3 / 2; }
     .photo-thumb img {
       width: 100%;
       height: 100%;
@@ -640,37 +709,38 @@
       bottom: 6px;
       padding: 1px 8px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 800;
       color: #ffffff;
-      background: linear-gradient(180deg, rgba(72, 178, 255, 0.90) 0%, rgba(12, 92, 196, 0.94) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.84);
-      box-shadow: 0 2px 6px rgba(0, 24, 68, 0.35);
-      text-shadow: 0 1px 1px rgba(0, 20, 62, 0.6);
+      background: linear-gradient(180deg, rgba(54, 168, 255, 0.92) 0%, rgba(10, 82, 188, 0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      box-shadow: 0 2px 6px rgba(0, 24, 68, 0.38);
+      text-shadow: 0 1px 1px rgba(0, 20, 62, 0.7);
     }
     .photo-meta {
       min-width: 0;
       padding: 4px 7px 3px;
       border-radius: 10px;
-      background: rgba(6, 30, 74, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(5, 24, 64, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.26);
       display: flex;
       flex-direction: column;
       gap: 1px;
     }
     .photo-name {
-      font-size: 15.5px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
       color: #ffffff;
-      text-shadow: 0 1px 3px rgba(2, 18, 52, 0.85);
+      text-shadow: 0 1px 3px rgba(2, 18, 52, 0.9);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .photo-exif {
-      font-size: 13.5px;
-      color: rgba(232, 246, 255, 0.92);
-      text-shadow: 0 1px 3px rgba(2, 18, 52, 0.8);
+      font-size: 15px;
+      font-weight: 700;
+      color: #e8f5ff;
+      text-shadow: 0 1px 3px rgba(2, 18, 52, 0.85);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -684,28 +754,39 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      background: rgba(6, 34, 84, 0.16);
-      border: 1px dashed rgba(255, 255, 255, 0.56);
+      background: rgba(6, 34, 84, 0.20);
+      border: 1px dashed rgba(255, 255, 255, 0.58);
     }
     .empty-glass span {
-      font-size: 17px;
-      font-weight: 600;
-      color: rgba(246, 252, 255, 0.95);
-      text-shadow: 0 1px 4px rgba(4, 28, 76, 0.82);
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(4, 28, 76, 0.85);
     }
 
-    /* ================= 4. ПРОСМОТРЩИК + SHARED-ELEMENT HERO FLY + SMOOTH MORPH ================= */
-    #hero-fly {
+    /* ================= 4. БЕСШОВНЫЙ HERO-ПЕРЕЛЁТ СО СТЕКЛЯННОЙ РАМКОЙ И ТЕНЬЮ ================= */
+    #hero-fly-wrap {
       position: fixed;
       z-index: 360;
       display: none;
-      object-fit: cover;
       pointer-events: none;
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 16px 38px rgba(2, 20, 56, 0.48);
-      will-change: left, top, width, height, border-radius, opacity;
+      overflow: hidden;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.44) 0%, rgba(164, 224, 255, 0.16) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow:
+        0 18px 42px rgba(2, 22, 62, 0.44),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+      will-change: left, top, width, height, padding, border-radius, box-shadow;
+    }
+    #hero-fly-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+      display: block;
     }
 
+    /* ================= 5. НАТИВНЫЙ ПРОСМОТРЩИК: 1:1 КАРУСЕЛЬ + ПОЛНОЭКРАННЫЙ ЧЁРНЫЙ РЕЖИМ + ЗУМ ================= */
     #lightbox {
       position: fixed;
       inset: 0;
@@ -723,115 +804,257 @@
       pointer-events: none;
       transition:
         opacity 0.42s var(--spring-lush),
-        background 0.46s var(--spring-lush),
-        backdrop-filter 0.46s var(--spring-lush),
-        -webkit-backdrop-filter 0.46s var(--spring-lush),
+        background 0.44s var(--spring-lush),
+        padding 0.44s var(--spring-lush),
+        backdrop-filter 0.44s var(--spring-lush),
+        -webkit-backdrop-filter 0.44s var(--spring-lush),
         visibility 0s linear 0.46s;
     }
     #lightbox.open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      background: rgba(8, 42, 98, 0.30);
+      background: rgba(6, 36, 88, 0.34);
       backdrop-filter: blur(18px) saturate(165%);
       -webkit-backdrop-filter: blur(18px) saturate(165%);
       transition:
-        opacity 0.42s var(--spring-lush),
-        background 0.46s var(--spring-lush),
-        backdrop-filter 0.46s var(--spring-lush),
-        -webkit-backdrop-filter 0.46s var(--spring-lush),
+        opacity 0.40s var(--spring-lush),
+        background 0.44s var(--spring-lush),
+        padding 0.44s var(--spring-lush),
+        backdrop-filter 0.44s var(--spring-lush),
+        -webkit-backdrop-filter 0.44s var(--spring-lush),
         visibility 0s linear 0s;
     }
+    /* Полноэкранный контрастный чёрный режим по тапу на фото */
+    #lightbox.open.immersive {
+      background: #000000;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      padding: 0;
+    }
 
-    /* Адаптируется и под полный экран, и под разделённый (split-screen) без обрезания */
     .lb-shell {
       width: 100%;
       max-width: 520px;
+      height: auto;
       max-height: 100%;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
       will-change: transform, opacity;
+      transition: max-width 0.44s var(--spring-lush), gap 0.44s var(--spring-lush);
+    }
+    #lightbox.immersive .lb-shell {
+      max-width: 100vw;
+      height: 100dvh;
+      gap: 0;
     }
 
+    /* Настоящая синяя шапка окна Windows Aero / XP-7 */
     .lb-head {
       flex-shrink: 0;
-      padding: 6px 8px 6px 15px;
-      border-radius: 999px;
+      height: 40px;
+      padding: 0 8px 0 14px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(
+        180deg,
+        #6bc0ff 0%,
+        #2284f2 46%,
+        #0a58c8 50%,
+        #1e7ae8 86%,
+        #3ba4ff 100%
+      );
+      border: 1px solid #093d8c;
+      box-shadow:
+        0 10px 24px rgba(2, 22, 64, 0.40),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.88),
+        inset 0 -1px 2px rgba(124, 218, 255, 0.55);
       opacity: 0;
-      transform: translate3d(0, -14px, 0);
-      transition: transform 0.46s var(--spring-lush), opacity 0.38s ease;
+      transform: translate3d(0, -16px, 0);
+      transition:
+        transform 0.46s var(--spring-lush),
+        opacity 0.36s ease,
+        margin-top 0.44s var(--spring-lush);
+    }
+    .lb-head::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      top: 1px;
+      height: 46%;
+      border-radius: 12px 12px 44% 44% / 10px 10px 8px 8px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.06) 100%);
+      pointer-events: none;
     }
     #lightbox.ui-ready .lb-head {
       opacity: 1;
       transform: translate3d(0, 0, 0);
     }
+    #lightbox.immersive .lb-head {
+      opacity: 0;
+      margin-top: -40px;
+      transform: translate3d(0, -100%, 0);
+      pointer-events: none;
+    }
 
-    .lb-title {
+    .lb-title-group {
       position: relative;
       z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .lb-win-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #e4ff88 0%, #58d4ff 55%, #ffffff 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 1px 4px rgba(0, 22, 64, 0.5);
+    }
+    .lb-title {
       font-family: var(--font-px);
-      font-size: 17px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      text-shadow: 0 1px 4px rgba(2, 24, 68, 0.85);
+      text-shadow: 0 1.5px 3px rgba(0, 20, 62, 0.85);
     }
+
     .lb-close {
       position: relative;
       z-index: 2;
       appearance: none;
-      width: 29px;
-      height: 29px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      background: linear-gradient(180deg, #ffa6b0 0%, #e53046 49%, #bf1228 50%, #f05264 100%);
+      width: 30px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #6e0e18;
+      background: linear-gradient(180deg, #ff9da8 0%, #e53046 48%, #ba1024 50%, #ed4c5e 100%);
       color: #ffffff;
       font-family: var(--font-px);
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 19px;
+      font-weight: 800;
       line-height: 1;
       display: grid;
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 8px rgba(80, 0, 14, 0.35);
-      transition: transform 0.28s var(--spring-liquid);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 2px 6px rgba(60, 0, 12, 0.4);
+      transition: transform 0.24s var(--spring-liquid);
     }
-    .lb-close:active { transform: scale(0.88); }
+    .lb-close:active { transform: scale(0.9); }
 
-    /* Сцена фото гибко сжимается при разделённом экране, но остаётся плотно подтянутой к верху */
-    .lb-stage {
+    /* ================= 1:1 КАРУСЕЛЬ С БОКОВЫМИ ФОТОГРАФИЯМИ ================= */
+    .lb-viewport {
       position: relative;
-      flex: 0 1 auto;
-      min-height: 80px;
       width: 100%;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
       overflow: hidden;
       touch-action: none;
+      flex-shrink: 0;
+      transition: height 0.44s var(--spring-lush);
+      will-change: height;
     }
-    .lb-stage img {
+    #lightbox.immersive .lb-viewport {
+      height: 100dvh !important;
+    }
+
+    .lb-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transform: translate3d(-100%, 0, 0);
+      will-change: transform;
+    }
+
+    .lb-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: padding 0.42s var(--spring-lush);
+    }
+    #lightbox.immersive .lb-slide {
+      padding: 0;
+    }
+
+    /* Стеклянная обводка вокруг фото в предпросмотре (исчезает в полноэкранном чёрном режиме) */
+    .lb-photo-frame {
+      position: relative;
       max-width: 100%;
-      max-height: min(60dvh, calc(100dvh - 230px));
+      max-height: 100%;
+      padding: 5px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.48) 0%,
+        rgba(190, 234, 255, 0.16) 52%,
+        rgba(255, 255, 255, 0.34) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.84);
+      box-shadow:
+        0 18px 42px rgba(2, 22, 62, 0.44),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 3px rgba(154, 232, 255, 0.45);
+      transition:
+        padding 0.42s var(--spring-lush),
+        border-radius 0.42s var(--spring-lush),
+        border-color 0.36s ease,
+        background 0.36s ease,
+        box-shadow 0.36s ease;
+    }
+    #lightbox.immersive .lb-photo-frame {
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .lb-slide-img {
+      max-width: 100%;
+      max-height: 100%;
       width: auto;
       height: auto;
       object-fit: contain;
-      border-radius: 18px;
+      border-radius: 15px;
       display: block;
-      border: 1px solid rgba(255, 255, 255, 0.68);
-      box-shadow: 0 14px 34px rgba(2, 20, 56, 0.40);
-      will-change: transform, opacity;
+      user-select: none;
+      -webkit-user-drag: none;
+      transform-origin: center center;
+      will-change: transform;
+      transition: border-radius 0.42s var(--spring-lush);
+    }
+    #lightbox.immersive .lb-slide-img {
+      width: 100%;
+      height: 100%;
+      max-width: 100vw;
+      max-height: 100dvh;
+      border-radius: 0;
     }
 
-    /* Нижняя панель EXIF плавно переезжает (FLIP) при смене вертикального/горизонтального кадра */
+    /* Нижняя панель EXIF (высококонтрастный белый и синий шрифт, плавно уходит вниз в полноэкранном режиме) */
     .lb-bottom-glass {
       flex-shrink: 0;
       padding: 10px 12px;
@@ -841,12 +1064,17 @@
       border-radius: 22px;
       opacity: 0;
       transform: translate3d(0, 22px, 0);
-      transition: transform 0.48s var(--spring-lush), opacity 0.38s ease;
+      transition: transform 0.46s var(--spring-lush), opacity 0.36s ease;
       will-change: transform, opacity;
     }
     #lightbox.ui-ready .lb-bottom-glass {
       opacity: 1;
       transform: translate3d(0, 0, 0);
+    }
+    #lightbox.immersive .lb-bottom-glass {
+      opacity: 0;
+      transform: translate3d(0, 140%, 0);
+      pointer-events: none;
     }
 
     .lb-exif {
@@ -854,16 +1082,17 @@
       z-index: 2;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 12px;
-      padding: 8px 11px;
+      gap: 7px 12px;
+      padding: 9px 12px;
       border-radius: 14px;
-      background: rgba(6, 32, 78, 0.30);
-      border: 1px solid rgba(255, 255, 255, 0.44);
+      background: linear-gradient(180deg, rgba(6, 30, 78, 0.62) 0%, rgba(4, 20, 56, 0.70) 100%);
+      border: 1px solid rgba(190, 230, 255, 0.56);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
-      font-size: 15px;
-      line-height: 1.15;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.12;
       color: #ffffff;
-      text-shadow: 0 1px 3px rgba(2, 20, 56, 0.82);
+      text-shadow: 0 1px 2px rgba(0, 10, 32, 0.9);
     }
     .lb-exif > div {
       min-width: 0;
@@ -873,13 +1102,17 @@
     }
     .lb-exif b {
       display: block;
-      font-family: var(--font-logo);
-      font-size: 7px;
-      color: rgba(206, 238, 255, 0.86);
+      font-family: var(--font-px);
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      opacity: 0.96;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 3px;
+      letter-spacing: 0.08em;
+      margin-bottom: 1px;
+      text-shadow: 0 1px 3px rgba(10, 82, 204, 0.95);
     }
+
     .lb-foot {
       position: relative;
       z-index: 2;
@@ -889,6 +1122,33 @@
       gap: 8px;
     }
     .lb-foot a { text-decoration: none; }
+
+    /* Минималистичная подпись даты в чёрном полноэкранном режиме */
+    .lb-min-bar {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translate3d(-50%, 16px, 0);
+      z-index: 325;
+      padding: 4px 13px;
+      border-radius: 999px;
+      font-family: var(--font-px);
+      font-size: 15px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.88);
+      background: rgba(16, 18, 24, 0.64);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.34s ease, transform 0.38s var(--spring-lush);
+    }
+    #lightbox.open.immersive .lb-min-bar {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
 
     /* ================= ПОБУКВЕННЫЙ (МИН. 2 БУКВЫ) И ЭЛЕМЕНТНЫЙ ГЛИТЧ ================= */
     .px-char {
@@ -962,14 +1222,16 @@
     </div>
   </div>
 
-  <!-- Shared-element перелёт фото (нативное раскрытие/сворачивание как в галерее смартфона) -->
-  <img id="hero-fly" alt="" aria-hidden="true" />
+  <!-- Бесшовный Hero-перелёт со стеклянной рамкой и тенью -->
+  <div id="hero-fly-wrap" aria-hidden="true">
+    <img id="hero-fly-img" alt="" />
+  </div>
 
   <input type="file" id="input-jpg" accept="image/jpeg,image/webp,image/png" multiple hidden />
 
   <main class="page-wrap">
 
-    <!-- 1. Профиль (без плюсика) -->
+    <!-- 1. Профиль (тёмно-синий небесный Aero оттенок) -->
     <header class="aero-glass profile-card">
       <div class="profile-row">
         <div class="pfp-jewel dim-target" id="pfp-trigger">
@@ -988,13 +1250,23 @@
       </div>
     </header>
 
-    <!-- 2. Три глянцевые Aqua-кнопки с перетекающей капсулой -->
-    <nav class="aero-glass aqua-dock" id="aqua-dock" aria-label="Управление">
-      <div class="liquid-pill" id="dock-liquid"></div>
-      <button class="gel-btn green dim-target dock-selected" id="btn-add-jpg"><span class="px-split">+ Тест JPG</span></button>
-      <button class="gel-btn blue dim-target" id="btn-sort"><span id="sort-label" class="px-split">Дата ↓</span></button>
-      <button class="gel-btn crystal dim-target" id="btn-cols"><span id="cols-label" class="px-split">2 кол.</span></button>
-    </nav>
+    <!-- 2. Три глянцевые Aqua-кнопки + выпадающее меню сортировки -->
+    <div class="dock-anchor">
+      <nav class="aero-glass aqua-dock" id="aqua-dock" aria-label="Управление">
+        <div class="liquid-pill" id="dock-liquid"></div>
+        <button class="gel-btn green dim-target dock-selected" id="btn-add-jpg"><span class="px-split">+ Тест JPG</span></button>
+        <button class="gel-btn blue dim-target" id="btn-sort"><span id="sort-label" class="px-split">Дата ↓</span></button>
+        <button class="gel-btn crystal dim-target" id="btn-cols"><span id="cols-label" class="px-split">2 кол.</span></button>
+      </nav>
+
+      <div class="sort-menu" id="sort-menu" role="menu">
+        <button class="sort-opt active" data-sort="date_desc"><span>Дата: новые</span><span>↓</span></button>
+        <button class="sort-opt" data-sort="date_asc"><span>Дата: старые</span><span>↑</span></button>
+        <button class="sort-opt" data-sort="size_desc"><span>Вес: тяжелее</span><span>↓</span></button>
+        <button class="sort-opt" data-sort="size_asc"><span>Вес: легче</span><span>↑</span></button>
+        <button class="sort-opt" data-sort="name_asc"><span>Имя: А → Я</span><span>A</span></button>
+      </div>
+    </div>
 
     <!-- 3. Прозрачная стеклянная галерея -->
     <section class="aero-glass gallery-panel">
@@ -1008,16 +1280,29 @@
 
   </main>
 
-  <!-- Просмотрщик -->
+  <!-- Нативный просмотрщик (1:1 карусель + Windows шапка + полноэкранный чёрный зум) -->
   <div id="lightbox" role="dialog" aria-modal="true">
     <div class="lb-shell" id="lb-shell">
-      <div class="aero-glass lb-head" id="lb-head">
-        <span class="lb-title px-split" id="lb-title">viewer</span>
+      <div class="lb-head" id="lb-head">
+        <div class="lb-title-group">
+          <span class="lb-win-dot"></span>
+          <span class="lb-title px-split" id="lb-title">viewer</span>
+        </div>
         <button class="lb-close dim-target" id="lb-close" aria-label="Закрыть">×</button>
       </div>
 
-      <div class="lb-stage" id="lb-stage">
-        <img id="lb-img" src="" alt="" />
+      <div class="lb-viewport" id="lb-viewport">
+        <div class="lb-track" id="lb-track">
+          <div class="lb-slide" id="slide-prev">
+            <div class="lb-photo-frame"><img class="lb-slide-img" id="img-prev" src="" alt="" /></div>
+          </div>
+          <div class="lb-slide" id="slide-curr">
+            <div class="lb-photo-frame" id="frame-curr"><img class="lb-slide-img" id="img-curr" src="" alt="" /></div>
+          </div>
+          <div class="lb-slide" id="slide-next">
+            <div class="lb-photo-frame"><img class="lb-slide-img" id="img-next" src="" alt="" /></div>
+          </div>
+        </div>
       </div>
 
       <div class="aero-glass lb-bottom-glass" id="lb-bottom-glass">
@@ -1033,11 +1318,13 @@
         </div>
       </div>
     </div>
+
+    <div class="lb-min-bar" id="lb-min-bar"></div>
   </div>
 
   <script>
     (() => {
-      /* 1. Полная блокировка звука */
+      /* 1. Блокировка звука */
       try {
         window.Audio = function () {
           return {
@@ -1065,10 +1352,10 @@
       };
       if (boot) {
         boot.addEventListener("click", removeBoot);
-        setTimeout(removeBoot, 1150);
+        setTimeout(removeBoot, 1100);
       }
 
-      /* 3. Побуквенная разметка для парного (2–3 буквы) глитча */
+      /* 3. Побуквенная разметка (для парного глитча 2–3 букв) */
       function setPixelText(el, text) {
         if (!el) return;
         el.innerHTML = "";
@@ -1087,7 +1374,7 @@
       }
       document.querySelectorAll(".px-split").forEach(el => setPixelText(el, el.textContent));
 
-      /* 4. Реальные ретро-иконки за стеклом (чистые позиции, без торчания над верхним краем профиля) */
+      /* 4. Ретро-ассеты в видимых промежутках, по бокам и с параллаксом при скролле */
       const retroField = document.getElementById("retro-field");
       const VERIFIED_ICONS = [
         "https://commons.wikimedia.org/wiki/Special:FilePath/A_simple_globe.png?width=128",
@@ -1099,19 +1386,21 @@
         "https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-actions-document-save-all.svg"
       ];
 
+      /* Расстановка строго по боковым кромкам, в зазорах между шапкой/доком/галереей и в нижней зоне неба/травы */
       const PROP_SLOTS = [
-        { left: 78, top: 8,  size: 56, rot: 12,  op: 0.85, spd: -0.10 },
-        { left: 8,  top: 23, size: 54, rot: 14,  op: 0.86, spd: -0.13 },
-        { left: 76, top: 25, size: 58, rot: -10, op: 0.86, spd: 0.12 },
-        { left: 42, top: 32, size: 64, rot: -6,  op: 0.80, spd: 0.15 },
-        { left: 16, top: 41, size: 58, rot: 9,   op: 0.82, spd: -0.11 },
-        { left: 78, top: 44, size: 54, rot: -12, op: 0.86, spd: 0.14 },
-        { left: 4,  top: 53, size: 52, rot: -15, op: 0.86, spd: 0.11 },
-        { left: 48, top: 56, size: 62, rot: 10,  op: 0.78, spd: -0.14 },
-        { left: 80, top: 62, size: 50, rot: -7,  op: 0.88, spd: 0.12 },
-        { left: 14, top: 67, size: 50, rot: 12,  op: 0.85, spd: -0.10 },
-        { left: 60, top: 72, size: 48, rot: -9,  op: 0.84, spd: 0.09 },
-        { left: 32, top: 76, size: 46, rot: 7,   op: 0.82, spd: -0.08 }
+        { side: "left",  x: -8, top: 15, size: 54, rot: -14, op: 0.92, spd: 0.22 },
+        { side: "right", x: -8, top: 14, size: 56, rot: 12,  op: 0.92, spd: 0.18 },
+        { side: "left",  x: 18, top: 24, size: 46, rot: 10,  op: 0.90, spd: 0.26 },
+        { side: "right", x: 16, top: 25, size: 48, rot: -11, op: 0.90, spd: 0.20 },
+        { side: "left",  x: -10, top: 38, size: 58, rot: 15, op: 0.90, spd: 0.28 },
+        { side: "right", x: -10, top: 42, size: 56, rot: -13, op: 0.90, spd: 0.24 },
+        { side: "left",  x: -6, top: 58, size: 54, rot: -16, op: 0.88, spd: 0.25 },
+        { side: "right", x: -6, top: 62, size: 52, rot: 11,  op: 0.88, spd: 0.21 },
+        { side: "left",  x: 22, top: 74, size: 50, rot: -9,  op: 0.90, spd: 0.16 },
+        { side: "right", x: 24, top: 73, size: 52, rot: 14,  op: 0.90, spd: 0.19 },
+        { side: "left",  x: 44, top: 82, size: 48, rot: 7,   op: 0.86, spd: 0.15 },
+        { side: "left",  x: -6, top: 88, size: 50, rot: -12, op: 0.88, spd: 0.22 },
+        { side: "right", x: -6, top: 92, size: 52, rot: 10,  op: 0.88, spd: 0.20 }
       ];
 
       const retroNodes = [];
@@ -1120,7 +1409,8 @@
         PROP_SLOTS.forEach((slot, i) => {
           const wrap = document.createElement("div");
           wrap.className = "retro-prop dim-bg-target";
-          wrap.style.left = `${slot.left}vw`;
+          if (slot.side === "left") wrap.style.left = `${slot.x}px`;
+          else wrap.style.right = `${slot.x}px`;
           wrap.style.top = `${slot.top}dvh`;
           wrap.style.width = `${slot.size}px`;
           wrap.style.height = `${slot.size}px`;
@@ -1176,22 +1466,26 @@
         });
       })();
 
+      /* Зацикленное плавное пролистывание фоновых иконок при скролле */
       let scrollRaf = false;
       window.addEventListener("scroll", () => {
         if (scrollRaf) return;
         scrollRaf = true;
         requestAnimationFrame(() => {
           const y = window.scrollY;
+          const vh = Math.max(400, window.innerHeight);
           for (let i = 0; i < retroNodes.length; i++) {
             const n = retroNodes[i];
-            const dy = Math.max(-84, Math.min(84, -y * n.slot.spd));
+            const basePx = (n.slot.top / 100) * vh;
+            const shifted = ((basePx - y * n.slot.spd) % (vh + 90) + (vh + 90)) % (vh + 90) - 45;
+            const dy = shifted - basePx;
             n.wrap.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) rotate(${n.slot.rot}deg)`;
           }
           scrollRaf = false;
         });
       }, { passive: true });
 
-      /* 5. НЕЗАВИСИМЫЕ ПУЛЫ ГЛИТЧЕЙ: ПЕРЕДНИЙ ПЛАН (МАКС. 2) И ЗАДНИЙ ФОН (МАКС. 2) + МИН. 2 БУКВЫ */
+      /* 5. НЕЗАВИСИМЫЕ ГЛИТЧ-ПУЛЫ: ПЕРЕДНИЙ ПЛАН (МАКС 2) И ЗАДНИЙ ФОН (МАКС 2) + МИН. 2 БУКВЫ */
       const FG_MAX = 2;
       const BG_MAX = 2;
       let fgActive = 0;
@@ -1204,7 +1498,6 @@
         "hue-rotate(68deg) saturate(3.4) contrast(1.95)"
       ];
 
-      /* Глитчит минимум 2 (2–3 соседние) буквы в одном элементе, чтобы не выглядело как битый глиф */
       function triggerWordCharsGlitch(container) {
         if (!container || fgActive >= FG_MAX) return;
         const chars = [...container.querySelectorAll(".px-char")].filter(c => !c.classList.contains("char-glitch-live"));
@@ -1268,7 +1561,7 @@
           clone.style.height = `${r.height}px`;
           clone.style.clipPath = `inset(${bandTop}% 0 ${bandBot}% 0)`;
           clone.style.filter = GHOST_PALETTES[Math.floor(Math.random() * GHOST_PALETTES.length)];
-          clone.style.opacity = layer === "bg" ? "0.72" : "0.86";
+          clone.style.opacity = layer === "bg" ? "0.74" : "0.86";
           clone.style.transform = `translate3d(${dx}px, ${dy}px, 0) skewX(${(g % 2 === 0 ? -1 : 1) * 7}deg)`;
           document.body.appendChild(clone);
           ghosts.push(clone);
@@ -1287,56 +1580,48 @@
         }, 430);
       }
 
-      /* Независимый цикл переднего плана (до 2 одновременно) */
       function scheduleFgLoop() {
         setTimeout(() => {
-          if (!document.hidden && fgActive < FG_MAX) {
-            if (Math.random() < 0.55) {
+          if (!document.hidden && !lb.classList.contains("immersive") && fgActive < FG_MAX) {
+            if (Math.random() < 0.56) {
               const splitHosts = [...document.querySelectorAll(".px-split")].filter(el => {
                 const r = el.getBoundingClientRect();
                 return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight && el.querySelectorAll(".px-char").length >= 2;
               });
-              if (splitHosts.length) {
-                triggerWordCharsGlitch(splitHosts[Math.floor(Math.random() * splitHosts.length)]);
-              }
+              if (splitHosts.length) triggerWordCharsGlitch(splitHosts[Math.floor(Math.random() * splitHosts.length)]);
             } else {
               const fgTargets = [...document.querySelectorAll(".dim-target, .photo-card")].filter(el => {
                 const r = el.getBoundingClientRect();
                 return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
               });
-              if (fgTargets.length) {
-                const pick = fgTargets[Math.floor(Math.random() * fgTargets.length)];
-                triggerDimensionalGlitch(pick, "fg", false);
-              }
+              if (fgTargets.length) triggerDimensionalGlitch(fgTargets[Math.floor(Math.random() * fgTargets.length)], "fg", false);
             }
           }
           scheduleFgLoop();
-        }, 4200 + Math.random() * 3400);
+        }, 4400 + Math.random() * 3400);
       }
       scheduleFgLoop();
 
-      /* Независимый цикл заднего фона (до 2 одновременно, свой таймер жизни) */
       function scheduleBgLoop() {
         setTimeout(() => {
-          if (!document.hidden && bgActive < BG_MAX) {
+          if (!document.hidden && !lb.classList.contains("open") && bgActive < BG_MAX) {
             const bgTargets = [...document.querySelectorAll(".dim-bg-target.ready")].filter(el => {
               const r = el.getBoundingClientRect();
               return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
             });
-            if (bgTargets.length) {
-              const pick = bgTargets[Math.floor(Math.random() * bgTargets.length)];
-              triggerDimensionalGlitch(pick, "bg", false);
-            }
+            if (bgTargets.length) triggerDimensionalGlitch(bgTargets[Math.floor(Math.random() * bgTargets.length)], "bg", false);
           }
           scheduleBgLoop();
         }, 3100 + Math.random() * 3200);
       }
       scheduleBgLoop();
 
-      /* 6. Перетекающая стеклянная капсула в панели кнопок и сериях */
+      /* 6. Перетекающая капсула + меню выбора сортировки */
       const dockEl = document.getElementById("aqua-dock");
       const dockLiquid = document.getElementById("dock-liquid");
       const dockBtns = [...dockEl.querySelectorAll("button.gel-btn")];
+      const sortMenu = document.getElementById("sort-menu");
+      const btnSort = document.getElementById("btn-sort");
 
       function moveDockLiquid(targetBtn, animate = true) {
         if (!targetBtn) return;
@@ -1353,8 +1638,18 @@
       dockBtns.forEach(btn => {
         btn.addEventListener("click", () => {
           moveDockLiquid(btn, true);
-          if (Math.random() < 0.45) triggerDimensionalGlitch(btn, "fg", false);
+          if (btn !== btnSort) sortMenu.classList.remove("open");
+          if (Math.random() < 0.4) triggerDimensionalGlitch(btn, "fg", false);
         });
+      });
+
+      btnSort.addEventListener("click", e => {
+        e.stopPropagation();
+        sortMenu.classList.toggle("open");
+      });
+
+      document.addEventListener("click", e => {
+        if (!e.target.closest(".dock-anchor")) sortMenu.classList.remove("open");
       });
 
       const seriesStrip = document.getElementById("series-strip");
@@ -1372,13 +1667,7 @@
         }
       }
 
-      window.addEventListener("resize", () => {
-        moveDockLiquid(dockEl.querySelector(".dock-selected") || dockBtns[0], false);
-        moveSeriesLiquid(seriesStrip.querySelector(".series-pill.active"), false);
-        updateAgentsLayerForLightbox();
-      }, { passive: true });
-
-      /* 7. Аватарка (без плюсика — клик запускает многоцветный глитч) */
+      /* 7. Аватарка */
       const pfpImg = document.getElementById("pfp-img");
       const pfpTrigger = document.getElementById("pfp-trigger");
       const FALLBACK_GLOBE = "https://commons.wikimedia.org/wiki/Special:FilePath/A_simple_globe.png?width=180";
@@ -1415,14 +1704,20 @@
       const colsLabel = document.getElementById("cols-label");
       const jpgInput = document.getElementById("input-jpg");
 
-      const heroFly = document.getElementById("hero-fly");
+      const heroFlyWrap = document.getElementById("hero-fly-wrap");
+      const heroFlyImg = document.getElementById("hero-fly-img");
       const lb = document.getElementById("lightbox");
       const lbShell = document.getElementById("lb-shell");
-      const lbBottom = document.getElementById("lb-bottom-glass");
+      const lbViewport = document.getElementById("lb-viewport");
+      const lbTrack = document.getElementById("lb-track");
+      const imgPrev = document.getElementById("img-prev");
+      const imgCurr = document.getElementById("img-curr");
+      const imgNext = document.getElementById("img-next");
+      const frameCurr = document.getElementById("frame-curr");
       const lbTitle = document.getElementById("lb-title");
-      const lbImg = document.getElementById("lb-img");
       const lbExif = document.getElementById("lb-exif");
       const lbOrigLink = document.getElementById("lb-orig-link");
+      const lbMinBar = document.getElementById("lb-min-bar");
       const agentsStage = document.getElementById("agents-stage");
 
       function fmtDate(iso) {
@@ -1439,9 +1734,29 @@
         const out = [...arr];
         if (sortMode === "date_desc") out.sort((a, b) => new Date(b.takenAt) - new Date(a.takenAt));
         else if (sortMode === "date_asc") out.sort((a, b) => new Date(a.takenAt) - new Date(b.takenAt));
-        else out.sort((a, b) => (b.sizeMB || 0) - (a.sizeMB || 0));
+        else if (sortMode === "size_desc") out.sort((a, b) => (b.sizeMB || 0) - (a.sizeMB || 0));
+        else if (sortMode === "size_asc") out.sort((a, b) => (a.sizeMB || 0) - (b.sizeMB || 0));
+        else out.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
         return out;
       }
+
+      const sortChipNames = {
+        date_desc: "Дата ↓",
+        date_asc: "Дата ↑",
+        size_desc: "Вес ↓",
+        size_asc: "Вес ↑",
+        name_asc: "Имя A-Z"
+      };
+
+      sortMenu.querySelectorAll(".sort-opt").forEach(opt => {
+        opt.addEventListener("click", () => {
+          sortMode = opt.dataset.sort;
+          sortMenu.querySelectorAll(".sort-opt").forEach(o => o.classList.toggle("active", o === opt));
+          setPixelText(sortLabel, sortChipNames[sortMode] || "Дата ↓");
+          sortMenu.classList.remove("open");
+          render(true);
+        });
+      });
 
       function renderSeries(animatePill = true) {
         const list = ["ALL", ...new Set(items.map(i => i.series || "Архив"))];
@@ -1571,284 +1886,488 @@
         }
       }
 
-      /* ================= 9. ПРОСМОТРЩИК: НАТИВНОЕ РАСТЯГИВАНИЕ ИЗ МИНИАТЮРЫ + МОРФ-ПЕРЕЛИСТЫВАНИЕ ================= */
-      function updateAgentsLayerForLightbox() {
+      /* ================= 9. НАТИВНЫЙ ПРОСМОТРЩИК: 1:1 КАРУСЕЛЬ + ПЛАВНЫЙ ПЕРЕЕЗД EXIF + ЧЁРНЫЙ ЗУМ ================= */
+      let zoomScale = 1;
+      let panX = 0;
+      let panY = 0;
+
+      function applyZoomTransform(animate = false) {
+        imgCurr.style.transition = animate ? "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+        imgCurr.style.transform = `translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, 0) scale(${zoomScale.toFixed(3)})`;
+      }
+
+      function resetZoom(animate = false) {
+        zoomScale = 1;
+        panX = 0;
+        panY = 0;
+        applyZoomTransform(animate);
+      }
+
+      function clampPan() {
+        const vw = lbViewport.clientWidth || window.innerWidth;
+        const vh = lbViewport.clientHeight || window.innerHeight;
+        const rect = imgCurr.getBoundingClientRect();
+        const baseW = rect.width / Math.max(1, zoomScale);
+        const baseH = rect.height / Math.max(1, zoomScale);
+        const maxX = Math.max(0, (baseW * zoomScale - vw) * 0.5 + 16);
+        const maxY = Math.max(0, (baseH * zoomScale - vh) * 0.5 + 16);
+        panX = Math.max(-maxX, Math.min(maxX, panX));
+        panY = Math.max(-maxY, Math.min(maxY, panY));
+      }
+
+      /* Плавный расчёт высоты сцены под пропорции фото (заставляет EXIF-бар плавно ездить вверх/вниз!) */
+      function syncViewportHeight(imgEl = imgCurr, animate = true) {
+        if (lb.classList.contains("immersive")) return;
+        const maxW = Math.min(window.innerWidth - 20, 520) - 22;
+        const maxH = Math.max(150, Math.min(window.innerHeight * 0.57, window.innerHeight - 252));
+        const nw = imgEl.naturalWidth || 4;
+        const nh = imgEl.naturalHeight || 3;
+        const fitRatio = Math.min(maxW / nw, maxH / nh);
+        const h = Math.max(140, Math.min(maxH, Math.round(nh * fitRatio) + 12));
+
+        if (!animate) lbViewport.style.transition = "none";
+        lbViewport.style.height = `${h}px`;
+        if (!animate) {
+          void lbViewport.offsetHeight;
+          lbViewport.style.transition = "";
+        }
+        setTimeout(() => updateAgentsSmoothly(), animate ? 420 : 40);
+      }
+
+      /* Плавный выезд/скрытие Скрепки и кота вместо резкого спавна */
+      function updateAgentsSmoothly() {
         if (!lb.classList.contains("open")) {
-          agentsStage.classList.remove("above-lb");
+          agentsStage.classList.remove("above-lb", "tucked-away");
+          return;
+        }
+        if (lb.classList.contains("immersive")) {
+          agentsStage.classList.add("tucked-away");
           return;
         }
         const rect = lbShell.getBoundingClientRect();
         const freeBottom = window.innerHeight - rect.bottom;
-        agentsStage.classList.toggle("above-lb", freeBottom >= 92);
-      }
-
-      function fillLightboxMeta(item) {
-        setPixelText(lbTitle, item.title);
-        lbExif.innerHTML = `
-          <div><b>Дата съёмки</b>${fmtDate(item.takenAt)} ${fmtTime(item.takenAt)}</div>
-          <div><b>Камера</b>${item.camera || "—"}</div>
-          <div><b>Параметры</b>${item.settings || "—"}</div>
-          <div><b>Размер</b>${Number(item.sizeMB || 0).toFixed(2)} МБ · ${item.series || "—"}</div>
-        `;
-        lbOrigLink.href = item.tgOriginalUrl || "#";
-        lbOriginCard = groupsList.querySelector(`.photo-card[data-id="${item.id}"]`) || lbOriginCard;
-      }
-
-      /* Галерейный сдвиг + плавный вертикальный FLIP-переезд нижней EXIF-панели при смене пропорций фото */
-      function switchPhoto(nextIdx, direction = 1) {
-        if (!visibleFlat.length || isAnimatingLB) return;
-        const targetIdx = (nextIdx + visibleFlat.length) % visibleFlat.length;
-        if (targetIdx === lbIdx && visibleFlat.length > 1) return;
-
-        isAnimatingLB = true;
-        const item = visibleFlat[targetIdx];
-        const prevBottomTop = lbBottom.getBoundingClientRect().top;
-
-        lbImg.style.transition = "transform 0.24s cubic-bezier(0.4, 0, 1, 1), opacity 0.20s ease";
-        lbImg.style.transform = `translate3d(${-direction * 46}px, 0, 0) scale(0.95)`;
-        lbImg.style.opacity = "0";
-
-        const finishSwap = () => {
-          lbIdx = targetIdx;
-          fillLightboxMeta(item);
-
-          requestAnimationFrame(() => {
-            const newBottomTop = lbBottom.getBoundingClientRect().top;
-            const deltaY = prevBottomTop - newBottomTop;
-
-            /* Плавный переезд нижнего EXIF-бара (как Morph в PowerPoint / iOS) */
-            if (Math.abs(deltaY) > 1) {
-              lbBottom.style.transition = "none";
-              lbBottom.style.transform = `translate3d(0, ${deltaY}px, 0)`;
-              void lbBottom.offsetHeight;
-              lbBottom.style.transition = "transform 0.50s cubic-bezier(0.22, 1, 0.36, 1)";
-              lbBottom.style.transform = "translate3d(0, 0, 0)";
-            }
-
-            /* Въезд нового фото с противоположной стороны */
-            lbImg.style.transition = "none";
-            lbImg.style.transform = `translate3d(${direction * 48}px, 0, 0) scale(0.96)`;
-            lbImg.style.opacity = "0";
-            void lbImg.offsetWidth;
-
-            lbImg.style.transition = "transform 0.48s cubic-bezier(0.20, 0.94, 0.24, 1), opacity 0.36s ease";
-            lbImg.style.transform = "translate3d(0, 0, 0) scale(1)";
-            lbImg.style.opacity = "1";
-
-            setTimeout(() => {
-              isAnimatingLB = false;
-              updateAgentsLayerForLightbox();
-            }, 480);
-          });
-        };
-
-        setTimeout(() => {
-          const nextSrc = item.preview || item.thumb;
-          if (lbImg.src === nextSrc && lbImg.complete) {
-            finishSwap();
+        if (freeBottom >= 88) {
+          if (!agentsStage.classList.contains("above-lb")) {
+            agentsStage.classList.add("tucked-away", "above-lb");
+            requestAnimationFrame(() => {
+              void agentsStage.offsetHeight;
+              agentsStage.classList.remove("tucked-away");
+            });
           } else {
-            lbImg.onload = () => { lbImg.onload = null; finishSwap(); };
-            lbImg.onerror = () => { lbImg.onerror = null; finishSwap(); };
-            lbImg.src = nextSrc;
+            agentsStage.classList.remove("tucked-away");
           }
-        }, 210);
-      }
-
-      /* Нативное раскрытие фото прямо из миниатюры в карточке */
-      function openLightbox(idx, sourceCard) {
-        if (!visibleFlat.length || isAnimatingLB) return;
-        isAnimatingLB = true;
-        lbIdx = (idx + visibleFlat.length) % visibleFlat.length;
-        const item = visibleFlat[lbIdx];
-        lbOriginCard = sourceCard || groupsList.querySelector(`.photo-card[data-id="${item.id}"]`);
-
-        const srcThumb = lbOriginCard ? lbOriginCard.querySelector(".photo-thumb img") : null;
-        const fromRect = srcThumb ? srcThumb.getBoundingClientRect() : null;
-
-        fillLightboxMeta(item);
-        lbImg.style.transition = "none";
-        lbImg.style.transform = "translate3d(0, 0, 0) scale(1)";
-        lbImg.style.opacity = "1";
-        lbImg.style.visibility = "hidden";
-        lbBottom.style.transform = "";
-        lbShell.style.transition = "none";
-        lbShell.style.transform = "translate3d(0, 0, 0) scale(1)";
-
-        const nextSrc = item.preview || item.thumb;
-
-        const runHeroExpand = () => {
-          lb.classList.add("open");
-
-          requestAnimationFrame(() => {
-            const toRect = lbImg.getBoundingClientRect();
-            if (fromRect && toRect.width > 10 && toRect.height > 10) {
-              if (srcThumb) srcThumb.style.visibility = "hidden";
-              heroFly.src = nextSrc;
-              heroFly.style.transition = "none";
-              heroFly.style.display = "block";
-              heroFly.style.opacity = "1";
-              heroFly.style.left = `${fromRect.left}px`;
-              heroFly.style.top = `${fromRect.top}px`;
-              heroFly.style.width = `${fromRect.width}px`;
-              heroFly.style.height = `${fromRect.height}px`;
-              heroFly.style.borderRadius = "13px";
-              heroFly.style.objectFit = "cover";
-
-              void heroFly.offsetWidth;
-              lb.classList.add("ui-ready");
-
-              heroFly.style.transition =
-                "left 0.50s cubic-bezier(0.20, 0.92, 0.24, 1)," +
-                "top 0.50s cubic-bezier(0.20, 0.92, 0.24, 1)," +
-                "width 0.50s cubic-bezier(0.20, 0.92, 0.24, 1)," +
-                "height 0.50s cubic-bezier(0.20, 0.92, 0.24, 1)," +
-                "border-radius 0.50s cubic-bezier(0.20, 0.92, 0.24, 1)";
-              heroFly.style.left = `${toRect.left}px`;
-              heroFly.style.top = `${toRect.top}px`;
-              heroFly.style.width = `${toRect.width}px`;
-              heroFly.style.height = `${toRect.height}px`;
-              heroFly.style.borderRadius = "18px";
-
-              setTimeout(() => {
-                lbImg.style.visibility = "visible";
-                heroFly.style.display = "none";
-                if (srcThumb) srcThumb.style.visibility = "";
-                isAnimatingLB = false;
-                updateAgentsLayerForLightbox();
-              }, 510);
-            } else {
-              lbImg.style.visibility = "visible";
-              lb.classList.add("ui-ready");
-              isAnimatingLB = false;
-              updateAgentsLayerForLightbox();
-            }
-          });
-        };
-
-        if (lbImg.src === nextSrc && lbImg.complete && lbImg.naturalWidth > 0) {
-          runHeroExpand();
         } else {
-          lbImg.onload = () => { lbImg.onload = null; runHeroExpand(); };
-          lbImg.onerror = () => { lbImg.onerror = null; runHeroExpand(); };
-          lbImg.src = nextSrc;
+          agentsStage.classList.add("tucked-away");
         }
       }
 
-      /* Нативное сворачивание фото обратно в свою маленькую карточку */
+      function idxWrap(i) {
+        return (i + visibleFlat.length) % visibleFlat.length;
+      }
+
+      function populateSlides(idx) {
+        if (!visibleFlat.length) return;
+        lbIdx = idxWrap(idx);
+        const curr = visibleFlat[lbIdx];
+        const prev = visibleFlat[idxWrap(lbIdx - 1)];
+        const next = visibleFlat[idxWrap(lbIdx + 1)];
+
+        imgCurr.src = curr.preview || curr.thumb;
+        imgPrev.src = visibleFlat.length > 1 ? (prev.preview || prev.thumb) : "";
+        imgNext.src = visibleFlat.length > 1 ? (next.preview || next.thumb) : "";
+        document.getElementById("slide-prev").style.visibility = visibleFlat.length > 1 ? "visible" : "hidden";
+        document.getElementById("slide-next").style.visibility = visibleFlat.length > 1 ? "visible" : "hidden";
+
+        setPixelText(lbTitle, curr.title);
+        lbExif.innerHTML = `
+          <div><b>Дата съёмки</b>${fmtDate(curr.takenAt)} ${fmtTime(curr.takenAt)}</div>
+          <div><b>Камера</b>${curr.camera || "—"}</div>
+          <div><b>Параметры</b>${curr.settings || "—"}</div>
+          <div><b>Размер</b>${Number(curr.sizeMB || 0).toFixed(2)} МБ · ${curr.series || "—"}</div>
+        `;
+        lbOrigLink.href = curr.tgOriginalUrl || "#";
+        lbMinBar.textContent = `${fmtDate(curr.takenAt)} · ${curr.title}`;
+        lbOriginCard = groupsList.querySelector(`.photo-card[data-id="${curr.id}"]`) || lbOriginCard;
+      }
+
+      /* Перелистывание карусели (кнопками или после свайпа) */
+      function commitCarouselSlide(direction) {
+        if (visibleFlat.length <= 1 || isAnimatingLB) return;
+        isAnimatingLB = true;
+        resetZoom(false);
+
+        const targetShift = direction > 0 ? "-200%" : "0%";
+        const targetImg = direction > 0 ? imgNext : imgPrev;
+        if (targetImg.complete && targetImg.naturalWidth > 0) {
+          syncViewportHeight(targetImg, true);
+        }
+
+        lbTrack.style.transition = "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)";
+        lbTrack.style.transform = `translate3d(${targetShift}, 0, 0)`;
+
+        setTimeout(() => {
+          lbTrack.style.transition = "none";
+          populateSlides(lbIdx + direction);
+          lbTrack.style.transform = "translate3d(-100%, 0, 0)";
+          if (imgCurr.complete && imgCurr.naturalWidth > 0) {
+            syncViewportHeight(imgCurr, true);
+          } else {
+            imgCurr.onload = () => { imgCurr.onload = null; syncViewportHeight(imgCurr, true); };
+          }
+          isAnimatingLB = false;
+        }, 395);
+      }
+
+      /* Бесшовное Hero-раскрытие (рамка и тень морфятся вместе с картинкой!) */
+      function openLightbox(idx, sourceCard) {
+        if (!visibleFlat.length || isAnimatingLB) return;
+        isAnimatingLB = true;
+        sortMenu.classList.remove("open");
+        resetZoom(false);
+        lb.classList.remove("immersive");
+        agentsStage.classList.add("tucked-away");
+
+        lbIdx = idxWrap(idx);
+        const item = visibleFlat[lbIdx];
+        lbOriginCard = sourceCard || groupsList.querySelector(`.photo-card[data-id="${item.id}"]`);
+        const srcThumb = lbOriginCard ? lbOriginCard.querySelector(".photo-thumb img") : null;
+        const fromRect = srcThumb ? srcThumb.getBoundingClientRect() : null;
+
+        lbTrack.style.transition = "none";
+        lbTrack.style.transform = "translate3d(-100%, 0, 0)";
+        lbShell.style.transition = "none";
+        lbShell.style.transform = "translate3d(0, 0, 0) scale(1)";
+
+        populateSlides(lbIdx);
+        frameCurr.style.visibility = "hidden";
+
+        const launchHero = () => {
+          syncViewportHeight(imgCurr, false);
+          lb.classList.add("open");
+
+          requestAnimationFrame(() => {
+            const toRect = frameCurr.getBoundingClientRect();
+            if (fromRect && toRect.width > 12 && toRect.height > 12) {
+              if (srcThumb) srcThumb.style.visibility = "hidden";
+
+              heroFlyImg.src = item.preview || item.thumb;
+              heroFlyWrap.style.transition = "none";
+              heroFlyWrap.style.display = "block";
+              heroFlyWrap.style.left = `${fromRect.left}px`;
+              heroFlyWrap.style.top = `${fromRect.top}px`;
+              heroFlyWrap.style.width = `${fromRect.width}px`;
+              heroFlyWrap.style.height = `${fromRect.height}px`;
+              heroFlyWrap.style.padding = "0px";
+              heroFlyWrap.style.borderRadius = "13px";
+              heroFlyWrap.style.boxShadow = "0 8px 18px rgba(4, 34, 88, 0.25)";
+
+              void heroFlyWrap.offsetWidth;
+              lb.classList.add("ui-ready");
+
+              heroFlyWrap.style.transition =
+                "left 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "top 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "width 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "height 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "padding 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "border-radius 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "box-shadow 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)";
+              heroFlyWrap.style.left = `${toRect.left}px`;
+              heroFlyWrap.style.top = `${toRect.top}px`;
+              heroFlyWrap.style.width = `${toRect.width}px`;
+              heroFlyWrap.style.height = `${toRect.height}px`;
+              heroFlyWrap.style.padding = "5px";
+              heroFlyWrap.style.borderRadius = "20px";
+              heroFlyWrap.style.boxShadow = "0 18px 42px rgba(2, 22, 62, 0.44), inset 0 1.5px 0 rgba(255, 255, 255, 0.96)";
+
+              setTimeout(() => {
+                frameCurr.style.visibility = "visible";
+                heroFlyWrap.style.display = "none";
+                if (srcThumb) srcThumb.style.visibility = "";
+                isAnimatingLB = false;
+                updateAgentsSmoothly();
+              }, 470);
+            } else {
+              frameCurr.style.visibility = "visible";
+              lb.classList.add("ui-ready");
+              isAnimatingLB = false;
+              updateAgentsSmoothly();
+            }
+          });
+        };
+
+        if (imgCurr.complete && imgCurr.naturalWidth > 0) {
+          launchHero();
+        } else {
+          imgCurr.onload = () => { imgCurr.onload = null; launchHero(); };
+          imgCurr.onerror = () => { imgCurr.onerror = null; launchHero(); };
+        }
+      }
+
+      /* Бесшовное сворачивание обратно в миниатюру */
       function closeLightbox() {
         if (!lb.classList.contains("open") || isAnimatingLB) return;
         isAnimatingLB = true;
-        agentsStage.classList.remove("above-lb");
+        resetZoom(false);
+        agentsStage.classList.add("tucked-away");
 
         const item = visibleFlat[lbIdx];
         const card = item ? groupsList.querySelector(`.photo-card[data-id="${item.id}"]`) : lbOriginCard;
         const dstThumb = card ? card.querySelector(".photo-thumb img") : null;
-        const fromRect = lbImg.getBoundingClientRect();
+        const fromRect = frameCurr.getBoundingClientRect();
         const toRect = dstThumb ? dstThumb.getBoundingClientRect() : null;
         const thumbVisible = toRect && toRect.width > 10 && toRect.bottom > 0 && toRect.top < window.innerHeight;
 
-        lb.classList.remove("ui-ready");
-        lb.classList.remove("open");
+        lb.classList.remove("ui-ready", "immersive", "open");
 
-        if (thumbVisible && fromRect.width > 10) {
-          lbImg.style.visibility = "hidden";
+        if (thumbVisible && fromRect.width > 12) {
+          frameCurr.style.visibility = "hidden";
           dstThumb.style.visibility = "hidden";
 
-          heroFly.src = lbImg.src;
-          heroFly.style.transition = "none";
-          heroFly.style.display = "block";
-          heroFly.style.opacity = "1";
-          heroFly.style.left = `${fromRect.left}px`;
-          heroFly.style.top = `${fromRect.top}px`;
-          heroFly.style.width = `${fromRect.width}px`;
-          heroFly.style.height = `${fromRect.height}px`;
-          heroFly.style.borderRadius = "18px";
-          heroFly.style.objectFit = "cover";
+          heroFlyImg.src = imgCurr.src;
+          heroFlyWrap.style.transition = "none";
+          heroFlyWrap.style.display = "block";
+          heroFlyWrap.style.left = `${fromRect.left}px`;
+          heroFlyWrap.style.top = `${fromRect.top}px`;
+          heroFlyWrap.style.width = `${fromRect.width}px`;
+          heroFlyWrap.style.height = `${fromRect.height}px`;
+          heroFlyWrap.style.padding = "5px";
+          heroFlyWrap.style.borderRadius = "20px";
+          heroFlyWrap.style.boxShadow = "0 18px 42px rgba(2, 22, 62, 0.44)";
 
-          void heroFly.offsetWidth;
+          void heroFlyWrap.offsetWidth;
 
-          heroFly.style.transition =
-            "left 0.44s cubic-bezier(0.22, 1, 0.36, 1)," +
-            "top 0.44s cubic-bezier(0.22, 1, 0.36, 1)," +
-            "width 0.44s cubic-bezier(0.22, 1, 0.36, 1)," +
-            "height 0.44s cubic-bezier(0.22, 1, 0.36, 1)," +
-            "border-radius 0.44s cubic-bezier(0.22, 1, 0.36, 1)";
-          heroFly.style.left = `${toRect.left}px`;
-          heroFly.style.top = `${toRect.top}px`;
-          heroFly.style.width = `${toRect.width}px`;
-          heroFly.style.height = `${toRect.height}px`;
-          heroFly.style.borderRadius = "13px";
+          heroFlyWrap.style.transition =
+            "left 0.42s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "top 0.42s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "width 0.42s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "height 0.42s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "padding 0.42s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
+          heroFlyWrap.style.left = `${toRect.left}px`;
+          heroFlyWrap.style.top = `${toRect.top}px`;
+          heroFlyWrap.style.width = `${toRect.width}px`;
+          heroFlyWrap.style.height = `${toRect.height}px`;
+          heroFlyWrap.style.padding = "0px";
+          heroFlyWrap.style.borderRadius = "13px";
+          heroFlyWrap.style.boxShadow = "0 6px 14px rgba(4, 34, 88, 0.22)";
 
           setTimeout(() => {
-            heroFly.style.display = "none";
+            heroFlyWrap.style.display = "none";
             dstThumb.style.visibility = "";
-            lbImg.style.visibility = "visible";
+            frameCurr.style.visibility = "visible";
             lbShell.style.transform = "";
+            agentsStage.classList.remove("above-lb", "tucked-away");
             isAnimatingLB = false;
-          }, 455);
+          }, 435);
         } else {
           setTimeout(() => {
-            lbImg.style.visibility = "visible";
+            frameCurr.style.visibility = "visible";
             lbShell.style.transform = "";
+            agentsStage.classList.remove("above-lb", "tucked-away");
             isAnimatingLB = false;
           }, 420);
         }
       }
 
-      document.getElementById("lb-close").addEventListener("click", closeLightbox);
-      lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
-      document.getElementById("lb-prev").addEventListener("click", () => switchPhoto(lbIdx - 1, -1));
-      document.getElementById("lb-next").addEventListener("click", () => switchPhoto(lbIdx + 1, 1));
-
-      /* Свайпы в просмотрщике: влево/вправо (перелистывание), вниз (сворачивание в иконку) */
-      {
-        const stage = document.getElementById("lb-stage");
-        let sx = 0, sy = 0, swipingDown = false;
-        stage.addEventListener("touchstart", e => {
-          if (!e.touches[0]) return;
-          sx = e.touches[0].clientX;
-          sy = e.touches[0].clientY;
-          swipingDown = false;
-        }, { passive: true });
-
-        stage.addEventListener("touchmove", e => {
-          if (!e.touches[0] || isAnimatingLB) return;
-          const dx = e.touches[0].clientX - sx;
-          const dy = e.touches[0].clientY - sy;
-          if (dy > 12 && Math.abs(dy) > Math.abs(dx) * 1.15) {
-            swipingDown = true;
-            lbShell.style.transition = "none";
-            const sc = Math.max(0.76, 1 - dy / 920);
-            lbShell.style.transform = `translate3d(${(dx * 0.22).toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
-          }
-        }, { passive: true });
-
-        stage.addEventListener("touchend", e => {
-          if (!e.changedTouches[0] || isAnimatingLB) return;
-          const dx = e.changedTouches[0].clientX - sx;
-          const dy = e.changedTouches[0].clientY - sy;
-          if (swipingDown) {
-            if (dy > 85) {
-              closeLightbox();
-            } else {
-              lbShell.style.transition = "transform 0.44s cubic-bezier(0.22, 1, 0.36, 1)";
-              lbShell.style.transform = "translate3d(0, 0, 0) scale(1)";
-            }
-          } else if (Math.abs(dx) > 42) {
-            switchPhoto(dx < 0 ? lbIdx + 1 : lbIdx - 1, dx < 0 ? 1 : -1);
-          }
-        }, { passive: true });
+      function toggleImmersive(forceState) {
+        const next = typeof forceState === "boolean" ? forceState : !lb.classList.contains("immersive");
+        lb.classList.toggle("immersive", next);
+        if (!next) {
+          resetZoom(true);
+          syncViewportHeight(imgCurr, true);
+        }
+        updateAgentsSmoothly();
       }
 
-      /* 10. Кнопки управления */
-      const sortOrder = ["date_desc", "date_asc", "size_desc"];
-      const sortNames = { date_desc: "Дата ↓", date_asc: "Дата ↑", size_desc: "Вес ↓" };
-      document.getElementById("btn-sort").addEventListener("click", () => {
-        sortMode = sortOrder[(sortOrder.indexOf(sortMode) + 1) % sortOrder.length];
-        setPixelText(sortLabel, sortNames[sortMode]);
-        render(true);
-      });
+      document.getElementById("lb-close").addEventListener("click", closeLightbox);
+      lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
+      document.getElementById("lb-prev").addEventListener("click", () => commitCarouselSlide(-1));
+      document.getElementById("lb-next").addEventListener("click", () => commitCarouselSlide(1));
 
+      /* ================= 10. ЖЕСТЫ В ПРОСМОТРЩИКЕ: 1:1 КАРУСЕЛЬ, СВАЙП ВНИЗ, PINCH-ZOOM И ДВОЙНОЙ ТАП ================= */
+      {
+        let mode = "idle"; // idle | swipeX | swipeDown | pan | pinch
+        let sx = 0, sy = 0, startTime = 0;
+        let lastDx = 0, lastDy = 0;
+        let pinchStartDist = 0, pinchStartScale = 1;
+        let panStartX = 0, panStartY = 0;
+        let lastTapTime = 0, tapTimer = null, lastTouchEnd = 0;
+
+        const touchDist = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+
+        lbViewport.addEventListener("touchstart", e => {
+          if (isAnimatingLB) return;
+          if (e.touches.length === 2) {
+            clearTimeout(tapTimer);
+            mode = "pinch";
+            pinchStartDist = Math.max(10, touchDist(e.touches[0], e.touches[1]));
+            pinchStartScale = zoomScale;
+            panStartX = panX;
+            panStartY = panY;
+            return;
+          }
+          if (e.touches.length === 1) {
+            sx = e.touches[0].clientX;
+            sy = e.touches[0].clientY;
+            lastDx = 0;
+            lastDy = 0;
+            startTime = performance.now();
+            panStartX = panX;
+            panStartY = panY;
+            mode = zoomScale > 1.04 ? "pan" : "idle";
+          }
+        }, { passive: true });
+
+        lbViewport.addEventListener("touchmove", e => {
+          if (isAnimatingLB) return;
+
+          if (mode === "pinch" && e.touches.length === 2) {
+            const dist = touchDist(e.touches[0], e.touches[1]);
+            zoomScale = Math.max(1, Math.min(4.5, pinchStartScale * (dist / pinchStartDist)));
+            if (zoomScale > 1.08 && !lb.classList.contains("immersive")) {
+              toggleImmersive(true);
+            }
+            clampPan();
+            applyZoomTransform(false);
+            return;
+          }
+
+          if (e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - sx;
+          const dy = e.touches[0].clientY - sy;
+          lastDx = dx;
+          lastDy = dy;
+
+          if (mode === "pan") {
+            panX = panStartX + dx;
+            panY = panStartY + dy;
+            clampPan();
+            applyZoomTransform(false);
+            return;
+          }
+
+          if (mode === "idle") {
+            if (Math.hypot(dx, dy) < 8) return;
+            if (Math.abs(dx) >= Math.abs(dy)) {
+              mode = "swipeX";
+              lbTrack.style.transition = "none";
+            } else if (dy > 0) {
+              mode = "swipeDown";
+              lbShell.style.transition = "none";
+            }
+          }
+
+          if (mode === "swipeX") {
+            const dragX = visibleFlat.length > 1 ? dx : dx * 0.28;
+            lbTrack.style.transform = `translate3d(calc(-100% + ${dragX.toFixed(1)}px), 0, 0)`;
+          } else if (mode === "swipeDown") {
+            const sc = Math.max(0.76, 1 - dy / 920);
+            lbShell.style.transform = `translate3d(${(dx * 0.2).toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+          }
+        }, { passive: true });
+
+        lbViewport.addEventListener("touchend", e => {
+          lastTouchEnd = Date.now();
+          if (isAnimatingLB) return;
+
+          if (mode === "pinch") {
+            if (e.touches.length === 0) {
+              if (zoomScale < 1.06) resetZoom(true);
+              else { clampPan(); applyZoomTransform(true); }
+              mode = "idle";
+            }
+            return;
+          }
+
+          if (mode === "pan") {
+            clampPan();
+            applyZoomTransform(true);
+            if (Math.hypot(lastDx, lastDy) < 10 && performance.now() - startTime < 260) {
+              handleTap(e.changedTouches[0]);
+            }
+            mode = "idle";
+            return;
+          }
+
+          if (mode === "swipeX") {
+            const dt = Math.max(1, performance.now() - startTime);
+            const vx = Math.abs(lastDx) / dt;
+            const threshold = lbViewport.clientWidth * 0.22;
+            if (visibleFlat.length > 1 && (Math.abs(lastDx) > threshold || (vx > 0.45 && Math.abs(lastDx) > 32))) {
+              commitCarouselSlide(lastDx < 0 ? 1 : -1);
+            } else {
+              lbTrack.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
+              lbTrack.style.transform = "translate3d(-100%, 0, 0)";
+            }
+            mode = "idle";
+            return;
+          }
+
+          if (mode === "swipeDown") {
+            if (lastDy > 88) {
+              closeLightbox();
+            } else {
+              lbShell.style.transition = "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
+              lbShell.style.transform = "translate3d(0, 0, 0) scale(1)";
+            }
+            mode = "idle";
+            return;
+          }
+
+          /* Одиночный или двойной тап по изображению */
+          if (Math.hypot(lastDx, lastDy) < 12 && performance.now() - startTime < 280) {
+            handleTap(e.changedTouches[0]);
+          }
+          mode = "idle";
+        }, { passive: true });
+
+        function handleTap(touchPoint) {
+          const now = Date.now();
+          if (now - lastTapTime < 270) {
+            clearTimeout(tapTimer);
+            lastTapTime = 0;
+            /* Двойной тап: плавный зум 2.5x в точку касания / сброс в 1x */
+            if (zoomScale > 1.1) {
+              resetZoom(true);
+            } else {
+              if (!lb.classList.contains("immersive")) toggleImmersive(true);
+              zoomScale = 2.5;
+              if (touchPoint) {
+                const cx = window.innerWidth * 0.5;
+                const cy = window.innerHeight * 0.5;
+                panX = (cx - touchPoint.clientX) * 1.1;
+                panY = (cy - touchPoint.clientY) * 1.1;
+                clampPan();
+              }
+              applyZoomTransform(true);
+            }
+          } else {
+            lastTapTime = now;
+            tapTimer = setTimeout(() => {
+              toggleImmersive();
+            }, 260);
+          }
+        }
+
+        /* Клик мышкой на ПК (игнорируется сразу после тача) */
+        lbViewport.addEventListener("click", e => {
+          if (Date.now() - lastTouchEnd < 500 || isAnimatingLB) return;
+          toggleImmersive();
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        moveDockLiquid(dockEl.querySelector(".dock-selected") || dockBtns[0], false);
+        moveSeriesLiquid(seriesStrip.querySelector(".series-pill.active"), false);
+        if (lb.classList.contains("open")) {
+          syncViewportHeight(imgCurr, false);
+          updateAgentsSmoothly();
+        }
+      }, { passive: true });
+
+      /* 11. Колонки и тестовый выбор JPG */
       document.getElementById("btn-cols").addEventListener("click", () => {
         oneCol = !oneCol;
         setPixelText(colsLabel, oneCol ? "1 кол." : "2 кол.");
@@ -1924,7 +2443,7 @@
     })();
   </script>
 
-  <!-- Кликабельные и стабильные Скрепка и кот на траве (100% без звуков) -->
+  <!-- Кликабельные и стабильные Скрепка и кот на траве (без звуков) -->
   <script type="module">
     try {
       const { initAgent } = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/index.mjs");
@@ -1986,9 +2505,7 @@
           setTimeout(() => host.classList.remove("agent-hop"), 440);
 
           if (pool.length) {
-            try {
-              agent.play(pool[Math.floor(Math.random() * pool.length)], 4000);
-            } catch {}
+            try { agent.play(pool[Math.floor(Math.random() * pool.length)], 4000); } catch {}
           }
 
           if (tagEl && notes.length) {
@@ -2008,9 +2525,7 @@
         if (pool.length) {
           setInterval(() => {
             if (document.hidden) return;
-            try {
-              agent.play(pool[Math.floor(Math.random() * pool.length)], 4500);
-            } catch {}
+            try { agent.play(pool[Math.floor(Math.random() * pool.length)], 4500); } catch {}
           }, intervalMs);
         }
       }
