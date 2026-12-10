@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Photo Archive</title>
+  <title>loooh-42/archive</title>
   <meta name="theme-color" content="#0b68d6" />
   <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js" defer></script>
   <style>
     :root {
       --font-ui: "Segoe UI", "Lucida Grande", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: "Courier New", Consolas, monospace;
       --ink: #072240;
       --ink-soft: #2e567d;
     }
@@ -30,7 +31,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Фиксированный 3-й фон навсегда */
     #wallpaper {
       position: fixed;
       top: 0;
@@ -45,11 +45,180 @@
       pointer-events: none;
     }
 
-    /* Короткая глянцевая загрузка (не может зависнуть — авто-выход на CSS) */
+    /* ================= ФОНОВЫЙ АРТ-ХАУС СЛОЙ (СТРОГО ПОД ВСЕМ ИНТЕРФЕЙСОМ) ================= */
+    #ambient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      isolation: isolate;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Страховка: ни один агент clippyjs не может вылезти поверх карточек или просмотрщика */
+    body > .clippy {
+      z-index: 2 !important;
+      pointer-events: none !important;
+    }
+    .clippy-balloon {
+      display: none !important;
+    }
+
+    .agent-anchor {
+      position: absolute;
+      pointer-events: none !important;
+      z-index: 3;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 8px 14px rgba(4, 48, 0, 0.36));
+    }
+    .agent-anchor.clippy-main {
+      left: 16px;
+      bottom: 14px;
+      transform: scale(0.92);
+      transform-origin: bottom left;
+    }
+    .agent-anchor.agent-secondary {
+      right: 12px;
+      bottom: 16px;
+      transform: scale(0.76);
+      transform-origin: bottom right;
+      opacity: 0.92;
+    }
+    .agent-anchor .clippy {
+      position: relative !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: auto !important;
+      bottom: auto !important;
+      margin: 0 !important;
+      z-index: 1 !important;
+      pointer-events: none !important;
+    }
+
+    /* Арт-хаус поп-элементы в духе аватарки на небе и траве */
+    .pop-prop {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .sky-stamp {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.72);
+      text-shadow: 0 1px 4px rgba(6, 48, 120, 0.55);
+      white-space: pre;
+    }
+    .sky-q {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.32);
+      line-height: 1.25;
+      white-space: pre;
+    }
+
+    .retro-err-prop {
+      width: 172px;
+      background: #d4d0c8;
+      color: #000;
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #181818;
+      border-bottom: 2px solid #181818;
+      box-shadow: 4px 6px 16px rgba(4, 34, 88, 0.32);
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 10px;
+      opacity: 0.88;
+    }
+    .retro-err-bar {
+      background: linear-gradient(90deg, #0a246a, #3b6ea5);
+      color: #fff;
+      font-weight: 700;
+      padding: 2px 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+    }
+    .retro-err-body {
+      padding: 8px 8px 6px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .retro-err-x {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ff7a7a, #cc0c0c);
+      color: #fff;
+      font-weight: 900;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid #6b0000;
+    }
+    .retro-err-btn {
+      display: block;
+      width: 52px;
+      margin: 0 auto 7px;
+      text-align: center;
+      padding: 2px 0;
+      background: #d4d0c8;
+      border-top: 1px solid #fff;
+      border-left: 1px solid #fff;
+      border-right: 1px solid #000;
+      border-bottom: 1px solid #000;
+      font-size: 9.5px;
+    }
+
+    .bg-shortcut {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 68px;
+      opacity: 0.84;
+    }
+    .bg-shortcut img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(4, 34, 88, 0.35));
+    }
+    .bg-shortcut span {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: #ffffff;
+      text-align: center;
+      text-shadow: 0 1px 3px rgba(0, 24, 72, 0.88), 0 0 6px rgba(0, 24, 72, 0.65);
+    }
+
+    .pixel-warn-prop {
+      width: 40px;
+      height: 36px;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 4px 10px rgba(4, 36, 92, 0.3));
+      opacity: 0.9;
+    }
+    .pixel-cursor-prop {
+      width: 20px;
+      height: 28px;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 3px 6px rgba(0, 22, 68, 0.36));
+      opacity: 0.9;
+    }
+
+    /* ================= КОРОТКАЯ ЗАГРУЗКА ================= */
     #boot {
       position: fixed;
       inset: 0;
-      z-index: 200;
+      z-index: 400;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -57,7 +226,7 @@
       background: rgba(6, 56, 132, 0.16);
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
-      animation: bootAutoOut 0.38s ease 0.85s forwards;
+      animation: bootAutoOut 0.36s ease 0.8s forwards;
       cursor: pointer;
     }
     #boot.out {
@@ -74,7 +243,7 @@
       }
     }
 
-    /* Эталонное глянцевое 2007 Aero стекло (минимум мути, максимум бликов и света) */
+    /* ================= ГЛЯНЦЕВОЕ AERO СТЕКЛО ================= */
     .gloss-glass {
       position: relative;
       border-radius: 24px;
@@ -102,8 +271,8 @@
         0 0 0 1px rgba(8, 62, 138, 0.28),
         inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
         inset 0 -10px 18px rgba(176, 248, 255, 0.30);
-      backdrop-filter: blur(6px) saturate(1.55) brightness(1.06);
-      -webkit-backdrop-filter: blur(6px) saturate(1.55) brightness(1.06);
+      backdrop-filter: blur(5px) saturate(1.55) brightness(1.06);
+      -webkit-backdrop-filter: blur(5px) saturate(1.55) brightness(1.06);
     }
     .gloss-glass::before {
       content: "";
@@ -131,7 +300,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      font-family: var(--font-mono);
+      font-size: 12px;
       font-weight: 700;
       color: #ffffff;
       text-shadow: 0 1px 4px rgba(4, 38, 96, 0.78);
@@ -161,7 +331,7 @@
       border-radius: 999px;
       background: linear-gradient(180deg, #eeffaa 0%, #82ed18 50%, #4ec200 100%);
       box-shadow: 0 0 10px rgba(130, 237, 24, 0.9);
-      animation: bootFill 0.74s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: bootFill 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes bootFill {
       0% { width: 10%; }
@@ -169,22 +339,22 @@
       100% { width: 100%; }
     }
 
-    /* Основной контейнер с воздухом по бокам */
+    /* ================= ОСНОВНОЙ UI (СТРОГО НАД ФОНОВЫМ СЛОЕМ И СКРЕПКОЙ) ================= */
     .page-wrap {
       position: relative;
-      z-index: 5;
+      z-index: 20;
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      padding: max(14px, env(safe-area-inset-top)) 14px 128px;
+      padding: max(14px, env(safe-area-inset-top)) 14px 150px;
       display: flex;
       flex-direction: column;
       gap: 13px;
     }
 
-    /* 1. Шапка профиля */
+    /* 1. Карточка профиля (без поясняющей подписи) */
     .profile-card {
-      padding: 14px 15px;
+      padding: 13px 15px;
     }
     .profile-row {
       position: relative;
@@ -195,13 +365,13 @@
     }
     .pfp-jewel {
       position: relative;
-      width: 74px;
-      height: 74px;
+      width: 78px;
+      height: 78px;
       flex-shrink: 0;
       padding: 4px;
       border-radius: 18px;
       cursor: pointer;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(164, 232, 255, 0.56) 100%);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(164, 232, 255, 0.58) 100%);
       border: 1px solid #ffffff;
       box-shadow: 0 8px 18px rgba(4, 42, 102, 0.34), inset 0 1px 0 #ffffff;
     }
@@ -218,14 +388,15 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 22%;
       display: block;
     }
     .pfp-inner::after {
       content: "";
       position: absolute;
-      inset: 0 0 48% 0;
+      inset: 0 0 50% 0;
       border-radius: 13px 13px 50% 50% / 12px 12px 10px 10px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.05) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.04) 100%);
       pointer-events: none;
     }
 
@@ -233,21 +404,19 @@
       flex: 1;
       min-width: 0;
       color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
     .profile-info h1 {
-      margin: 0 0 3px;
-      font-size: 21px;
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.12;
-      text-shadow: 0 2px 8px rgba(4, 34, 86, 0.72), 0 1px 0 rgba(0, 26, 72, 0.45);
-    }
-    .profile-info p {
-      margin: 0 0 9px;
-      font-size: 11.5px;
-      line-height: 1.35;
-      color: rgba(246, 252, 255, 0.95);
-      text-shadow: 0 1px 4px rgba(4, 34, 86, 0.7);
+      word-break: break-word;
+      text-shadow: 0 2px 8px rgba(4, 34, 86, 0.78), 0 1px 0 rgba(0, 26, 72, 0.5);
     }
     .stat-row {
       display: flex;
@@ -264,7 +433,7 @@
       font-size: 11px;
       font-weight: 700;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.74);
       background: linear-gradient(180deg, rgba(102, 198, 255, 0.78) 0%, rgba(16, 102, 206, 0.78) 50%, rgba(10, 74, 168, 0.84) 51%, rgba(56, 168, 248, 0.82) 100%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px rgba(4, 36, 92, 0.28);
       text-shadow: 0 1px 2px rgba(0, 24, 68, 0.65);
@@ -276,7 +445,7 @@
       background: linear-gradient(180deg, #ecffa6 0%, #98f224 49%, #64cc04 50%, #b0ff48 100%);
     }
 
-    /* 2. Ровная 3-кнопочная Aqua-панель (без обрезаний справа) */
+    /* 2. Панель Aqua-кнопок */
     .aqua-dock {
       padding: 8px;
       border-radius: 999px;
@@ -288,7 +457,6 @@
       border-radius: 999px 999px 40% 40%;
     }
 
-    /* Настоящие глянцевые Aqua / Vista гель-кнопки */
     .gel-btn {
       position: relative;
       z-index: 2;
@@ -356,7 +524,7 @@
         inset 0 -4px 8px rgba(140, 218, 255, 0.52);
     }
 
-    /* 3. Глянцевая галерея */
+    /* 3. Галерея */
     .gallery-panel {
       padding: 13px;
       display: flex;
@@ -478,7 +646,7 @@
       content: "";
       position: absolute;
       inset: 0 0 56% 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, transparent 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 100%);
       pointer-events: none;
     }
     .mb-pill {
@@ -517,73 +685,70 @@
       text-overflow: ellipsis;
     }
 
-    /* Чистое пустое состояние без громоздких картинок */
     .empty-glass {
       border-radius: 18px;
-      padding: 20px 16px;
+      padding: 18px 16px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(218, 242, 255, 0.72) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(218, 242, 255, 0.74) 100%);
       border: 1px solid rgba(255, 255, 255, 0.95);
       box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px rgba(6, 48, 114, 0.14);
     }
     .empty-glass h3 {
       margin: 0;
-      font-size: 15px;
+      font-family: var(--font-mono);
+      font-size: 13px;
       font-weight: 700;
       color: #093266;
     }
-    .empty-glass p {
-      margin: 0;
-      max-width: 290px;
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--ink-soft);
-    }
 
-    /* 4. Улучшенный глянцевый просмотрщик без тёмных боковых полей */
+    /* ================= 4. ДИНАМИЧЕСКИЙ ПРОСМОТРЩИК (БЕЗ ПУСТОТЫ ВВЕРХУ И РАМОК ПО БОКАМ) ================= */
     #lightbox {
       position: fixed;
       inset: 0;
-      z-index: 160;
+      z-index: 300;
       display: none;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
-      padding: 14px 14px 8dvh;
-      background: rgba(6, 40, 96, 0.44);
-      backdrop-filter: blur(8px) saturate(1.4);
-      -webkit-backdrop-filter: blur(8px) saturate(1.4);
+      align-items: center;
+      padding: max(8px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
+      background: rgba(5, 26, 62, 0.68);
+      backdrop-filter: blur(16px) saturate(1.45);
+      -webkit-backdrop-filter: blur(16px) saturate(1.45);
     }
     #lightbox.open {
       display: flex;
     }
-    .lb-card {
+
+    .lb-shell {
       width: 100%;
-      max-width: 440px;
-      padding: 8px;
+      max-width: 560px;
+      height: 100%;
+      max-height: 94dvh;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
+
     .lb-head {
-      position: relative;
-      z-index: 2;
-      padding: 6px 8px 6px 12px;
+      flex-shrink: 0;
+      padding: 6px 8px 6px 14px;
       border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: linear-gradient(180deg, rgba(132, 214, 255, 0.92) 0%, rgba(28, 134, 240, 0.92) 49%, rgba(12, 102, 212, 0.94) 50%, rgba(62, 174, 255, 0.92) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: inset 0 1px 0 #ffffff, 0 3px 10px rgba(4, 38, 96, 0.28);
+      background: linear-gradient(180deg, rgba(132, 214, 255, 0.88) 0%, rgba(28, 134, 240, 0.88) 49%, rgba(12, 102, 212, 0.92) 50%, rgba(62, 174, 255, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      box-shadow: inset 0 1px 0 #ffffff, 0 6px 18px rgba(2, 22, 58, 0.36);
       color: #ffffff;
     }
     .lb-title {
-      font-size: 12.5px;
+      font-family: var(--font-mono);
+      font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -592,69 +757,71 @@
     }
     .lb-close {
       appearance: none;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.88);
       background: linear-gradient(180deg, #ffa6b0 0%, #e53046 49%, #bf1228 50%, #f05264 100%);
       color: #ffffff;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       line-height: 1;
       display: grid;
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
 
-    /* Адаптивная сцена под пропорции фото (никаких чёрных рамок по бокам) */
+    /* Динамически растягиваемая сцена на всю доступную высоту и ширину */
     .lb-stage {
-      position: relative;
-      z-index: 2;
+      flex: 1 1 auto;
+      min-height: 0;
       width: 100%;
       display: flex;
-      justify-content: center;
       align-items: center;
-      padding: 4px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.82);
-      box-shadow: inset 0 1px 0 #ffffff;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 18px;
       touch-action: pan-y;
     }
     .lb-stage img {
-      max-width: 100%;
-      max-height: 52dvh;
-      width: auto;
-      height: auto;
-      border-radius: 12px;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 16px;
       display: block;
-      box-shadow: 0 8px 22px rgba(4, 34, 86, 0.28);
+      filter: drop-shadow(0 12px 28px rgba(0, 12, 34, 0.55));
     }
 
+    .lb-bottom-glass {
+      flex-shrink: 0;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      border-radius: 20px;
+    }
     .lb-exif {
       position: relative;
       z-index: 2;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 7px 10px;
-      padding: 10px 12px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(224, 244, 255, 0.82) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.94);
-      font-size: 11.5px;
+      gap: 6px 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      font-size: 11px;
       color: var(--ink);
     }
     .lb-exif b {
       display: block;
-      font-size: 9.5px;
+      font-size: 9px;
       color: #3a6894;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      margin-bottom: 1px;
     }
-
     .lb-foot {
       position: relative;
       z-index: 2;
@@ -662,80 +829,146 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 2px 2px 0;
     }
     .lb-foot a { text-decoration: none; }
 
-    /* Скрепка на траве внизу слева (100% без звуков, не мешает кликам) */
-    #clippy-meadow {
+    /* ================= ЭФФЕКТ ЛАГА «ЧЕРЕЗ ВСЕЛЕННЫЕ» (SPIDER-VERSE DIMENSIONAL GLITCH) ================= */
+    .sv-glitch-now {
+      animation: svDimensionLag 0.30s steps(1) forwards !important;
+      filter: url(#sv-tear) drop-shadow(-3px 0 0 rgba(0, 245, 255, 0.9)) drop-shadow(3px 0 0 rgba(255, 0, 102, 0.9)) contrast(1.45) saturate(1.6) !important;
+    }
+    @keyframes svDimensionLag {
+      0%   { transform: translate3d(-4px, 1px, 0) skewX(-5deg); }
+      22%  { transform: translate3d(5px, -2px, 0) skewX(6deg) scale(1.02); }
+      46%  { transform: translate3d(-3px, 2px, 0) skewX(-3deg); }
+      72%  { transform: translate3d(4px, -1px, 0) skewX(4deg); }
+      100% { transform: translate3d(0, 0, 0) skewX(0deg); }
+    }
+
+    /* Редкий кратковременный срез полосы экрана (не мешает работе) */
+    #sv-screen-slice {
       position: fixed;
-      left: 8px;
-      bottom: 6px;
-      z-index: 40;
-      pointer-events: none !important;
-      transform: scale(0.68);
-      transform-origin: bottom left;
-      filter: drop-shadow(0 6px 10px rgba(12, 64, 0, 0.35));
-    }
-    #clippy-meadow .clippy {
-      position: relative !important;
-      top: 0 !important;
-      left: 0 !important;
-      margin: 0 !important;
-      pointer-events: none !important;
-      image-rendering: pixelated;
-    }
-    .clippy-balloon {
-      display: none !important;
+      left: 0;
+      right: 0;
+      top: 32%;
+      height: 5px;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(90deg, transparent 5%, #00f5ff 20%, #ff006a 52%, #b0ff2e 78%, transparent 95%);
+      mix-blend-mode: screen;
     }
   </style>
 </head>
 <body>
 
-  <!-- Короткая стеклянная загрузка -->
+  <!-- SVG-фильтр для резкого горизонтального смещения кадра в момент глитча -->
+  <svg width="0" height="0" style="position:fixed;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="sv-tear" x="-12%" y="-4%" width="124%" height="108%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.002 0.38" numOctaves="1" seed="9" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Загрузка -->
   <div id="boot">
     <div class="gloss-glass boot-box">
       <div class="boot-top">
-        <span>Photo Archive</span>
+        <span>loooh-42/archive</span>
         <span class="boot-orb"></span>
       </div>
       <div class="boot-track"><div class="boot-fill"></div></div>
     </div>
   </div>
 
-  <!-- Только 3-й фон, без переключения -->
+  <!-- Фиксированный 3-й фон -->
   <div id="wallpaper" aria-hidden="true"></div>
+
+  <!-- Фоновый арт-хаус слой (СТРОГО ПОД КАРТОЧКАМИ, ФОТКАМИ И ПРОСМОТРЩИКОМ) -->
+  <div id="ambient-layer" aria-hidden="true">
+    <div class="pop-prop sky-q" style="top:18px;left:10px;">???  ???
+  ???</div>
+    <div class="pop-prop sky-stamp" style="top:16px;right:12px;">// 000.404</div>
+
+    <!-- Классическое окно Error (в стиле твоей аватарки), выглядывающее из-за правого края -->
+    <div class="pop-prop retro-err-prop sv-target" style="top:112px;right:-16px;transform:rotate(2deg);">
+      <div class="retro-err-bar"><span>Error</span><span>×</span></div>
+      <div class="retro-err-body">
+        <div class="retro-err-x">×</div>
+        <div>Click "Fix" to fix error.</div>
+      </div>
+      <div class="retro-err-btn">Fix</div>
+    </div>
+
+    <!-- Реальные ретро-ярлыки из Wikimedia Commons по краям -->
+    <div class="pop-prop bg-shortcut sv-target" style="top:248px;left:4px;">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-mimetypes-image-x-generic-icon.png?width=96" alt="" />
+      <span>PASSPORT.BMP</span>
+    </div>
+
+    <div class="pop-prop bg-shortcut sv-target" style="top:372px;right:4px;">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Crystal_Project_browser.png?width=96" alt="" />
+      <span>ID_VERIFY.EXE</span>
+    </div>
+
+    <div class="pop-prop bg-shortcut sv-target" style="top:508px;left:6px;">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-actions-document-save-all.svg" alt="" />
+      <span>RAW_DUMP</span>
+    </div>
+
+    <div class="pop-prop sky-stamp" style="bottom:146px;right:12px;text-align:right;opacity:0.78;">reconnecting to a
+quieter place //...</div>
+
+    <!-- Пиксельный треугольник внимания и курсор (эхо аватарки) -->
+    <svg class="pop-prop pixel-warn-prop sv-target" style="bottom:136px;left:14px;" viewBox="0 0 16 15" shape-rendering="crispEdges">
+      <polygon points="8,0 16,15 0,15" fill="#000"/>
+      <polygon points="8,2 14,14 2,14" fill="#ffe600"/>
+      <rect x="7" y="5" width="2" height="5" fill="#000"/>
+      <rect x="7" y="11" width="2" height="2" fill="#000"/>
+    </svg>
+
+    <svg class="pop-prop pixel-cursor-prop sv-target" style="bottom:108px;right:78px;" viewBox="0 0 14 20" shape-rendering="crispEdges">
+      <polygon points="0,0 0,16 4,12 7,19 9,18 6,11 11,11" fill="#ffffff" stroke="#000000" stroke-width="1.3"/>
+    </svg>
+
+    <!-- Контейнеры для Скрепки (увеличенной) и второго агента на траве — строго внутри z-index: 2 -->
+    <div class="agent-anchor clippy-main sv-target" id="anchor-clippy"></div>
+    <div class="agent-anchor agent-secondary sv-target" id="anchor-agent2"></div>
+  </div>
+
+  <div id="sv-screen-slice" aria-hidden="true"></div>
 
   <input type="file" id="input-jpg" accept="image/jpeg,image/webp,image/png" multiple hidden />
   <input type="file" id="input-pfp" accept="image/*" hidden />
 
   <main class="page-wrap">
 
-    <!-- 1. Профиль -->
+    <!-- 1. Профиль (название loooh-42/archive, без лишней подписи) -->
     <header class="gloss-glass profile-card">
       <div class="profile-row">
-        <div class="pfp-jewel" id="pfp-trigger" title="Выбрать фото профиля">
+        <div class="pfp-jewel sv-target" id="pfp-trigger" title="Выбрать фото профиля">
           <div class="pfp-inner">
             <img id="pfp-img" src="assets/profile.jpg" onerror="this.onerror=null;this.src='https://commons.wikimedia.org/wiki/Special:FilePath/A_simple_globe.png?width=180';" alt="" />
           </div>
         </div>
 
         <div class="profile-info">
-          <h1 id="profile-name">Photo Archive</h1>
-          <p>Оригиналы из Telegram с EXIF-сортировкой по дате съёмки.</p>
+          <h1 id="profile-name" class="sv-target">loooh-42/archive</h1>
           <div class="stat-row">
-            <span class="jewel-pill lime" id="stat-count">0 кадров</span>
-            <span class="jewel-pill" id="stat-mb">0 МБ</span>
+            <span class="jewel-pill lime sv-target" id="stat-count">0 кадров</span>
+            <span class="jewel-pill sv-target" id="stat-mb">0 МБ</span>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- 2. Три ровные глянцевые Aqua-кнопки -->
+    <!-- 2. Три глянцевые Aqua-кнопки (все участвуют в эффекте лага) -->
     <nav class="gloss-glass aqua-dock" aria-label="Управление">
-      <button class="gel-btn green" id="btn-add-jpg">＋ Тест JPG</button>
-      <button class="gel-btn blue" id="btn-sort"><span id="sort-label">Дата ↓</span></button>
-      <button class="gel-btn crystal" id="btn-cols"><span id="cols-label">2 кол.</span></button>
+      <button class="gel-btn green sv-target" id="btn-add-jpg">＋ Тест JPG</button>
+      <button class="gel-btn blue sv-target" id="btn-sort"><span id="sort-label">Дата ↓</span></button>
+      <button class="gel-btn crystal sv-target" id="btn-cols"><span id="cols-label">2 кол.</span></button>
     </nav>
 
     <!-- 3. Галерея и серии -->
@@ -746,35 +979,36 @@
 
   </main>
 
-  <!-- Глянцевый просмотрщик фото -->
+  <!-- Динамический просмотрщик фото (всегда строго поверх Скрепки и всего фона) -->
   <div id="lightbox" role="dialog" aria-modal="true">
-    <div class="gloss-glass lb-card">
+    <div class="lb-shell">
       <div class="lb-head">
-        <span class="lb-title" id="lb-title">Просмотр фото</span>
-        <button class="lb-close" id="lb-close" aria-label="Закрыть">×</button>
+        <span class="lb-title" id="lb-title">viewer</span>
+        <button class="lb-close sv-target" id="lb-close" aria-label="Закрыть">×</button>
       </div>
+
       <div class="lb-stage" id="lb-stage">
         <img id="lb-img" src="" alt="" />
       </div>
-      <div class="lb-exif" id="lb-exif"></div>
-      <div class="lb-foot">
-        <div style="display:flex;gap:6px;">
-          <button class="gel-btn crystal" id="lb-prev">Пред</button>
-          <button class="gel-btn crystal" id="lb-next">След</button>
+
+      <div class="gloss-glass lb-bottom-glass">
+        <div class="lb-exif" id="lb-exif"></div>
+        <div class="lb-foot">
+          <div style="display:flex;gap:6px;">
+            <button class="gel-btn crystal sv-target" id="lb-prev">Пред</button>
+            <button class="gel-btn crystal sv-target" id="lb-next">След</button>
+          </div>
+          <a id="lb-orig-link" href="#" target="_blank" rel="noopener">
+            <button class="gel-btn green sv-target" type="button" id="lb-orig-label">Оригинал</button>
+          </a>
         </div>
-        <a id="lb-orig-link" href="#" target="_blank" rel="noopener">
-          <button class="gel-btn green" type="button" id="lb-orig-label">Оригинал</button>
-        </a>
       </div>
     </div>
   </div>
 
-  <!-- Скрепка на траве (без звуков) -->
-  <div id="clippy-meadow" aria-hidden="true"></div>
-
   <script>
     (() => {
-      /* Полная блокировка любых звуков до инициализации Скрепки */
+      /* 1. Полная блокировка звука до загрузки любых модулей */
       try {
         window.Audio = function () {
           return {
@@ -793,17 +1027,59 @@
         }
       } catch {}
 
+      /* 2. Загрузка */
       const boot = document.getElementById("boot");
       const removeBoot = () => {
         if (!boot || !boot.parentNode) return;
         boot.classList.add("out");
-        setTimeout(() => { if (boot.parentNode) boot.remove(); }, 260);
+        setTimeout(() => { if (boot.parentNode) boot.remove(); }, 250);
       };
       if (boot) {
         boot.addEventListener("click", removeBoot);
-        setTimeout(removeBoot, 1300);
+        setTimeout(removeBoot, 1250);
       }
 
+      /* 3. Движок эффекта лага «Через вселенные» (случайный + на кнопках) */
+      const screenSlice = document.getElementById("sv-screen-slice");
+      function triggerLag(el) {
+        if (!el || el.classList.contains("sv-glitch-now")) return;
+        el.classList.add("sv-glitch-now");
+        setTimeout(() => el.classList.remove("sv-glitch-now"), 310);
+      }
+
+      function scheduleAmbientLag() {
+        const delay = 1900 + Math.random() * 2900;
+        setTimeout(() => {
+          const candidates = [...document.querySelectorAll(".sv-target, .photo-card, .series-pill")].filter(el => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+          });
+          if (candidates.length) {
+            const first = candidates[Math.floor(Math.random() * candidates.length)];
+            triggerLag(first);
+            if (Math.random() < 0.35 && candidates.length > 1) {
+              const second = candidates[Math.floor(Math.random() * candidates.length)];
+              setTimeout(() => triggerLag(second), 75);
+            }
+          }
+          if (Math.random() < 0.45) {
+            screenSlice.style.top = `${10 + Math.random() * 78}%`;
+            screenSlice.style.height = `${2 + Math.floor(Math.random() * 5)}px`;
+            screenSlice.style.opacity = "0.78";
+            setTimeout(() => { screenSlice.style.opacity = "0"; }, 110);
+          }
+          scheduleAmbientLag();
+        }, delay);
+      }
+      scheduleAmbientLag();
+
+      /* Краткий отклик-лаг при нажатии на любую кнопку */
+      document.addEventListener("click", e => {
+        const btn = e.target.closest("button");
+        if (btn && Math.random() < 0.55) triggerLag(btn);
+      });
+
+      /* 4. Примерка аватарки с телефона */
       const pfpInput = document.getElementById("input-pfp");
       const pfpImg = document.getElementById("pfp-img");
       document.getElementById("pfp-trigger").addEventListener("click", () => pfpInput.click());
@@ -814,6 +1090,7 @@
         pfpInput.value = "";
       });
 
+      /* 5. EXIF-галерея и сортировка */
       let items = [];
       let visibleFlat = [];
       let activeSeries = "ALL";
@@ -860,7 +1137,7 @@
         list.forEach(name => {
           const btn = document.createElement("button");
           btn.className = `series-pill${activeSeries === name ? " active" : ""}`;
-          btn.textContent = name === "ALL" ? "Все серии" : name;
+          btn.textContent = name === "ALL" ? "Все" : name;
           btn.addEventListener("click", () => {
             activeSeries = name;
             render();
@@ -880,9 +1157,8 @@
           visibleFlat = [];
           groupsList.innerHTML = `
             <div class="empty-glass">
-              <h3>Архив готов к синхронизации</h3>
-              <p>Подключи <b>gallery.json</b> из канала <b>@loooh-42</b> или выбери JPG с телефона для теста EXIF.</p>
-              <button class="gel-btn green" id="btn-empty-pick">Выбрать JPG</button>
+              <h3>// 000.404 — EMPTY</h3>
+              <button class="gel-btn green sv-target" id="btn-empty-pick">Выбрать JPG</button>
             </div>
           `;
           document.getElementById("btn-empty-pick").addEventListener("click", () => jpgInput.click());
@@ -908,7 +1184,7 @@
           block.innerHTML = `
             <div class="group-bar">
               <strong>${groupName}</strong>
-              <span>${groupItems.length} шт · ${gMB.toFixed(1)} МБ</span>
+              <span>${groupItems.length} · ${gMB.toFixed(1)} МБ</span>
             </div>
             <div class="photo-grid${oneCol ? " one-col" : ""}"></div>
           `;
@@ -936,6 +1212,7 @@
         });
       }
 
+      /* 6. Просмотрщик со свайпами */
       function openLightbox(idx) {
         if (!visibleFlat.length) return;
         lbIdx = (idx + visibleFlat.length) % visibleFlat.length;
@@ -1052,31 +1329,68 @@
     })();
   </script>
 
-  <!-- Тихая Скрепка на траве -->
+  <!-- Скрепка + второй агент строго внутри #ambient-layer (z-index: 2, под всем интерфейсом, без звуков) -->
   <script type="module">
+    const anchors = [
+      document.getElementById("anchor-clippy"),
+      document.getElementById("anchor-agent2")
+    ];
+    let nextAnchor = 0;
+
+    function trapClippyNodes() {
+      document.querySelectorAll("body > .clippy").forEach(node => {
+        const target = anchors[nextAnchor] || anchors[0];
+        if (!target) return;
+        nextAnchor = Math.min(anchors.length - 1, nextAnchor + 1);
+        target.appendChild(node);
+        node.style.setProperty("position", "relative", "important");
+        node.style.setProperty("top", "0", "important");
+        node.style.setProperty("left", "0", "important");
+        node.style.setProperty("z-index", "1", "important");
+        node.style.setProperty("pointer-events", "none", "important");
+      });
+    }
+
+    const bodyObs = new MutationObserver(trapClippyNodes);
+    bodyObs.observe(document.body, { childList: true });
+
     try {
       const { initAgent } = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/index.mjs");
       const agents = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/agents/index.mjs");
-      const agent = await initAgent(agents.Clippy);
-      agent.show(true);
 
-      const host = document.getElementById("clippy-meadow");
-      const el = document.querySelector(".clippy");
-      if (host && el) host.appendChild(el);
+      async function spawnQuietAgent(agentDef, anchorEl, offsetMs) {
+        if (!agentDef || !anchorEl) return;
+        const agent = await initAgent(agentDef);
+        agent.show(true);
+        trapClippyNodes();
 
-      const pool = (agent.animations ? agent.animations() : []).filter(name =>
-        /Look|Idle|Checking|Searching|Thinking|Scratch|Tap|Wave/i.test(name)
-      );
-      const anims = pool.length ? pool : ["LookRight", "IdleEyeBrowRaise", "CheckingSomething", "Wave", "Thinking"];
+        setTimeout(() => {
+          trapClippyNodes();
+          const raw = agent._el?.[0] || agent._el;
+          if (raw && raw.nodeType === 1 && raw.parentNode !== anchorEl) {
+            anchorEl.appendChild(raw);
+          }
+        }, 120);
 
-      const loopAnim = () => {
-        try {
-          agent.stop();
-          agent.play(anims[Math.floor(Math.random() * anims.length)]);
-        } catch {}
-        setTimeout(loopAnim, 4800 + Math.random() * 4400);
-      };
-      setTimeout(loopAnim, 2400);
+        const pool = (agent.animations ? agent.animations() : []).filter(name =>
+          /Look|Idle|Checking|Searching|Thinking|Scratch|Tap|Wave|Blink/i.test(name)
+        );
+        const anims = pool.length ? pool : ["LookRight", "IdleEyeBrowRaise", "CheckingSomething", "Thinking"];
+
+        const loopAnim = () => {
+          try {
+            agent.stop();
+            agent.play(anims[Math.floor(Math.random() * anims.length)]);
+          } catch {}
+          setTimeout(loopAnim, 4400 + Math.random() * 4600);
+        };
+        setTimeout(loopAnim, offsetMs);
+      }
+
+      await spawnQuietAgent(agents.Clippy, anchors[0], 2000);
+      if (agents.Links || agents.Rover) {
+        await spawnQuietAgent(agents.Links || agents.Rover, anchors[1], 3600);
+      }
     } catch {}
   </script>
 </body>
