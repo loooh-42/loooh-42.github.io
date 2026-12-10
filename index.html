@@ -8,8 +8,10 @@
   <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js" defer></script>
   <style>
     :root {
-      --font-ui: "Segoe UI", "Lucida Grande", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-ui: "Segoe UI", "SF Pro Display", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
       --font-mono: "Courier New", Consolas, monospace;
+      --gx: 30%;
+      --gy: 18%;
     }
 
     * {
@@ -29,7 +31,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Фиксированный 3-й фон Frutiger Aero */
+    /* Фиксированный 3-й фон */
     #wallpaper {
       position: fixed;
       top: 0;
@@ -44,7 +46,35 @@
       pointer-events: none;
     }
 
-    /* ================= СЛОЙ АГЕНТОВ НА ТРАВЕ (СТРОГО ПОД ИНТЕРФЕЙСОМ И ПРОСМОТРЩИКОМ) ================= */
+    /* ================= ФОНОВЫЙ СЛОЙ РЕАЛЬНЫХ РЕТРО-АССЕТОВ (ПРОСВЕЧИВАЮТ И РАЗМЫВАЮТСЯ ЗА СТЕКЛОМ) ================= */
+    #retro-field {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .retro-prop {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      will-change: transform, opacity;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    .retro-prop.ready {
+      opacity: var(--op, 0.88);
+    }
+    .retro-prop img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(4, 34, 88, 0.34));
+    }
+
+    /* ================= СКРЕПКА И КОТ НА ТРАВЕ (СТРОГО ПОД КАРТОЧКАМИ И ПРОСМОТРЩИКОМ) ================= */
     #agents-stage {
       position: fixed;
       inset: 0;
@@ -52,7 +82,6 @@
       pointer-events: none;
       overflow: hidden;
     }
-
     body > .clippy {
       z-index: 3 !important;
       pointer-events: none !important;
@@ -60,7 +89,6 @@
     .clippy-balloon {
       display: none !important;
     }
-
     .agent-anchor {
       position: absolute;
       pointer-events: none !important;
@@ -92,57 +120,67 @@
       pointer-events: none !important;
     }
 
-    /* ================= НАСТОЯЩЕЕ ПРОЗРАЧНОЕ СТЕКЛО (WINDOWS 7 AERO GLASS / 7.CSS REFLECTION) ================= */
-    .real-glass {
+    /* ================= СОВРЕМЕННОЕ + AERO СТЕКЛО (ЧИСТОЕ ПРЕЛОМЛЕНИЕ, КРОМКА И СВЕТ) ================= */
+    .aero-glass {
       position: relative;
-      border-radius: 22px;
+      border-radius: 26px;
       overflow: hidden;
-      /* Почти прозрачная оптическая база с резкими диагональными бликами стекла как в Windows 7 */
+      background: linear-gradient(
+        168deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.08) 38%,
+        rgba(196, 236, 255, 0.06) 72%,
+        rgba(255, 255, 255, 0.18) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      box-shadow:
+        0 18px 42px -6px rgba(4, 34, 88, 0.32),
+        0 1px 0 0 rgba(6, 42, 98, 0.22),
+        inset 0 1.5px 0.5px rgba(255, 255, 255, 0.94),
+        inset 1px 0 1px rgba(255, 255, 255, 0.42),
+        inset -1px 0 1px rgba(255, 255, 255, 0.26),
+        inset 0 -2px 6px rgba(140, 232, 255, 0.34);
+      backdrop-filter: blur(22px) saturate(200%) contrast(1.04) brightness(1.05);
+      -webkit-backdrop-filter: blur(22px) saturate(200%) contrast(1.04) brightness(1.05);
+    }
+
+    /* Живой оптический световой перелив по стеклу (без грубых ИИ-полос) */
+    .aero-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
       background:
-        linear-gradient(
-          126deg,
-          rgba(255, 255, 255, 0.36) 0%,
-          rgba(255, 255, 255, 0.08) 25%,
-          transparent 25.5%,
-          transparent 48%,
-          rgba(255, 255, 255, 0.22) 48.5%,
-          rgba(255, 255, 255, 0.04) 63%,
-          transparent 63.5%,
-          transparent 80%,
-          rgba(255, 255, 255, 0.14) 80.5%,
-          transparent 92%
+        radial-gradient(
+          ellipse 68% 42% at var(--gx) var(--gy),
+          rgba(255, 255, 255, 0.34) 0%,
+          rgba(255, 255, 255, 0.08) 46%,
+          transparent 74%
         ),
         linear-gradient(
           180deg,
-          rgba(255, 255, 255, 0.22) 0%,
-          rgba(255, 255, 255, 0.06) 48%,
-          rgba(8, 38, 86, 0.14) 50%,
-          rgba(255, 255, 255, 0.14) 100%
+          rgba(255, 255, 255, 0.28) 0%,
+          rgba(255, 255, 255, 0.04) 22%,
+          transparent 48%
         );
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      box-shadow:
-        0 14px 36px rgba(4, 34, 86, 0.28),
-        0 0 0 1px rgba(4, 32, 82, 0.26),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-        inset 0 -1px 2px rgba(255, 255, 255, 0.62),
-        inset 0 0 18px rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(16px) saturate(210%) brightness(1.06);
-      -webkit-backdrop-filter: blur(16px) saturate(210%) brightness(1.06);
-    }
-    .real-glass::before {
-      content: "";
-      position: absolute;
-      left: 2px;
-      right: 2px;
-      top: 1px;
-      height: 42%;
-      border-radius: 20px 20px 48% 48% / 18px 18px 16px 16px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.04) 100%);
       pointer-events: none;
       z-index: 1;
     }
 
-    /* ================= КОРОТКАЯ СТЕКЛЯННАЯ ЗАГРУЗКА (CSS-АВТОВЫХОД) ================= */
+    /* Тонкий нижний аква-рефлекс по внутреннему краю стекла (вайб Windows 7 Aero) */
+    .aero-glass::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(210, 250, 255, 0.9), transparent);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ================= КОРОТКАЯ СТЕКЛЯННАЯ ЗАГРУЗКА ================= */
     #boot {
       position: fixed;
       inset: 0;
@@ -151,9 +189,9 @@
       align-items: center;
       justify-content: center;
       padding: 0 22px 10dvh;
-      background: rgba(6, 46, 114, 0.14);
-      backdrop-filter: blur(8px) saturate(150%);
-      -webkit-backdrop-filter: blur(8px) saturate(150%);
+      background: rgba(6, 42, 104, 0.14);
+      backdrop-filter: blur(10px) saturate(160%);
+      -webkit-backdrop-filter: blur(10px) saturate(160%);
       animation: bootAutoOut 0.34s ease 0.78s forwards;
       cursor: pointer;
     }
@@ -171,11 +209,11 @@
       }
     }
     .boot-box {
-      width: min(72vw, 232px);
-      padding: 15px 18px 14px;
+      width: min(72vw, 236px);
+      padding: 16px 18px 15px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
     }
     .boot-top {
       position: relative;
@@ -187,7 +225,7 @@
       font-size: 12px;
       font-weight: 700;
       color: #ffffff;
-      text-shadow: 0 1px 4px rgba(4, 30, 82, 0.8);
+      text-shadow: 0 1px 4px rgba(4, 30, 82, 0.85);
     }
     .boot-orb {
       width: 11px;
@@ -205,7 +243,7 @@
       border-radius: 999px;
       padding: 1px;
       background: rgba(4, 30, 74, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       overflow: hidden;
     }
     .boot-fill {
@@ -222,65 +260,93 @@
       100% { width: 100%; }
     }
 
-    /* ================= ОСНОВНОЙ UI (СТРОГО ПОВЕРХ СКРЕПКИ И КОТА) ================= */
+    /* ================= ОСНОВНОЙ UI (ПОВЕРХ ФОНОВЫХ ИКОНОК И СКРЕПКИ) ================= */
     .page-wrap {
       position: relative;
       z-index: 20;
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      padding: max(14px, env(safe-area-inset-top)) 14px 156px;
+      padding: max(14px, env(safe-area-inset-top)) 14px 160px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
     }
 
-    /* 1. Карточка профиля */
+    /* 1. Карточка профиля + увеличенная глитч-аватарка */
     .profile-card {
-      padding: 13px 15px;
+      padding: 14px 15px;
     }
     .profile-row {
       position: relative;
       z-index: 2;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 15px;
     }
+
     .pfp-jewel {
       position: relative;
-      width: 78px;
-      height: 78px;
+      width: 92px;
+      height: 92px;
       flex-shrink: 0;
       padding: 4px;
-      border-radius: 18px;
+      border-radius: 22px;
       cursor: pointer;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.22) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 8px 18px rgba(4, 34, 86, 0.34), inset 0 1px 0 #ffffff;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.16) 55%, rgba(154, 232, 255, 0.36) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 10px 24px rgba(4, 34, 86, 0.34),
+        inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 3px rgba(130, 224, 255, 0.45);
+      transition: transform 0.14s ease;
+    }
+    .pfp-jewel:active {
+      transform: scale(0.96);
     }
     .pfp-inner {
       position: relative;
       width: 100%;
       height: 100%;
-      border-radius: 14px;
+      border-radius: 17px;
       overflow: hidden;
       background: rgba(12, 72, 162, 0.32);
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.42);
     }
     .pfp-inner img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 22%;
+      object-position: center 20%;
       display: block;
     }
     .pfp-inner::after {
       content: "";
       position: absolute;
-      inset: 0 0 52% 0;
-      border-radius: 13px 13px 50% 50% / 12px 12px 10px 10px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.04) 100%);
+      inset: 0 0 58% 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, transparent 100%);
       pointer-events: none;
+    }
+
+    /* Крошечная стеклянная точка смены аватарки (тап по самому аватару глитчит его, а кнопка меняет) */
+    .pfp-edit-btn {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(164, 224, 255, 0.78) 100%);
+      color: #0b3264;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(4, 34, 86, 0.35), inset 0 1px 0 #ffffff;
+      z-index: 4;
     }
 
     .profile-info {
@@ -288,18 +354,18 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
     }
     .profile-info h1 {
       margin: 0;
       font-family: var(--font-mono);
-      font-size: 19px;
+      font-size: 18.5px;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.12;
       word-break: break-word;
       color: #ffffff;
-      text-shadow: 0 2px 10px rgba(3, 28, 76, 0.85), 0 1px 2px rgba(0, 18, 56, 0.7);
+      text-shadow: 0 2px 10px rgba(3, 28, 76, 0.85), 0 1px 2px rgba(0, 18, 56, 0.72);
     }
     .stat-row {
       display: flex;
@@ -310,41 +376,38 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      height: 23px;
-      padding: 0 10px;
+      height: 24px;
+      padding: 0 11px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(12, 82, 178, 0.44) 50%, rgba(8, 56, 134, 0.56) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px rgba(4, 32, 84, 0.25);
-      text-shadow: 0 1px 2px rgba(0, 20, 62, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(14, 78, 174, 0.36) 52%, rgba(8, 52, 128, 0.48) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 3px 8px rgba(4, 32, 84, 0.22);
+      text-shadow: 0 1px 2px rgba(0, 20, 62, 0.72);
     }
     .jewel-pill.lime {
       color: #0b3000;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
       border-color: rgba(242, 255, 206, 0.92);
-      background: linear-gradient(180deg, #ecffa6 0%, #98f224 49%, #64cc04 50%, #b0ff48 100%);
+      background: linear-gradient(180deg, #ecffa6 0%, #96f022 49%, #64cc04 50%, #b0ff48 100%);
     }
 
-    /* 2. Глянцевая Aqua-панель */
+    /* 2. Стеклянная панель управления + живые Aqua-кнопки */
     .aqua-dock {
       padding: 8px;
       border-radius: 999px;
       display: grid;
       grid-template-columns: 1.15fr 1fr 0.9fr;
-      gap: 7px;
-    }
-    .aqua-dock::before {
-      border-radius: 999px 999px 40% 40%;
+      gap: 8px;
     }
 
     .gel-btn {
       position: relative;
       z-index: 2;
       appearance: none;
-      height: 36px;
+      height: 38px;
       padding: 0 12px;
       border-radius: 999px;
       display: inline-flex;
@@ -358,17 +421,18 @@
       letter-spacing: 0.01em;
       white-space: nowrap;
       overflow: hidden;
-      transition: transform 0.1s ease, filter 0.14s ease;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
     }
+    /* Аккуратный тонкий верхний блик без мутного колпака */
     .gel-btn::before {
       content: "";
       position: absolute;
-      left: 5px;
-      right: 5px;
+      left: 8px;
+      right: 8px;
       top: 2px;
-      height: 46%;
-      border-radius: 999px 999px 45% 45%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.14) 100%);
+      height: 40%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.04) 100%);
       pointer-events: none;
     }
     .gel-btn:active {
@@ -378,35 +442,35 @@
     .gel-btn.green {
       color: #0b3000;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
-      border: 1px solid #3f9806;
-      background: linear-gradient(180deg, #b8ff4e 0%, #6ce008 48%, #48ba00 50%, #8cf224 100%);
+      border: 1px solid rgba(232, 255, 186, 0.88);
+      background: linear-gradient(180deg, rgba(196, 255, 96, 0.92) 0%, rgba(114, 224, 16, 0.88) 49%, rgba(74, 188, 0, 0.90) 50%, rgba(146, 246, 42, 0.92) 100%);
       box-shadow:
-        0 4px 12px rgba(48, 146, 0, 0.36),
-        inset 0 1px 0 #ffffff,
-        inset 0 -5px 9px rgba(212, 255, 118, 0.65);
+        0 6px 16px rgba(48, 146, 0, 0.34),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
+        inset 0 -5px 10px rgba(218, 255, 134, 0.62);
     }
     .gel-btn.blue {
       color: #ffffff;
-      text-shadow: 0 -1px 1px rgba(4, 36, 94, 0.72);
-      border: 1px solid #0e58b4;
-      background: linear-gradient(180deg, #74ccff 0%, #248bf4 48%, #0e6ad6 50%, #3fb4ff 100%);
+      text-shadow: 0 1px 2px rgba(4, 32, 86, 0.72);
+      border: 1px solid rgba(208, 240, 255, 0.82);
+      background: linear-gradient(180deg, rgba(124, 210, 255, 0.86) 0%, rgba(32, 138, 244, 0.84) 49%, rgba(14, 102, 212, 0.88) 50%, rgba(68, 182, 255, 0.86) 100%);
       box-shadow:
-        0 4px 12px rgba(10, 88, 196, 0.38),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9),
-        inset 0 -5px 9px rgba(128, 232, 255, 0.58);
+        0 6px 16px rgba(10, 88, 196, 0.36),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.92),
+        inset 0 -5px 10px rgba(136, 236, 255, 0.54);
     }
     .gel-btn.crystal {
       color: #ffffff;
-      text-shadow: 0 1px 3px rgba(4, 32, 82, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.14) 48%, rgba(8, 52, 124, 0.22) 50%, rgba(255, 255, 255, 0.24) 100%);
+      text-shadow: 0 1px 3px rgba(4, 30, 80, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.10) 49%, rgba(8, 48, 118, 0.22) 50%, rgba(255, 255, 255, 0.20) 100%);
       box-shadow:
-        0 4px 10px rgba(6, 44, 108, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95),
-        inset 0 -4px 8px rgba(164, 232, 255, 0.36);
+        0 6px 14px rgba(6, 40, 102, 0.22),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.94),
+        inset 0 -4px 8px rgba(164, 232, 255, 0.34);
     }
 
-    /* 3. Прозрачная стеклянная галерея */
+    /* 3. Стеклянная галерея */
     .gallery-panel {
       padding: 13px;
       display: flex;
@@ -428,7 +492,7 @@
       position: relative;
       appearance: none;
       flex-shrink: 0;
-      height: 29px;
+      height: 30px;
       padding: 0 13px;
       border-radius: 999px;
       font-family: var(--font-ui);
@@ -436,15 +500,15 @@
       font-weight: 700;
       cursor: pointer;
       color: #ffffff;
-      text-shadow: 0 1px 3px rgba(4, 32, 82, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(14, 78, 168, 0.34) 50%, rgba(8, 54, 130, 0.44) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 6px rgba(4, 38, 96, 0.2);
+      text-shadow: 0 1px 3px rgba(4, 30, 80, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.64);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(14, 74, 162, 0.34) 50%, rgba(8, 50, 122, 0.44) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 3px 8px rgba(4, 34, 92, 0.18);
     }
     .series-pill.active {
       color: #0b3000;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
-      border-color: #46a008;
+      border-color: rgba(232, 255, 186, 0.92);
       background: linear-gradient(180deg, #e8ff96 0%, #92ee1e 49%, #62c804 50%, #acff44 100%);
     }
 
@@ -457,27 +521,27 @@
     }
 
     .group-bar {
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 9px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(8, 46, 108, 0.18) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      background: rgba(8, 42, 98, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68);
     }
     .group-bar strong {
       font-size: 12.5px;
       font-weight: 700;
       color: #ffffff;
-      text-shadow: 0 1px 4px rgba(4, 30, 78, 0.8);
+      text-shadow: 0 1px 4px rgba(3, 24, 68, 0.88);
     }
     .group-bar span {
       font-size: 11px;
       font-weight: 600;
-      color: rgba(235, 248, 255, 0.92);
-      text-shadow: 0 1px 3px rgba(4, 30, 78, 0.75);
+      color: rgba(235, 248, 255, 0.94);
+      text-shadow: 0 1px 3px rgba(3, 24, 68, 0.82);
     }
 
     .photo-grid {
@@ -489,33 +553,32 @@
       grid-template-columns: 1fr;
     }
 
-    /* Прозрачная стеклянная карточка фотокарточки */
     .photo-card {
       position: relative;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 6px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 55%, rgba(16, 72, 152, 0.22) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 52%, rgba(8, 44, 104, 0.26) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.66);
       box-shadow:
-        0 8px 18px rgba(4, 38, 96, 0.24),
-        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+        0 10px 22px rgba(4, 34, 88, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.90);
       transition: transform 0.12s ease;
     }
     .photo-card:active {
-      transform: scale(0.97);
+      transform: scale(0.975);
     }
     .photo-thumb {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 5;
-      border-radius: 11px;
+      border-radius: 13px;
       overflow: hidden;
       background: rgba(8, 42, 96, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.48);
     }
     .photo-grid.one-col .photo-thumb {
       aspect-ratio: 3 / 2;
@@ -526,29 +589,25 @@
       object-fit: cover;
       display: block;
     }
-    .photo-thumb::after {
-      content: "";
-      position: absolute;
-      inset: 0 0 58% 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, transparent 100%);
-      pointer-events: none;
-    }
     .mb-pill {
       position: absolute;
-      right: 6px;
-      bottom: 6px;
+      right: 7px;
+      bottom: 7px;
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 10px;
       font-weight: 700;
       color: #ffffff;
-      background: linear-gradient(180deg, rgba(72, 178, 255, 0.86) 0%, rgba(12, 92, 196, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(72, 178, 255, 0.88) 0%, rgba(12, 92, 196, 0.94) 100%);
       border: 1px solid rgba(255, 255, 255, 0.84);
       box-shadow: 0 2px 6px rgba(0, 24, 68, 0.35);
       text-shadow: 0 1px 1px rgba(0, 20, 62, 0.6);
     }
     .photo-meta {
-      padding: 0 3px 2px;
+      padding: 4px 6px 3px;
+      border-radius: 10px;
+      background: rgba(6, 30, 74, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -557,40 +616,39 @@
       font-size: 12px;
       font-weight: 700;
       color: #ffffff;
-      text-shadow: 0 1px 4px rgba(3, 24, 68, 0.85);
+      text-shadow: 0 1px 3px rgba(2, 18, 52, 0.85);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .photo-exif {
       font-size: 10.5px;
-      color: rgba(235, 248, 255, 0.90);
-      text-shadow: 0 1px 3px rgba(3, 24, 68, 0.8);
+      color: rgba(232, 246, 255, 0.92);
+      text-shadow: 0 1px 3px rgba(2, 18, 52, 0.8);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Прозрачное пустое состояние (без непрозрачного белого блока) */
     .empty-glass {
-      border-radius: 16px;
-      padding: 22px 14px;
+      border-radius: 18px;
+      padding: 24px 14px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      background: rgba(8, 42, 98, 0.14);
-      border: 1px dashed rgba(255, 255, 255, 0.58);
+      background: rgba(6, 34, 84, 0.16);
+      border: 1px dashed rgba(255, 255, 255, 0.56);
     }
     .empty-glass span {
       font-size: 12.5px;
       font-weight: 600;
-      color: rgba(246, 252, 255, 0.94);
-      text-shadow: 0 1px 4px rgba(4, 28, 76, 0.78);
+      color: rgba(246, 252, 255, 0.95);
+      text-shadow: 0 1px 4px rgba(4, 28, 76, 0.82);
     }
 
-    /* ================= 4. СТЕКЛЯННЫЙ ПРОЗРАЧНЫЙ ПРОСМОТРЩИК (LIGHTBOX) ================= */
+    /* ================= 4. СТЕКЛЯННЫЙ ПРОСМОТРЩИК (СОХРАНЁН И ГАРМОНИЗИРОВАН) ================= */
     #lightbox {
       position: fixed;
       inset: 0;
@@ -600,15 +658,13 @@
       justify-content: center;
       align-items: center;
       padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
-      /* Светлое прозрачное стекло-размытие, через которое светится небо и трава */
       background: rgba(8, 42, 98, 0.30);
-      backdrop-filter: blur(18px) saturate(165%);
-      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
     }
     #lightbox.open {
       display: flex;
     }
-
     .lb-shell {
       width: 100%;
       max-width: 540px;
@@ -618,8 +674,6 @@
       flex-direction: column;
       gap: 10px;
     }
-
-    /* Стеклянная верхняя капсула просмотрщика */
     .lb-head {
       flex-shrink: 0;
       padding: 6px 8px 6px 15px;
@@ -628,9 +682,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-    .lb-head::before {
-      border-radius: 999px 999px 45% 45%;
     }
     .lb-title {
       position: relative;
@@ -663,8 +714,6 @@
       flex-shrink: 0;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 8px rgba(80, 0, 14, 0.35);
     }
-
-    /* Динамически растягиваемый кадр без лишних рамок */
     .lb-stage {
       flex: 1 1 auto;
       min-height: 0;
@@ -686,8 +735,6 @@
       border: 1px solid rgba(255, 255, 255, 0.68);
       box-shadow: 0 14px 34px rgba(2, 20, 56, 0.42);
     }
-
-    /* Прозрачная стеклянная нижняя панель EXIF + кнопки (никакого белого пластика) */
     .lb-bottom-glass {
       flex-shrink: 0;
       padding: 11px 12px;
@@ -704,17 +751,17 @@
       gap: 8px 12px;
       padding: 9px 11px;
       border-radius: 14px;
-      background: rgba(6, 32, 78, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.46);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      background: rgba(6, 32, 78, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.44);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
       font-size: 11.5px;
       color: #ffffff;
-      text-shadow: 0 1px 3px rgba(2, 20, 56, 0.8);
+      text-shadow: 0 1px 3px rgba(2, 20, 56, 0.82);
     }
     .lb-exif b {
       display: block;
       font-size: 9px;
-      color: rgba(206, 238, 255, 0.86);
+      color: rgba(206, 238, 255, 0.88);
       text-transform: uppercase;
       letter-spacing: 0.05em;
       margin-bottom: 1px;
@@ -729,30 +776,35 @@
     }
     .lb-foot a { text-decoration: none; }
 
-    /* ================= КОРОТКИЙ ЛАГ «ЧЕРЕЗ ВСЕЛЕННЫЕ» (БЕЗ ПОЛОМКИ BACKDROP-FILTER) ================= */
-    .sv-lag-now {
-      animation: svLagPulse 0.22s steps(1) forwards !important;
-      box-shadow: -3px 0 0 rgba(0, 245, 255, 0.85), 3px 0 0 rgba(255, 0, 102, 0.85) !important;
-      text-shadow: -2px 0 rgba(0, 245, 255, 0.9), 2px 0 rgba(255, 0, 102, 0.9) !important;
+    /* ================= МНОГОЦВЕТНЫЙ МЕЖПРОСТРАНСТВЕННЫЙ ГЛИТЧ (ТЕЛЕПОРТ + ИНВЕРСИЯ + СРЕЗЫ) ================= */
+    .dim-glitch-live {
+      animation: dimTeleportInvert 0.28s steps(1) forwards !important;
     }
-    @keyframes svLagPulse {
-      0%   { transform: translate3d(-3px, 1px, 0) skewX(-4deg); }
-      33%  { transform: translate3d(4px, -1px, 0) skewX(5deg); }
-      66%  { transform: translate3d(-2px, 1px, 0) skewX(-2deg); }
-      100% { transform: translate3d(0, 0, 0) skewX(0deg); }
+    @keyframes dimTeleportInvert {
+      0%   { transform: translate3d(var(--tx1, -9px), var(--ty1, 3px), 0) skewX(-7deg); filter: invert(1) hue-rotate(120deg) saturate(2.8) contrast(1.65); }
+      22%  { transform: translate3d(var(--tx2, 11px), var(--ty2, -4px), 0) skewX(9deg) scale(1.03); filter: hue-rotate(245deg) saturate(3.2) contrast(1.85); }
+      46%  { transform: translate3d(var(--tx3, -6px), var(--ty3, 4px), 0) skewX(-5deg); filter: invert(1) contrast(2.0) saturate(1.9); }
+      72%  { transform: translate3d(var(--tx4, 7px), -2px, 0) skewX(6deg); filter: hue-rotate(65deg) saturate(2.9) brightness(1.18); }
+      100% { transform: translate3d(0, 0, 0) skewX(0deg); filter: none; }
     }
 
-    #sv-slice {
-      position: fixed;
-      left: 0;
-      right: 0;
-      top: 30%;
-      height: 3px;
-      z-index: 25;
+    /* Призрачный нарезанный клон при телепортации (эффект «Через вселенные») */
+    .dim-ghost {
+      position: fixed !important;
+      margin: 0 !important;
+      z-index: 120 !important;
+      pointer-events: none !important;
+      will-change: transform, clip-path, filter, opacity;
+    }
+    .dim-ghost::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.2px);
+      background-size: 4px 4px;
+      mix-blend-mode: overlay;
       pointer-events: none;
-      opacity: 0;
-      background: linear-gradient(90deg, transparent 6%, #00f5ff 24%, #ff006a 52%, #b0ff2e 78%, transparent 94%);
-      mix-blend-mode: screen;
     }
   </style>
 </head>
@@ -760,7 +812,7 @@
 
   <!-- Загрузка -->
   <div id="boot">
-    <div class="real-glass boot-box">
+    <div class="aero-glass boot-box">
       <div class="boot-top">
         <span>loooh-42/archive</span>
         <span class="boot-orb"></span>
@@ -772,74 +824,76 @@
   <!-- Фиксированный 3-й фон -->
   <div id="wallpaper" aria-hidden="true"></div>
 
-  <!-- Скрепка и кот на траве (z-index: 3 — строго под карточками и просмотрщиком, без звуков) -->
+  <!-- Реальные ретро-ассеты 2005–2008 гг. за стеклом (размываются через backdrop-filter) -->
+  <div id="retro-field" aria-hidden="true"></div>
+
+  <!-- Скрепка и кот на траве (z-index: 3 — под интерфейсом, без звуков) -->
   <div id="agents-stage" aria-hidden="true">
     <div class="agent-anchor" id="anchor-clippy"></div>
     <div class="agent-anchor" id="anchor-cat"></div>
   </div>
-
-  <div id="sv-slice" aria-hidden="true"></div>
 
   <input type="file" id="input-jpg" accept="image/jpeg,image/webp,image/png" multiple hidden />
   <input type="file" id="input-pfp" accept="image/*" hidden />
 
   <main class="page-wrap">
 
-    <!-- 1. Профиль -->
-    <header class="real-glass profile-card">
+    <!-- 1. Профиль + увеличенная глитч-аватарка -->
+    <header class="aero-glass profile-card">
       <div class="profile-row">
-        <div class="pfp-jewel" id="pfp-trigger" title="Выбрать фото профиля">
+        <div class="pfp-jewel dim-target" id="pfp-trigger" title="Нажми для глитча">
           <div class="pfp-inner">
             <img id="pfp-img" alt="profile" />
           </div>
+          <button class="pfp-edit-btn" id="pfp-edit-btn" type="button" title="Сменить фото профиля">＋</button>
         </div>
 
         <div class="profile-info">
-          <h1 id="profile-name" class="sv-btn">loooh-42/archive</h1>
+          <h1 id="profile-name" class="dim-target">loooh-42/archive</h1>
           <div class="stat-row">
-            <span class="jewel-pill lime sv-btn" id="stat-count">0 кадров</span>
-            <span class="jewel-pill sv-btn" id="stat-mb">0 МБ</span>
+            <span class="jewel-pill lime dim-target" id="stat-count">0 кадров</span>
+            <span class="jewel-pill dim-target" id="stat-mb">0 МБ</span>
           </div>
         </div>
       </div>
     </header>
 
     <!-- 2. Три глянцевые Aqua-кнопки -->
-    <nav class="real-glass aqua-dock" aria-label="Управление">
-      <button class="gel-btn green sv-btn" id="btn-add-jpg">＋ Тест JPG</button>
-      <button class="gel-btn blue sv-btn" id="btn-sort"><span id="sort-label">Дата ↓</span></button>
-      <button class="gel-btn crystal sv-btn" id="btn-cols"><span id="cols-label">2 кол.</span></button>
+    <nav class="aero-glass aqua-dock" aria-label="Управление">
+      <button class="gel-btn green dim-target" id="btn-add-jpg">＋ Тест JPG</button>
+      <button class="gel-btn blue dim-target" id="btn-sort"><span id="sort-label">Дата ↓</span></button>
+      <button class="gel-btn crystal dim-target" id="btn-cols"><span id="cols-label">2 кол.</span></button>
     </nav>
 
     <!-- 3. Прозрачная стеклянная галерея -->
-    <section class="real-glass gallery-panel">
+    <section class="aero-glass gallery-panel">
       <div class="series-strip" id="series-strip"></div>
       <div class="groups-list" id="groups-list"></div>
     </section>
 
   </main>
 
-  <!-- Стеклянный прозрачный просмотрщик -->
+  <!-- Стеклянный просмотрщик -->
   <div id="lightbox" role="dialog" aria-modal="true">
     <div class="lb-shell">
-      <div class="real-glass lb-head">
+      <div class="aero-glass lb-head">
         <span class="lb-title" id="lb-title">viewer</span>
-        <button class="lb-close sv-btn" id="lb-close" aria-label="Закрыть">×</button>
+        <button class="lb-close dim-target" id="lb-close" aria-label="Закрыть">×</button>
       </div>
 
       <div class="lb-stage" id="lb-stage">
         <img id="lb-img" src="" alt="" />
       </div>
 
-      <div class="real-glass lb-bottom-glass">
+      <div class="aero-glass lb-bottom-glass">
         <div class="lb-exif" id="lb-exif"></div>
         <div class="lb-foot">
           <div style="display:flex;gap:6px;">
-            <button class="gel-btn crystal sv-btn" id="lb-prev">Пред</button>
-            <button class="gel-btn crystal sv-btn" id="lb-next">След</button>
+            <button class="gel-btn crystal dim-target" id="lb-prev">Пред</button>
+            <button class="gel-btn crystal dim-target" id="lb-next">След</button>
           </div>
           <a id="lb-orig-link" href="#" target="_blank" rel="noopener">
-            <button class="gel-btn green sv-btn" type="button" id="lb-orig-label">Оригинал</button>
+            <button class="gel-btn green dim-target" type="button" id="lb-orig-label">Оригинал</button>
           </a>
         </div>
       </div>
@@ -879,10 +933,245 @@
         setTimeout(removeBoot, 1200);
       }
 
-      /* 3. Умная загрузка аватарки: localStorage -> profile.jpg (корень) -> assets/profile.jpg -> глобус */
+      /* 3. Живой световой перелив на стекле при касании / движении */
+      const rootEl = document.documentElement;
+      const moveSheen = (x, y) => {
+        const px = Math.max(8, Math.min(92, (x / Math.max(1, window.innerWidth)) * 100));
+        const py = Math.max(6, Math.min(72, (y / Math.max(1, window.innerHeight)) * 100));
+        rootEl.style.setProperty("--gx", `${px.toFixed(1)}%`);
+        rootEl.style.setProperty("--gy", `${py.toFixed(1)}%`);
+      };
+      window.addEventListener("touchmove", e => { if (e.touches[0]) moveSheen(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener("pointermove", e => { if (e.pointerType !== "touch") moveSheen(e.clientX, e.clientY); }, { passive: true });
+
+      /* 4. РЕАЛЬНЫЕ РЕТРО-АССЕТЫ 2005–2008 ГГ. ЗА СТЕКЛОМ (CRYSTAL PROJECT + KDE OXYGEN) */
+      const retroField = document.getElementById("retro-field");
+      const VERIFIED_ICONS = [
+        "https://commons.wikimedia.org/wiki/Special:FilePath/A_simple_globe.png?width=128",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/Crystal_Project_browser.png?width=128",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-mimetypes-image-x-generic-icon.png?width=128",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-devices-camera-web.svg",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-apps-preferences-system-time.svg",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-categories-preferences-system-network.svg",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-actions-document-save-all.svg"
+      ];
+
+      /* Позиции специально распределены и по бокам, и ЗА стеклянными панелями, чтобы стекло реально преломляло их */
+      const PROP_SLOTS = [
+        { left: 6,  top: 5,  size: 56, rot: -11, op: 0.90, spd: 0.14 },
+        { left: 74, top: 4,  size: 64, rot: 14,  op: 0.88, spd: -0.10 },
+        { left: 38, top: 14, size: 70, rot: -6,  op: 0.84, spd: 0.18 },
+        { left: 82, top: 20, size: 52, rot: 9,   op: 0.88, spd: 0.12 },
+        { left: 10, top: 24, size: 58, rot: 15,  op: 0.86, spd: -0.14 },
+        { left: 58, top: 30, size: 66, rot: -13, op: 0.84, spd: 0.16 },
+        { left: 22, top: 38, size: 62, rot: 8,   op: 0.82, spd: -0.12 },
+        { left: 78, top: 42, size: 54, rot: -9,  op: 0.88, spd: 0.15 },
+        { left: 5,  top: 50, size: 56, rot: -16, op: 0.86, spd: 0.11 },
+        { left: 46, top: 53, size: 68, rot: 11,  op: 0.80, spd: -0.16 },
+        { left: 80, top: 60, size: 50, rot: -7,  op: 0.88, spd: 0.13 },
+        { left: 16, top: 64, size: 52, rot: 12,  op: 0.86, spd: -0.11 },
+        { left: 62, top: 70, size: 48, rot: -10, op: 0.84, spd: 0.10 },
+        { left: 34, top: 74, size: 46, rot: 7,   op: 0.82, spd: -0.09 },
+        { left: 84, top: 78, size: 46, rot: 14,  op: 0.85, spd: 0.08 },
+        { left: 8,  top: 79, size: 44, rot: -8,  op: 0.85, spd: -0.08 }
+      ];
+
+      const retroNodes = [];
+
+      function mountRetroField() {
+        const frag = document.createDocumentFragment();
+        PROP_SLOTS.forEach((slot, i) => {
+          const wrap = document.createElement("div");
+          wrap.className = "retro-prop dim-bg-target";
+          wrap.style.left = `${slot.left}vw`;
+          wrap.style.top = `${slot.top}dvh`;
+          wrap.style.width = `${slot.size}px`;
+          wrap.style.height = `${slot.size}px`;
+          wrap.style.setProperty("--op", String(slot.op));
+          wrap.style.transform = `translate3d(0, 0, 0) rotate(${slot.rot}deg)`;
+
+          const img = document.createElement("img");
+          img.alt = "";
+          img.decoding = "async";
+          img.onload = () => wrap.classList.add("ready");
+          img.src = VERIFIED_ICONS[i % VERIFIED_ICONS.length];
+
+          wrap.appendChild(img);
+          frag.appendChild(wrap);
+          retroNodes.push({ wrap, img, slot });
+        });
+        retroField.appendChild(frag);
+      }
+      mountRetroField();
+
+      /* Подтягиваем живую коллекцию настоящих иконок Crystal Project и KDE Oxygen (всего 2 запроса) */
+      async function enrichRetroIcons() {
+        const queries = [
+          "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=28&gsrsearch=" + encodeURIComponent("Crystal_Project_ filetype:bitmap") + "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=128&format=json&origin=*",
+          "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=24&gsrsearch=" + encodeURIComponent("Oxygen480-devices- OR Oxygen480-apps-") + "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=128&format=json&origin=*"
+        ];
+
+        const extra = [];
+        const seen = new Set(VERIFIED_ICONS);
+        for (const q of queries) {
+          try {
+            const res = await fetch(q);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+            for (const p of pages) {
+              const info = p.imageinfo?.[0];
+              if (!info) continue;
+              if (info.mime !== "image/png" && info.mime !== "image/svg+xml") continue;
+              const src = info.thumburl || info.url;
+              if (src && !seen.has(src)) {
+                seen.add(src);
+                extra.push(src);
+              }
+            }
+          } catch {}
+        }
+
+        if (!extra.length) return;
+        for (let i = extra.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [extra[i], extra[j]] = [extra[j], extra[i]];
+        }
+
+        retroNodes.forEach((node, idx) => {
+          const nextUrl = extra[idx % extra.length];
+          if (!nextUrl) return;
+          const pre = new Image();
+          pre.decoding = "async";
+          pre.onload = () => {
+            node.img.src = nextUrl;
+            node.wrap.classList.add("ready");
+          };
+          pre.src = nextUrl;
+        });
+      }
+      enrichRetroIcons();
+
+      /* Мягкий параллакс фоновых иконок за стеклом при скролле (виден реальный блур движения) */
+      let scrollRaf = false;
+      function syncRetroParallax() {
+        const y = window.scrollY;
+        for (let i = 0; i < retroNodes.length; i++) {
+          const n = retroNodes[i];
+          const dy = Math.max(-90, Math.min(90, -y * n.slot.spd));
+          n.wrap.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) rotate(${n.slot.rot}deg)`;
+        }
+        scrollRaf = false;
+      }
+      window.addEventListener("scroll", () => {
+        if (!scrollRaf) {
+          scrollRaf = true;
+          requestAnimationFrame(syncRetroParallax);
+        }
+      }, { passive: true });
+
+      /* 5. МНОГОЦВЕТНЫЙ МЕЖПРОСТРАНСТВЕННЫЙ ГЛИТЧ (ТЕЛЕПОРТ + ИНВЕРСИЯ + НАРЕЗАННЫЕ КЛОНЫ) */
+      const GHOST_PALETTES = [
+        "invert(1) hue-rotate(115deg) saturate(3.2) contrast(1.8)",
+        "hue-rotate(235deg) saturate(3.6) contrast(2.0) brightness(1.15)",
+        "invert(1) hue-rotate(290deg) saturate(2.8) contrast(1.9)",
+        "hue-rotate(68deg) saturate(3.4) contrast(1.95)"
+      ];
+
+      function triggerDimensionalGlitch(el, strong = false) {
+        if (!el || el.classList.contains("dim-glitch-live")) return;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > window.innerHeight) return;
+
+        const amp = strong ? 1.55 : 1;
+        const rndOff = (max) => `${Math.round((Math.random() - 0.5) * 2 * max * amp)}px`;
+        el.style.setProperty("--tx1", rndOff(11));
+        el.style.setProperty("--ty1", rndOff(4));
+        el.style.setProperty("--tx2", rndOff(13));
+        el.style.setProperty("--ty2", rndOff(5));
+        el.style.setProperty("--tx3", rndOff(9));
+        el.style.setProperty("--ty3", rndOff(4));
+        el.style.setProperty("--tx4", rndOff(8));
+        el.classList.add("dim-glitch-live");
+
+        /* Спавним 2–3 горизонтально нарезанных многоцветных призрака (телепорт-раздвоение) */
+        const ghostCount = strong ? 3 : 2;
+        const ghosts = [];
+        for (let g = 0; g < ghostCount; g++) {
+          const clone = el.cloneNode(true);
+          clone.removeAttribute("id");
+          clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+          clone.classList.remove("dim-glitch-live");
+          clone.classList.add("dim-ghost");
+
+          const bandTop = g === 0 ? 0 : Math.floor(24 + Math.random() * 44);
+          const bandBot = g === 0 ? Math.floor(42 + Math.random() * 24) : Math.floor(Math.random() * 26);
+          const dx = (g % 2 === 0 ? -1 : 1) * Math.round((8 + Math.random() * 14) * amp);
+          const dy = Math.round((Math.random() - 0.5) * 8 * amp);
+
+          clone.style.left = `${r.left}px`;
+          clone.style.top = `${r.top}px`;
+          clone.style.width = `${r.width}px`;
+          clone.style.height = `${r.height}px`;
+          clone.style.clipPath = `inset(${bandTop}% 0 ${bandBot}% 0)`;
+          clone.style.filter = GHOST_PALETTES[Math.floor(Math.random() * GHOST_PALETTES.length)];
+          clone.style.opacity = "0.88";
+          clone.style.transform = `translate3d(${dx}px, ${dy}px, 0) skewX(${(g % 2 === 0 ? -1 : 1) * 8}deg)`;
+          document.body.appendChild(clone);
+          ghosts.push(clone);
+
+          /* Второй резкий телепорт-кадр призрака */
+          setTimeout(() => {
+            const dx2 = -dx * 0.75 + (Math.random() - 0.5) * 10;
+            const dy2 = -dy + (Math.random() - 0.5) * 6;
+            clone.style.transform = `translate3d(${dx2.toFixed(0)}px, ${dy2.toFixed(0)}px, 0) skewX(${(g % 2 === 0 ? 1 : -1) * 7}deg)`;
+            clone.style.filter = GHOST_PALETTES[Math.floor(Math.random() * GHOST_PALETTES.length)];
+          }, 90 + g * 28);
+        }
+
+        setTimeout(() => {
+          el.classList.remove("dim-glitch-live");
+          ghosts.forEach(g => g.remove());
+        }, strong ? 290 : 250);
+      }
+
+      /* Случайный межпространственный сбой по всему интерфейсу, аватарке и фоновым иконкам */
+      function scheduleGlitches() {
+        setTimeout(() => {
+          if (!document.hidden) {
+            const targets = [...document.querySelectorAll(".dim-target, .photo-card, .series-pill, .dim-bg-target.ready")].filter(el => {
+              const r = el.getBoundingClientRect();
+              return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+            });
+            if (targets.length) {
+              const pick = targets[Math.floor(Math.random() * targets.length)];
+              triggerDimensionalGlitch(pick, pick.id === "pfp-trigger");
+              if (Math.random() < 0.32 && targets.length > 1) {
+                const second = targets[Math.floor(Math.random() * targets.length)];
+                setTimeout(() => triggerDimensionalGlitch(second, false), 80);
+              }
+            }
+          }
+          scheduleGlitches();
+        }, 2100 + Math.random() * 2900);
+      }
+      scheduleGlitches();
+
+      /* Краткий многоцветный телепорт при нажатии кнопок */
+      document.addEventListener("click", e => {
+        const btn = e.target.closest("button");
+        if (btn && btn.id !== "pfp-edit-btn") {
+          triggerDimensionalGlitch(btn, false);
+        }
+      });
+
+      /* 6. Аватарка: localStorage -> profile.jpg -> assets/profile.jpg -> глобус */
       const pfpImg = document.getElementById("pfp-img");
       const pfpInput = document.getElementById("input-pfp");
+      const pfpTrigger = document.getElementById("pfp-trigger");
+      const pfpEditBtn = document.getElementById("pfp-edit-btn");
       const FALLBACK_GLOBE = "https://commons.wikimedia.org/wiki/Special:FilePath/A_simple_globe.png?width=180";
+      let avatarLoadedReal = false;
 
       function initAvatar() {
         const saved = localStorage.getItem("loooh42_pfp");
@@ -893,71 +1182,54 @@
         let idx = 0;
         const tryNext = () => {
           if (idx >= candidates.length) return;
-          pfpImg.src = candidates[idx++];
+          const next = candidates[idx++];
+          avatarLoadedReal = next !== FALLBACK_GLOBE;
+          pfpImg.src = next;
         };
         pfpImg.onerror = tryNext;
         tryNext();
       }
       initAvatar();
 
-      document.getElementById("pfp-trigger").addEventListener("click", () => pfpInput.click());
+      pfpTrigger.addEventListener("click", e => {
+        if (e.target === pfpEditBtn) return;
+        if (!avatarLoadedReal) {
+          pfpInput.click();
+        } else {
+          triggerDimensionalGlitch(pfpTrigger, true);
+        }
+      });
+      pfpEditBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        pfpInput.click();
+      });
+
       pfpInput.addEventListener("change", () => {
         const file = pfpInput.files?.[0];
         if (!file) return;
         const url = URL.createObjectURL(file);
         pfpImg.onerror = null;
         pfpImg.src = url;
+        avatarLoadedReal = true;
+        triggerDimensionalGlitch(pfpTrigger, true);
 
-        /* Сохраняем сжатую копию в localStorage, чтобы аватар не пропадал при обновлении */
         const tmp = new Image();
         tmp.onload = () => {
           try {
-            const max = 420;
+            const max = 440;
             const scale = Math.min(1, max / Math.max(tmp.width, tmp.height));
             const cv = document.createElement("canvas");
             cv.width = Math.round(tmp.width * scale);
             cv.height = Math.round(tmp.height * scale);
             cv.getContext("2d").drawImage(tmp, 0, 0, cv.width, cv.height);
-            localStorage.setItem("loooh42_pfp", cv.toDataURL("image/jpeg", 0.86));
+            localStorage.setItem("loooh42_pfp", cv.toDataURL("image/jpeg", 0.88));
           } catch {}
         };
         tmp.src = url;
         pfpInput.value = "";
       });
 
-      /* 4. Деликатный лаг «Через вселенные» (только на кнопках и карточках, не трогает стекло и агентов) */
-      const svSlice = document.getElementById("sv-slice");
-      function pulseLag(el) {
-        if (!el || el.classList.contains("sv-lag-now")) return;
-        el.classList.add("sv-lag-now");
-        setTimeout(() => el.classList.remove("sv-lag-now"), 230);
-      }
-
-      function scheduleLag() {
-        setTimeout(() => {
-          const pool = [...document.querySelectorAll(".sv-btn, .photo-card, .series-pill")].filter(el => {
-            const r = el.getBoundingClientRect();
-            return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
-          });
-          if (pool.length) {
-            pulseLag(pool[Math.floor(Math.random() * pool.length)]);
-          }
-          if (Math.random() < 0.35) {
-            svSlice.style.top = `${12 + Math.random() * 76}%`;
-            svSlice.style.opacity = "0.75";
-            setTimeout(() => { svSlice.style.opacity = "0"; }, 95);
-          }
-          scheduleLag();
-        }, 2600 + Math.random() * 3400);
-      }
-      scheduleLag();
-
-      document.addEventListener("click", e => {
-        const btn = e.target.closest("button");
-        if (btn && Math.random() < 0.45) pulseLag(btn);
-      });
-
-      /* 5. EXIF-галерея и сортировка */
+      /* 7. EXIF-галерея и сортировка */
       let items = [];
       let visibleFlat = [];
       let activeSeries = "ALL";
@@ -1025,7 +1297,7 @@
           groupsList.innerHTML = `
             <div class="empty-glass">
               <span>Нет загруженных кадров</span>
-              <button class="gel-btn green sv-btn" id="btn-empty-pick">Выбрать JPG</button>
+              <button class="gel-btn green dim-target" id="btn-empty-pick">Выбрать JPG</button>
             </div>
           `;
           document.getElementById("btn-empty-pick").addEventListener("click", () => jpgInput.click());
@@ -1079,7 +1351,7 @@
         });
       }
 
-      /* 6. Просмотрщик со свайпами */
+      /* 8. Просмотрщик со свайпами */
       function openLightbox(idx) {
         if (!visibleFlat.length) return;
         lbIdx = (idx + visibleFlat.length) % visibleFlat.length;
@@ -1196,7 +1468,7 @@
     })();
   </script>
 
-  <!-- Стабильные Скрепка и кот на траве (без agent.stop() и без исчезновения) -->
+  <!-- Стабильные Скрепка и кот на траве -->
   <script type="module">
     try {
       const { initAgent } = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/index.mjs");
@@ -1232,7 +1504,6 @@
 
         if (node && node.nodeType === 1) {
           lockSprite(node, host);
-          /* Страховка: если clippyjs попытается перекинуть display:none — возвращаем на место */
           new MutationObserver(() => {
             if (node.style.display === "none" || node.style.visibility === "hidden") {
               lockSprite(node, host);
