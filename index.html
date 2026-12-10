@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>⠀</title>
-  <meta name="theme-color" content="#080a0f" />
+  <meta name="theme-color" content="#0b0d11" />
   <style>
     * {
       box-sizing: border-box;
@@ -16,8 +16,8 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      background: #080a0f;
-      color: #dce0dc;
+      background: #0b0d11;
+      color: #d8dcd8;
       overflow-x: clip;
       font-family: "Courier New", Consolas, monospace;
       scrollbar-width: none;
@@ -38,7 +38,7 @@
       align-items: baseline;
       gap: 10px;
       mix-blend-mode: difference;
-      color: rgba(238, 242, 240, 0.52);
+      color: rgba(238, 242, 240, 0.54);
     }
     #depth-px {
       font-size: 17px;
@@ -51,24 +51,51 @@
       opacity: 0.78;
     }
 
-    #bg-canvas {
+    #backdrop-stage {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100dvh;
       z-index: 1;
       pointer-events: none;
-      image-rendering: pixelated;
+      overflow: hidden;
+      background: #0c0e13;
     }
-
-    #snap-canvas {
-      position: fixed;
+    .bg-photo {
+      position: absolute;
+      inset: -12% -6%;
+      background-size: cover;
+      background-position: center;
+      will-change: transform, opacity;
+    }
+    #bg-concrete {
+      background-image: url("https://images.pexels.com/photos/31635618/pexels-photo-31635618.jpeg?auto=compress&cs=tinysrgb&w=900");
+      filter: grayscale(1) contrast(1.25) brightness(0.28);
+      opacity: 0.85;
+    }
+    #bg-clouds {
+      background-image: url("https://images.pexels.com/photos/12006619/pexels-photo-12006619.jpeg?auto=compress&cs=tinysrgb&w=900");
+      filter: grayscale(0.55) contrast(1.3) brightness(0.32) saturate(0.8);
+      mix-blend-mode: screen;
+      opacity: 0.42;
+    }
+    #bg-crt {
+      background-image: url("https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=900");
+      filter: grayscale(0.75) contrast(1.5) brightness(0.24);
+      mix-blend-mode: lighten;
+      opacity: 0.34;
+    }
+    .bg-dither {
+      position: absolute;
       inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      z-index: 75;
-      pointer-events: none;
-      image-rendering: pixelated;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 6px 6px, 48px 48px;
+      mix-blend-mode: overlay;
+    }
+    .bg-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 84% 76% at 50% 50%, rgba(10, 12, 16, 0.12) 20%, rgba(4, 5, 8, 0.72) 100%);
     }
 
     .scanlines {
@@ -88,26 +115,25 @@
       inset: 0;
       z-index: 88;
       pointer-events: none;
-      opacity: 0.05;
+      opacity: 0.055;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     #world {
       position: relative;
       width: 100%;
-      height: 1320dvh;
+      height: 1480dvh;
       overflow: hidden;
       z-index: 10;
       touch-action: pan-y;
     }
 
-    .bg-glitch-patch {
+    .bg-drift-strip {
       position: absolute;
       z-index: 4;
       pointer-events: none;
       overflow: hidden;
-      opacity: 0;
-      transition: opacity 0.45s ease;
+      opacity: 0.34;
       mix-blend-mode: screen;
       will-change: transform;
       mask-size: 100% 100%;
@@ -115,15 +141,12 @@
       mask-repeat: no-repeat;
       -webkit-mask-repeat: no-repeat;
     }
-    .bg-glitch-patch.loaded {
-      opacity: 0.44;
-    }
-    .bg-glitch-patch img {
+    .bg-drift-strip img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      filter: contrast(1.35) saturate(1.35);
+      filter: contrast(1.45) saturate(1.25);
     }
 
     .bg-ticker {
@@ -131,9 +154,9 @@
       z-index: 5;
       pointer-events: none;
       font-size: 9px;
-      line-height: 1.3;
+      line-height: 1.32;
       letter-spacing: 0.16em;
-      color: rgba(196, 214, 232, 0.24);
+      color: rgba(212, 224, 238, 0.28);
       white-space: pre;
       user-select: none;
       will-change: transform;
@@ -146,7 +169,7 @@
       user-select: none;
     }
     .card.plane-back {
-      z-index: 12;
+      z-index: 11;
       pointer-events: none;
     }
     .card.plane-front {
@@ -163,20 +186,16 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.28s ease;
+      opacity: 0.86;
       background-size: cover;
       background-position: center;
-      filter: contrast(1.4) saturate(1.5);
+      filter: contrast(1.45) saturate(1.6);
       mask-size: 100% 100%;
       -webkit-mask-size: 100% 100%;
       mask-repeat: no-repeat;
       -webkit-mask-repeat: no-repeat;
     }
-    .card.loaded .glitch-underlay {
-      opacity: 0.85;
-    }
-    .card.plane-back.loaded .glitch-underlay {
+    .card.plane-back .glitch-underlay {
       opacity: 0.38;
     }
 
@@ -184,8 +203,8 @@
       position: absolute;
       inset: 0;
       overflow: hidden;
-      background: #0d1017;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.62);
+      background: #101319;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
       will-change: filter, opacity;
     }
     .card.plane-back .card-frame {
@@ -201,6 +220,16 @@
       -webkit-mask-repeat: no-repeat;
     }
 
+    .card.erode-1 .card-frame {
+      filter: url(#erode-soft);
+    }
+    .card.erode-2 .card-frame {
+      filter: url(#erode-mid);
+    }
+    .card.erode-3 .card-frame {
+      filter: url(#erode-hard);
+    }
+
     .sv-layer {
       position: absolute;
       inset: 0;
@@ -211,30 +240,28 @@
     }
     .sv-base {
       opacity: 0;
-      transition: opacity 0.34s ease-out;
+      transition: opacity 0.28s ease-out;
     }
     .card.loaded .sv-base {
       opacity: 1;
     }
 
-    .card-video, .card-canvas {
+    .card-video {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       opacity: 0;
-      transition: opacity 0.3s ease-out;
+      transition: opacity 0.28s ease-out;
       pointer-events: none;
     }
-    .card.loaded .card-video,
-    .card.loaded .card-canvas {
+    .card.loaded .card-video {
       opacity: 1;
     }
 
-    .card.rev-active .card-video,
-    .card.rev-active .card-canvas {
-      filter: contrast(1.45) saturate(1.5) hue-rotate(-24deg);
+    .card.rev-active .card-video {
+      filter: contrast(1.48) saturate(1.55) hue-rotate(-22deg);
     }
     .card.rev-active .sv-c {
       display: block;
@@ -256,27 +283,32 @@
       filter: url(#yuv-tear);
     }
 
+    .card.cctv-step .sv-base {
+      transform: translate3d(var(--st-x, 0px), var(--st-y, 0px), 0) scale(1.07);
+      filter: contrast(1.38) saturate(0.72) brightness(0.84);
+    }
+
     .card.eye-blink .card-frame {
-      filter: brightness(0.18) contrast(2.2);
+      filter: brightness(0.16) contrast(2.2);
     }
 
     .grade-back .sv-base {
-      filter: saturate(0.35) contrast(1.16) brightness(0.50);
+      filter: saturate(0.36) contrast(1.18) brightness(0.48);
     }
     .grade-back-blue .sv-base {
       filter: grayscale(0.65) sepia(0.55) hue-rotate(196deg) saturate(2.1) contrast(1.18) brightness(0.44);
     }
-    .grade-front .sv-base, .grade-front .card-video, .grade-front .card-canvas {
-      filter: contrast(1.16) saturate(0.95) brightness(0.88);
+    .grade-front .sv-base, .grade-front .card-video {
+      filter: contrast(1.14) saturate(0.95) brightness(0.90);
     }
-    .grade-vivid .sv-base, .grade-vivid .card-video, .grade-vivid .card-canvas {
-      filter: contrast(1.22) saturate(1.18) brightness(0.86);
+    .grade-vivid .sv-base, .grade-vivid .card-video {
+      filter: contrast(1.2) saturate(1.18) brightness(0.88);
     }
-    .grade-mono .sv-base, .grade-mono .card-video, .grade-mono .card-canvas {
-      filter: grayscale(0.78) contrast(1.32) brightness(0.82);
+    .grade-mono .sv-base, .grade-mono .card-video {
+      filter: grayscale(0.76) contrast(1.32) brightness(0.84);
     }
     .grade-eye .sv-base, .grade-eye .card-video {
-      filter: grayscale(0.32) contrast(1.28) brightness(0.84) saturate(0.88);
+      filter: grayscale(0.3) contrast(1.28) brightness(0.84) saturate(0.88);
     }
 
     .sv-c, .sv-m, .sv-slice, .sv-dots, .sv-asset-flash {
@@ -325,8 +357,7 @@
       animation: svAssetFlash 0.36s steps(1) forwards;
     }
     .card.sv-active .sv-base,
-    .card.sv-active .card-video,
-    .card.sv-active .card-canvas {
+    .card.sv-active .card-video {
       animation: svBase 0.36s steps(1) forwards;
     }
 
@@ -381,7 +412,7 @@
       will-change: transform, opacity;
     }
     .os-artifact.deep {
-      z-index: 11;
+      z-index: 12;
       opacity: 0.44;
       pointer-events: none;
     }
@@ -409,7 +440,7 @@
       padding: 3px 7px;
       font-size: 9px;
       letter-spacing: 0.14em;
-      color: rgba(240, 246, 255, 0.76);
+      color: rgba(240, 246, 255, 0.78);
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(6px);
@@ -421,7 +452,7 @@
       position: absolute;
       z-index: 29;
       pointer-events: none;
-      border: 1px solid rgba(255, 24, 48, 0.42);
+      border: 1px solid rgba(255, 24, 48, 0.44);
       will-change: transform, opacity;
     }
     .wire-trace::before {
@@ -431,7 +462,7 @@
       left: -20vw;
       right: -20vw;
       height: 1px;
-      background: rgba(255, 24, 48, 0.13);
+      background: rgba(255, 24, 48, 0.14);
     }
 
     .clippy-slot {
@@ -444,7 +475,7 @@
       will-change: transform, opacity;
     }
     .clippy-slot.deep {
-      z-index: 11;
+      z-index: 12;
       opacity: 0.38;
       filter: grayscale(0.72) brightness(0.58);
     }
@@ -465,15 +496,15 @@
 
     #bottom-arc {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 36dvh;
-      z-index: 80;
+      left: -4vw;
+      right: -4vw;
+      bottom: -2dvh;
+      height: 26dvh;
+      z-index: 82;
       pointer-events: none;
       overflow: hidden;
       opacity: 0;
-      transform: translate3d(0, 38dvh, 0);
+      transform: translate3d(0, 28dvh, 0);
       will-change: transform, opacity;
       mask-size: 100% 100%;
       -webkit-mask-size: 100% 100%;
@@ -481,35 +512,35 @@
       -webkit-mask-repeat: no-repeat;
     }
 
-    .arc-tile {
-      position: absolute;
-      overflow: hidden;
-      will-change: transform;
-    }
-    .arc-tile img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      filter: contrast(1.42) saturate(1.45);
-    }
-    .arc-tile.b-screen {
-      mix-blend-mode: screen;
-    }
-    .arc-tile.b-hard {
-      mix-blend-mode: hard-light;
-    }
-    .arc-tile.b-diff {
-      mix-blend-mode: difference;
-    }
-    #arc-rim-canvas {
+    .arc-layer {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      background-size: cover;
+      background-position: center;
+      will-change: transform, filter;
+    }
+    #arc-base {
+      filter: contrast(1.48) saturate(1.55) url(#arc-fracture);
+    }
+    #arc-chroma-a {
+      mix-blend-mode: screen;
+      opacity: 0.72;
+      filter: hue-rotate(115deg) contrast(1.7) saturate(1.8);
+    }
+    #arc-chroma-b {
+      mix-blend-mode: hard-light;
+      opacity: 0.64;
+      filter: hue-rotate(-130deg) contrast(1.85) saturate(1.9) url(#yuv-tear);
+    }
+    .arc-bars {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.25) 0 2px,
+        transparent 2px 4px
+      );
       pointer-events: none;
-      image-rendering: pixelated;
-      z-index: 20;
     }
   </style>
 </head>
@@ -521,6 +552,22 @@
         <feTurbulence type="fractalNoise" baseFrequency="0.002 0.42" numOctaves="1" seed="11" result="noise"/>
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="24" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
+      <filter id="erode-soft" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.06 0.14" numOctaves="2" seed="3" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="erode-mid" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09 0.22" numOctaves="2" seed="9" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="erode-hard" x="-18%" y="-18%" width="136%" height="136%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.14 0.34" numOctaves="3" seed="17" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="44" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="arc-fracture" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025 0.26" numOctaves="2" seed="5" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="28" xChannelSelector="R" yChannelSelector="B"/>
+      </filter>
     </defs>
   </svg>
 
@@ -530,10 +577,23 @@
     <span id="touch-xy">X:000 Y:000</span>
   </div>
 
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div id="backdrop-stage" aria-hidden="true">
+    <div class="bg-photo" id="bg-concrete"></div>
+    <div class="bg-photo" id="bg-clouds"></div>
+    <div class="bg-photo" id="bg-crt"></div>
+    <div class="bg-dither"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
   <main id="world"></main>
-  <canvas id="snap-canvas" aria-hidden="true"></canvas>
-  <div id="bottom-arc" aria-hidden="true"><canvas id="arc-rim-canvas"></canvas></div>
+
+  <div id="bottom-arc" aria-hidden="true">
+    <div class="arc-layer" id="arc-base"></div>
+    <div class="arc-layer" id="arc-chroma-a"></div>
+    <div class="arc-layer" id="arc-chroma-b"></div>
+    <div class="arc-bars"></div>
+  </div>
+
   <div class="scanlines" aria-hidden="true"></div>
   <div class="film-grain" aria-hidden="true"></div>
 
@@ -566,88 +626,90 @@
       } catch {}
 
       const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const pxUrl = (id, w = 640) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+
       const world = document.getElementById("world");
       const depthPx = document.getElementById("depth-px");
       const depthPct = document.getElementById("depth-pct");
       const touchXY = document.getElementById("touch-xy");
-
-      const bgCanvas = document.getElementById("bg-canvas");
-      const bgCtx = bgCanvas.getContext("2d", { alpha: false });
-      const snapCanvas = document.getElementById("snap-canvas");
-      const snapCtx = snapCanvas.getContext("2d");
+      const bgConcrete = document.getElementById("bg-concrete");
+      const bgClouds = document.getElementById("bg-clouds");
+      const bgCrt = document.getElementById("bg-crt");
       const bottomArc = document.getElementById("bottom-arc");
-      const arcRimCanvas = document.getElementById("arc-rim-canvas");
-      const arcRimCtx = arcRimCanvas.getContext("2d");
+      const arcBase = document.getElementById("arc-base");
+      const arcChromaA = document.getElementById("arc-chroma-a");
+      const arcChromaB = document.getElementById("arc-chroma-b");
 
-      const PHOTO_SEARCHES = {
-        brutalist:  "filetype:bitmap brutalist concrete building",
-        plattenbau: "filetype:bitmap plattenbau apartment facade",
-        pylons:     "filetype:bitmap electricity pylon sky",
-        wires:      "filetype:bitmap power lines overcast sky",
-        shibuya:    "filetype:bitmap shibuya crossing pedestrians",
-        subway:     "filetype:bitmap subway station platform",
-        escalator:  "filetype:bitmap metro escalator tunnel",
-        parking:    "filetype:bitmap concrete parking garage",
-        fog_road:   "filetype:bitmap foggy empty highway road",
-        clouds:     "filetype:bitmap cumulus clouds blue sky",
-        crt:        "filetype:bitmap vintage crt monitor",
-        overpass:   "filetype:bitmap concrete highway overpass"
+      const CURATED = {
+        brutalist: [
+          pxUrl(35437519), pxUrl(31635618), pxUrl(3188582), pxUrl(29345517),
+          pxUrl(16291606), pxUrl(7708419), pxUrl(35327758), pxUrl(16662690),
+          pxUrl(14237015), pxUrl(19291544), pxUrl(5195661), pxUrl(117335), pxUrl(11860020)
+        ],
+        pylons: [
+          pxUrl(34532812), pxUrl(16673059), pxUrl(27247228), pxUrl(10890744)
+        ],
+        liminal: [
+          pxUrl(29579676), pxUrl(16452322), pxUrl(22638364), pxUrl(36259605),
+          pxUrl(10500255), pxUrl(5158169), pxUrl(3370661), pxUrl(10150714),
+          pxUrl(34180084), pxUrl(17375886)
+        ],
+        sky: [
+          pxUrl(35548929), pxUrl(34672351), pxUrl(12006619), pxUrl(38359477), pxUrl(8824761)
+        ],
+        walkers: [
+          pxUrl(36599970), pxUrl(30171559), pxUrl(17950520), pxUrl(33681376),
+          pxUrl(15202448), pxUrl(41475449), pxUrl(26612511), pxUrl(939661)
+        ],
+        crt: [
+          pxUrl(37148217), pxUrl(9140590), pxUrl(6968874), pxUrl(6968875),
+          pxUrl(15573679), pxUrl(9623022), pxUrl(35753334), pxUrl(18867525)
+        ],
+        eyes: [
+          pxUrl(3732993), pxUrl(28295067), pxUrl(38227440)
+        ]
       };
 
-      const GLITCH_SOURCES = [
-        { type: "cat", q: "Category:Glitch_art" },
-        { type: "cat", q: "Category:Databending" },
-        { type: "cat", q: "Category:Pixel_sorting" },
-        { type: "search", q: "filetype:bitmap databending glitch" },
-        { type: "search", q: "filetype:bitmap pixel sorting glitch" }
+      const GLITCH_ASSETS = [
+        pxUrl(6968874), pxUrl(6968875), pxUrl(9623022), pxUrl(15573679),
+        pxUrl(35753334), pxUrl(18867525)
       ];
 
-      const WALK_VIDEO_QUERIES = [
-        "filetype:video shibuya crossing",
-        "filetype:video tokyo pedestrians walking",
-        "filetype:video subway escalator",
-        "filetype:video london street walking"
+      const CAT_ORDER = ["brutalist", "pylons", "liminal", "sky", "walkers", "crt"];
+      const ALL_CURATED = [
+        ...CURATED.brutalist,
+        ...CURATED.pylons,
+        ...CURATED.liminal,
+        ...CURATED.sky,
+        ...CURATED.walkers,
+        ...CURATED.crt
       ];
-
-      const WALK_GIF_QUERIES = [
-        "filetype:bitmap shibuya gif",
-        "filetype:bitmap escalator gif",
-        "filetype:bitmap subway train gif"
-      ];
-
-      const EYE_VIDEO_QUERIES = [
-        "filetype:video human eye blink",
-        "filetype:video eye movement closeup"
-      ];
-
-      const EYE_PHOTO_QUERIES = [
-        "filetype:bitmap human eye iris macro",
-        "filetype:bitmap close up human eye"
-      ];
-
-      const EXCLUDE = /diagram|chart|map|logo|flag|coat|icon|drawing|sketch|painting|illustration|stamp|coin|book|page|poster|svg|museum|exhibit|statue|monument|temple|church|castle|ruin|flower|bird|insect|butterfly|cat|dog|cow|horse|sheep|elephant|monkey|tiger|animal|zoo|safari|food|cake|wedding|signpost|plaque|fantasy|ai_generated|midjourney|render|cgi|fractal|moon|eclipse|planet|galaxy|nebula|anime|manga|cartoon|comic|cosplay|blood|gore|horror|zombie|skeleton|skull|devil|demon|vampire|halloween|balloon|nude|naked|muybridge|locomotion|erotic|topless|nsfw|india|mumbai|delhi|kolkata|chennai|bengaluru|bangalore|hyderabad|varanasi|jaipur|kerala|punjab|gujarat|maharashtra|tamil|dhaka|bangladesh|pakistan|karachi|lahore|nepal|kathmandu|sri_lanka|africa|lagos|cairo|festival|parade|protest|beach|swim|bikini|child|children|baby|toddler|infant|portrait|selfie|table|spreadsheet|document|letter|text|van_gogh|balaclava/i;
-
-      const GLITCH_EXCLUDE = /diagram|chart|graph|table|spreadsheet|book|page|document|letter|pdf|text|map|van_gogh|painting|portrait|face|balaclava|nude|naked|logo|flag|icon|svg|meme/i;
-
-      const EYE_EXCLUDE = /diagram|anatomy|medical|surgery|infection|disease|cataract|conjunctiv|blood|red_eye|animal|cat|dog|owl|bird|spider|insect|frog|fish|horse|cow|elephant|doll|statue|painting|drawing|sketch|makeup|mascara|cartoon|anime|svg|nude|naked/i;
-
-      const CATS = Object.keys(PHOTO_SEARCHES);
-      const pools = {};
-      const allPhotos = [];
-      const glitchAssets = [];
-      const walkVideos = [];
-      const walkGifs = [];
-      const eyeVideos = [];
-      const eyePhotos = [];
-      const seenUrls = new Set();
-      CATS.forEach(c => { pools[c] = []; });
 
       function shuffle(arr) {
-        for (let i = arr.length - 1; i > 0; i--) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
+          [copy[i], copy[j]] = [copy[j], copy[i]];
         }
-        return arr;
+        return copy;
+      }
+
+      const queues = {};
+      CAT_ORDER.forEach(c => { queues[c] = shuffle(CURATED[c]); });
+      queues.eyes = shuffle(CURATED.eyes);
+      const cursors = {};
+      [...CAT_ORDER, "eyes"].forEach(c => { cursors[c] = 0; });
+
+      function nextFromCat(cat) {
+        const q = queues[cat] || ALL_CURATED;
+        const idx = cursors[cat] || 0;
+        const url = q[idx % q.length];
+        cursors[cat] = idx + 1;
+        return url;
+      }
+
+      function pickRandomGlitch() {
+        return GLITCH_ASSETS[Math.floor(Math.random() * GLITCH_ASSETS.length)];
       }
 
       function makeFinePixelMask(side, seed, expand = 0) {
@@ -677,14 +739,12 @@
               else edge = Math.max(y / (rows - 1), x / (cols - 1)) * 0.96;
 
               const adjusted = edge + streak;
-              if (adjusted <= threshold) {
-                keep = true;
-              } else {
+              if (adjusted <= threshold) keep = true;
+              else {
                 const dropProb = Math.pow(clamp((adjusted - threshold) / (1 - threshold + 0.08), 0, 1), 1.2);
                 keep = rnd() > dropProb;
               }
             }
-
             if (keep && runStart === -1) runStart = x;
             else if (!keep && runStart !== -1) {
               rects += `<rect x="${runStart}" y="${y}" width="${x - runStart}" height="1" fill="#fff"/>`;
@@ -692,15 +752,14 @@
             }
           }
         }
-
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols} ${rows}" preserveAspectRatio="none" shape-rendering="crispEdges">${rects}</svg>`;
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
       }
 
-      function makeSnapErosionMask(amount, seed) {
-        const cols = 44;
-        const rows = 56;
-        let s = seed * 277 + 19;
+      function makeDisintegrateMask(amount, seed) {
+        const cols = 52;
+        const rows = 68;
+        let s = seed * 293 + 17;
         const rnd = () => {
           s = (s * 1664525 + 1013904223) % 4294967296;
           return s / 4294967296;
@@ -708,14 +767,16 @@
 
         let rects = "";
         for (let y = 0; y < rows; y++) {
+          const rowBurst = rnd() < 0.16 ? 0.14 : 0;
           let runStart = -1;
           for (let x = 0; x <= cols; x++) {
             let keep = false;
             if (x < cols) {
-              const diag = (x / cols) * 0.55 + (1 - y / rows) * 0.45;
-              const noise = rnd();
-              const thresh = amount * 1.35 - (1 - diag) * 0.42;
-              keep = noise > thresh;
+              const cx = Math.abs((x / cols) * 2 - 1);
+              const cy = Math.abs((y / rows) * 2 - 1);
+              const edgeBias = Math.max(cx, cy) * 0.42;
+              const thresh = amount * 1.25 - (0.42 - edgeBias) + rowBurst;
+              keep = rnd() > thresh;
             }
             if (keep && runStart === -1) runStart = x;
             else if (!keep && runStart !== -1) {
@@ -728,17 +789,16 @@
         return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
       }
 
-      const SNAP_MASK_LEVELS = [
-        makeSnapErosionMask(0.24, 11),
-        makeSnapErosionMask(0.46, 23),
-        makeSnapErosionMask(0.68, 37),
-        makeSnapErosionMask(0.86, 53)
+      const DISINTEGRATE_MASKS = [
+        makeDisintegrateMask(0.26, 7),
+        makeDisintegrateMask(0.50, 19),
+        makeDisintegrateMask(0.74, 31)
       ];
 
       function makeBottomArcMask() {
-        const cols = 80;
+        const cols = 96;
         const rows = 44;
-        let s = 9187;
+        let s = 4159;
         const rnd = () => {
           s = (s * 1664525 + 1013904223) % 4294967296;
           return s / 4294967296;
@@ -751,16 +811,16 @@
             let keep = false;
             if (x < cols) {
               const nx = (x / (cols - 1)) * 2 - 1;
-              const arcTop = 0.62 - Math.pow(Math.abs(nx), 1.85) * 0.52;
-              const wave = Math.sin(x * 0.55) * 0.045 + Math.cos(x * 1.3) * 0.025;
-              const boundary = arcTop + wave;
+              const curve = 0.64 - Math.pow(Math.abs(nx), 1.9) * 0.56;
+              const jag = Math.sin(x * 0.7) * 0.045 + Math.cos(x * 1.8) * 0.025;
+              const border = curve + jag;
               const ny = y / (rows - 1);
 
-              if (ny >= boundary + 0.14) {
+              if (ny >= border + 0.14) {
                 keep = true;
-              } else if (ny >= boundary - 0.18) {
-                const t = clamp((ny - (boundary - 0.18)) / 0.32, 0, 1);
-                keep = rnd() < Math.pow(t, 1.45);
+              } else if (ny >= border - 0.16) {
+                const t = clamp((ny - (border - 0.16)) / 0.30, 0, 1);
+                keep = rnd() < Math.pow(t, 1.5);
               }
             }
             if (keep && runStart === -1) runStart = x;
@@ -823,24 +883,21 @@
         </svg>`;
       }
 
-      const bgPatches = [];
-      const cards = [];
+      const bgStrips = [];
+      const allCards = [];
       const uncannyCards = [];
       const eyeCards = [];
-      const allCards = [];
       const movers = [];
       const reverbVideos = [];
-      const pingPongGifs = [];
-      const arcTiles = [];
 
       const FRONT_GRADES = ["grade-front", "grade-vivid", "grade-mono", "grade-front"];
       const BACK_GRADES = ["grade-back", "grade-back-blue"];
-      const TILTS = [-2.2, 1.8, -0.7, 2.3, -1.5, 0.9, -2.5, 1.4, 0, -1.6];
+      const TILTS = [-2.2, 1.7, -0.6, 2.3, -1.4, 0.8, -2.4, 1.3, 0, -1.6];
 
-      const EYE_BEATS = new Set([4, 11, 18, 25]);
-      const UNCANNY_BEATS = new Set([2, 6, 9, 13, 16, 20, 23, 27]);
+      const EYE_BEATS = new Set([4, 12, 20, 28]);
+      const UNCANNY_BEATS = new Set([2, 6, 10, 14, 18, 22, 26, 30]);
 
-      function createCardElement(cfg) {
+      function createCard(cfg) {
         const el = document.createElement("div");
         el.className = `card plane-${cfg.plane} ${cfg.grade}${cfg.hasDecay ? " has-decay" : ""}`;
         el.style.top = `${cfg.top}dvh`;
@@ -855,6 +912,7 @@
           const backMask = makeFinePixelMask(cfg.decaySide, cfg.seed, 0.14);
           underEl.style.maskImage = backMask;
           underEl.style.webkitMaskImage = backMask;
+          underEl.style.backgroundImage = `url("${pickRandomGlitch()}")`;
           const shiftX = cfg.decaySide === "left" ? -5 : 5;
           underEl.style.transform = `translate3d(${shiftX}px, 2px, 0)`;
           el.appendChild(underEl);
@@ -871,6 +929,20 @@
         frame.innerHTML = `<div class="sv-layer sv-base"></div><div class="sv-layer sv-c"></div><div class="sv-layer sv-m"></div><div class="sv-layer sv-slice"></div><div class="sv-dots"></div><div class="sv-asset-flash"></div>`;
         el.appendChild(frame);
 
+        const initialUrl = nextFromCat(cfg.cat);
+        el.style.setProperty("--img", `url("${initialUrl}")`);
+        el.style.setProperty("--g-img", `url("${pickRandomGlitch()}")`);
+
+        const pre = new Image();
+        pre.decoding = "async";
+        pre.onload = () => el.classList.add("loaded");
+        pre.onerror = () => {
+          const fb = ALL_CURATED[cfg.seed % ALL_CURATED.length];
+          el.style.setProperty("--img", `url("${fb}")`);
+          el.classList.add("loaded");
+        };
+        pre.src = initialUrl;
+
         const obj = {
           el,
           frame,
@@ -878,11 +950,11 @@
           baseMask,
           cat: cfg.cat,
           plane: cfg.plane,
-          src: "",
-          filled: false,
+          src: initialUrl,
           glitching: false,
-          snapStage: -1,
-          topDvh: cfg.top
+          erodeStage: -1,
+          topDvh: cfg.top,
+          hasVideo: false
         };
 
         if (cfg.plane !== "back") {
@@ -894,90 +966,56 @@
           speed: cfg.speed,
           recoil: cfg.recoil,
           tilt: cfg.tilt,
-          baseY: 0,
-          card: obj
+          baseY: 0
         });
 
         allCards.push(obj);
         return obj;
       }
 
-      function buildBottomArc() {
-        const mask = makeBottomArcMask();
-        bottomArc.style.maskImage = mask;
-        bottomArc.style.webkitMaskImage = mask;
-
-        const blends = ["", "b-hard", "b-screen", "b-diff"];
-        const layout = [
-          { left: -6, top: 0,  w: 38, h: 105 },
-          { left: 26, top: 24, w: 36, h: 80 },
-          { left: 56, top: 18, w: 36, h: 86 },
-          { left: 74, top: 0,  w: 34, h: 105 },
-          { left: 10, top: 30, w: 42, h: 74 },
-          { left: 48, top: 34, w: 46, h: 70 }
-        ];
-
-        layout.forEach((t, i) => {
-          const tile = document.createElement("div");
-          const b = blends[i % blends.length];
-          tile.className = `arc-tile${b ? " " + b : ""}`;
-          tile.style.left = `${t.left}%`;
-          tile.style.top = `${t.top}%`;
-          tile.style.width = `${t.w}%`;
-          tile.style.height = `${t.h}%`;
-          tile.style.zIndex = String(2 + i);
-          const img = document.createElement("img");
-          img.alt = "";
-          img.decoding = "async";
-          tile.appendChild(img);
-          bottomArc.insertBefore(tile, arcRimCanvas);
-          arcTiles.push({ el: tile, img });
-        });
-      }
-
       function buildWorld() {
         const frag = document.createDocumentFragment();
 
-        for (let g = 0; g < 12; g++) {
-          const patch = document.createElement("div");
-          patch.className = "bg-glitch-patch";
+        for (let g = 0; g < 14; g++) {
+          const strip = document.createElement("div");
+          strip.className = "bg-drift-strip";
           const isLeft = g % 2 === 0;
-          patch.style.top = `${22 + g * 102}dvh`;
-          patch.style.left = isLeft ? `${-4 + (g % 3) * 8}vw` : `${50 + (g % 3) * 7}vw`;
-          patch.style.width = `${42 + (g % 3) * 8}vw`;
-          patch.style.height = `${18 + (g % 3) * 5}dvh`;
+          strip.style.top = `${18 + g * 102}dvh`;
+          strip.style.left = isLeft ? `${-6 + (g % 3) * 8}vw` : `${48 + (g % 3) * 7}vw`;
+          strip.style.width = `${46 + (g % 3) * 8}vw`;
+          strip.style.height = `${16 + (g % 3) * 5}dvh`;
           const m = makeFinePixelMask(isLeft ? "right" : "left", 500 + g, 0.06);
-          patch.style.maskImage = m;
-          patch.style.webkitMaskImage = m;
+          strip.style.maskImage = m;
+          strip.style.webkitMaskImage = m;
           const img = document.createElement("img");
           img.alt = "";
           img.decoding = "async";
-          img.addEventListener("load", () => patch.classList.add("loaded"));
-          patch.appendChild(img);
-          bgPatches.push({ el: patch, img, filled: false });
-          movers.push({ el: patch, speed: -0.22, recoil: 0.35, tilt: (g % 2 ? -1.8 : 1.8), baseY: 0 });
-          frag.appendChild(patch);
+          img.src = GLITCH_ASSETS[g % GLITCH_ASSETS.length];
+          strip.appendChild(img);
+          bgStrips.push({ el: strip, img });
+          movers.push({ el: strip, speed: -0.2, recoil: 0.35, tilt: (g % 2 ? -1.6 : 1.6), baseY: 0 });
+          frag.appendChild(strip);
         }
 
         const tickerTexts = [
-          "0x0042 :: DECAY_FIELD\n░░▓▓▒▒ DRIFT_ACTIVE",
+          "0x0042 :: ARCHIVE_NODE\n░░▓▓▒▒ DRIFT_ACTIVE",
           "REWIND_PASS // -1.0x\nSYNC_LOSS :: 014",
           "SECTOR_ERODE :: 0x7E\nPIXEL_DISPERSION",
           "CARRIER_WEAK [ 042% ]\nPACKET_DROP :: ▒▒▓▓"
         ];
-        for (let t = 0; t < 16; t++) {
+        for (let t = 0; t < 18; t++) {
           const tk = document.createElement("div");
           tk.className = "bg-ticker";
-          tk.style.top = `${28 + t * 76}dvh`;
+          tk.style.top = `${26 + t * 78}dvh`;
           tk.style.left = t % 2 === 0 ? `${8 + (t % 3) * 14}vw` : `${56 - (t % 3) * 10}vw`;
           tk.textContent = tickerTexts[t % tickerTexts.length];
-          movers.push({ el: tk, speed: -0.18, recoil: 0.3, tilt: 0, baseY: 0 });
+          movers.push({ el: tk, speed: -0.16, recoil: 0.3, tilt: 0, baseY: 0 });
           frag.appendChild(tk);
         }
 
-        const beats = 29;
+        const beats = 32;
         for (let b = 0; b < beats; b++) {
-          const baseTop = 6 + b * 41.5;
+          const baseTop = 6 + b * 43.2;
           const isLeft = b % 2 === 0;
           const isEye = EYE_BEATS.has(b);
           const isUncanny = UNCANNY_BEATS.has(b);
@@ -985,36 +1023,36 @@
 
           const frontPlane = isEye ? "eye" : (isUncanny ? "uncanny" : "front");
           const frontGrade = isEye ? "grade-eye" : FRONT_GRADES[b % FRONT_GRADES.length];
+          const cat = isEye ? "eyes" : (isUncanny ? "walkers" : CAT_ORDER[b % CAT_ORDER.length]);
 
-          const frontObj = createCardElement({
+          const frontObj = createCard({
             plane: frontPlane,
             top: baseTop,
             left: isLeft ? (-5 + (b % 3) * 3) : (52 + (b % 3) * 3),
-            w: isEye ? (46 + (b % 2) * 4) : (47 + (b % 3) * 3),
+            w: isEye ? (45 + (b % 2) * 4) : (46 + (b % 3) * 3),
             h: isEye ? (15 + (b % 2) * 2.5) : (23 + (b % 3) * 3),
-            cat: isUncanny ? "shibuya" : CATS[b % CATS.length],
+            cat,
             grade: frontGrade,
             hasDecay,
             decaySide: isLeft ? "right" : (b % 4 === 1 ? "bottom" : "left"),
             seed: b + 23,
-            speed: isLeft ? 0.075 : -0.075,
-            recoil: 0.95,
+            speed: isLeft ? 0.07 : -0.07,
+            recoil: 0.9,
             tilt: TILTS[b % TILTS.length]
           });
 
           if (isEye) eyeCards.push(frontObj);
           else if (isUncanny) uncannyCards.push(frontObj);
-          else cards.push(frontObj);
           frag.appendChild(frontObj.el);
 
           if (b % 2 === 0) {
-            const backObj = createCardElement({
+            const backObj = createCard({
               plane: "back",
               top: baseTop + 21,
               left: 33 + (b % 4) * 3,
               w: 31 + (b % 3) * 3,
               h: 16 + (b % 2) * 3,
-              cat: CATS[(b + 5) % CATS.length],
+              cat: CAT_ORDER[(b + 3) % CAT_ORDER.length],
               grade: BACK_GRADES[(b / 2) % BACK_GRADES.length],
               hasDecay: b % 4 === 0,
               decaySide: "bottom",
@@ -1023,20 +1061,19 @@
               recoil: 0.35,
               tilt: (b % 4 === 0 ? -1.4 : 1.4)
             });
-            cards.push(backObj);
             frag.appendChild(backObj.el);
           }
         }
 
         const artifacts = [
-          { top: 52,   left: 6,  kind: "folder",    label: "SYS32",   deep: false },
-          { top: 184,  left: 78, kind: "pc",        label: "MY_PC",   deep: false },
-          { top: 326,  left: 42, kind: "folder",    label: "CACHE",   deep: true },
-          { top: 468,  left: 5,  kind: "bin",       label: "TRASH",   deep: false },
-          { top: 614,  left: 77, kind: "net",       label: "NET_98",  deep: false },
-          { top: 758,  left: 40, kind: "hourglass", label: "WAIT",    deep: true },
-          { top: 896,  left: 7,  kind: "folder",    label: "DUMP_42", deep: false },
-          { top: 1034, left: 76, kind: "pc",        label: "NODE_09", deep: false }
+          { top: 54,   left: 6,  kind: "folder",    label: "SYS32",   deep: false },
+          { top: 196,  left: 78, kind: "pc",        label: "MY_PC",   deep: false },
+          { top: 348,  left: 42, kind: "folder",    label: "CACHE",   deep: true },
+          { top: 502,  left: 5,  kind: "bin",       label: "TRASH",   deep: false },
+          { top: 656,  left: 77, kind: "net",       label: "NET_98",  deep: false },
+          { top: 812,  left: 40, kind: "hourglass", label: "WAIT",    deep: true },
+          { top: 964,  left: 7,  kind: "folder",    label: "DUMP_42", deep: false },
+          { top: 1120, left: 76, kind: "pc",        label: "NODE_09", deep: false }
         ];
         artifacts.forEach((a, idx) => {
           const el = document.createElement("div");
@@ -1061,10 +1098,10 @@
         });
 
         const glassTags = [
-          { top: 118,  left: 64, text: "REV // -1.0x" },
-          { top: 412,  left: 8,  text: "DRIFT_04" },
-          { top: 718,  left: 62, text: "ERODE_65%" },
-          { top: 984,  left: 10, text: "SIG_LOSS" }
+          { top: 126,  left: 64, text: "REV // -1.0x" },
+          { top: 438,  left: 8,  text: "DRIFT_04" },
+          { top: 764,  left: 62, text: "DECAY_ZONE" },
+          { top: 1084, left: 10, text: "SIG_LOSS" }
         ];
         glassTags.forEach((g, idx) => {
           const el = document.createElement("div");
@@ -1077,10 +1114,10 @@
         });
 
         const traces = [
-          { top: 38,  left: 8,  w: 34, h: 12 },
-          { top: 364, left: 56, w: 36, h: 13 },
-          { top: 682, left: 8,  w: 34, h: 12 },
-          { top: 944, left: 54, w: 36, h: 12 }
+          { top: 40,   left: 8,  w: 34, h: 12 },
+          { top: 384,  left: 56, w: 36, h: 13 },
+          { top: 728,  left: 8,  w: 34, h: 12 },
+          { top: 1044, left: 54, w: 36, h: 12 }
         ];
         traces.forEach((t, idx) => {
           const el = document.createElement("div");
@@ -1094,239 +1131,99 @@
         });
 
         world.appendChild(frag);
-        buildBottomArc();
+
+        const arcMask = makeBottomArcMask();
+        bottomArc.style.maskImage = arcMask;
+        bottomArc.style.webkitMaskImage = arcMask;
+        arcBase.style.backgroundImage = `url("${GLITCH_ASSETS[0]}")`;
+        arcChromaA.style.backgroundImage = `url("${GLITCH_ASSETS[1]}")`;
+        arcChromaB.style.backgroundImage = `url("${GLITCH_ASSETS[2]}")`;
       }
 
-      async function timedFetch(url, ms = 5500) {
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), ms);
-        try {
-          const res = await fetch(url, { signal: ctrl.signal });
-          clearTimeout(tid);
-          return res;
-        } catch {
-          clearTimeout(tid);
-          return null;
-        }
-      }
-
-      async function fetchWikiCategory(categoryTitle) {
-        const url =
+      async function enrichWithRealGlitchAndVideos() {
+        const glitchUrl =
           "https://commons.wikimedia.org/w/api.php?action=query" +
-          "&generator=categorymembers&gcmtitle=" + encodeURIComponent(categoryTitle) +
-          "&gcmtype=file&gcmlimit=45" +
+          "&generator=categorymembers&gcmtitle=Category:Glitch_art" +
+          "&gcmtype=file&gcmlimit=24" +
           "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=440" +
           "&format=json&origin=*";
-        const res = await timedFetch(url);
-        if (!res || !res.ok) return [];
-        const data = await res.json();
-        const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
-        const out = [];
-        for (const p of pages) {
-          const title = p.title || "";
-          if (GLITCH_EXCLUDE.test(title)) continue;
-          const info = p.imageinfo?.[0];
-          if (!info) continue;
-          if (info.mime === "image/gif" && (info.size || 0) < 4500000 && info.url) {
-            if (!seenUrls.has(info.url)) { seenUrls.add(info.url); out.push(info.url); }
-          } else if ((info.mime === "image/jpeg" || info.mime === "image/png") && (info.width || 0) >= 340) {
-            const src = info.thumburl || info.url;
-            if (src && !seenUrls.has(src)) { seenUrls.add(src); out.push(src); }
-          }
-        }
-        return shuffle(out);
-      }
 
-      async function fetchWikiSearch(query, mode) {
-        const url =
+        const walkVidUrl =
           "https://commons.wikimedia.org/w/api.php?action=query" +
-          "&generator=search&gsrnamespace=6&gsrlimit=45" +
-          "&gsrsearch=" + encodeURIComponent(query) +
-          "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=420" +
+          "&generator=search&gsrnamespace=6&gsrlimit=12" +
+          "&gsrsearch=" + encodeURIComponent("filetype:video shibuya crossing") +
+          "&prop=imageinfo&iiprop=url|mime|size" +
           "&format=json&origin=*";
-        const res = await timedFetch(url);
-        if (!res || !res.ok) return [];
-        const data = await res.json();
-        const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
-        const out = [];
-        const testVideo = (mode === "video" || mode === "eye_video") ? document.createElement("video") : null;
 
-        for (const p of pages) {
-          const title = p.title || "";
-          if (mode === "eye_photo" || mode === "eye_video") {
-            if (EYE_EXCLUDE.test(title)) continue;
-          } else if (mode === "glitch") {
-            if (GLITCH_EXCLUDE.test(title)) continue;
-          } else {
-            if (/eye|iris|pupil|cornea/i.test(title)) continue;
-            if (EXCLUDE.test(title)) continue;
-          }
+        const badTitle = /diagram|chart|table|book|page|document|letter|text|map|van_gogh|painting|portrait|face|balaclava|nude|naked|logo|flag|icon|svg|meme/i;
 
-          const info = p.imageinfo?.[0];
-          if (!info) continue;
-
-          if (mode === "glitch") {
-            if (info.mime === "image/gif" && (info.size || 0) < 4500000 && info.url) {
-              if (!seenUrls.has(info.url)) { seenUrls.add(info.url); out.push(info.url); }
-            } else if ((info.mime === "image/jpeg" || info.mime === "image/png") && (info.width || 0) >= 340) {
-              const src = info.thumburl || info.url;
-              if (src && !seenUrls.has(src)) { seenUrls.add(src); out.push(src); }
-            }
-          } else if (mode === "photo" || mode === "eye_photo") {
-            if (info.mime !== "image/jpeg") continue;
-            const w = info.width || 0;
-            const h = info.height || 0;
-            if (w < 400 || h < 280) continue;
-            const r = w / h;
-            if (r < 0.55 || r > 2.2) continue;
-            const src = info.thumburl || info.url;
-            if (src && !seenUrls.has(src)) { seenUrls.add(src); out.push(src); }
-          } else if (mode === "gif") {
-            if (info.mime !== "image/gif") continue;
-            if ((info.size || 0) > 4500000) continue;
-            const src = info.url || info.thumburl;
-            if (src && !seenUrls.has(src)) { seenUrls.add(src); out.push(src); }
-          } else if (mode === "video" || mode === "eye_video") {
-            if (!info.mime || !info.mime.startsWith("video/")) continue;
-            if ((info.size || 0) > 15000000) continue;
-            if (testVideo && !testVideo.canPlayType(info.mime)) continue;
-            if (info.url && !seenUrls.has(info.url)) {
-              seenUrls.add(info.url);
-              out.push({ url: info.url, mime: info.mime });
-            }
-          }
-        }
-        return shuffle(out);
-      }
-
-      function pickPhoto(cat, current = "") {
-        const list = pools[cat]?.length ? pools[cat] : allPhotos;
-        if (!list.length) return null;
-        for (let i = 0; i < 8; i++) {
-          const u = list[Math.floor(Math.random() * list.length)];
-          if (u !== current) return u;
-        }
-        return list[0];
-      }
-
-      function pickGlitch(current = "") {
-        const list = glitchAssets.length ? glitchAssets : allPhotos;
-        if (!list.length) return null;
-        for (let i = 0; i < 6; i++) {
-          const u = list[Math.floor(Math.random() * list.length)];
-          if (u !== current) return u;
-        }
-        return list[0];
-      }
-
-      function applyCardGlitchTextures(card) {
-        const gUrl = pickGlitch();
-        if (!gUrl) return;
-        card.el.style.setProperty("--g-img", `url("${gUrl}")`);
-        if (card.underEl) {
-          card.underEl.style.backgroundImage = `url("${gUrl}")`;
-        }
-      }
-
-      function setCardImage(card, url, withGlitch = false) {
-        const img = new Image();
-        img.decoding = "async";
-        img.onload = () => {
-          card.src = url;
-          card.el.style.setProperty("--img", `url("${url}")`);
-          applyCardGlitchTextures(card);
-          card.el.classList.add("loaded");
-          if (withGlitch) runSpiderGlitch(card, Math.random() < 0.55);
-        };
-        img.onerror = () => {
-          const alt = pickPhoto(card.cat, url);
-          if (alt && alt !== url) setCardImage(card, alt, false);
-        };
-        img.src = url;
-      }
-
-      function mountReverbVideo(card, videoItem, fallbackUrl) {
-        const vid = document.createElement("video");
-        vid.className = "card-video";
-        vid.muted = true;
-        vid.defaultMuted = true;
-        vid.playsInline = true;
-        vid.setAttribute("muted", "");
-        vid.setAttribute("playsinline", "");
-        vid.preload = "metadata";
-        vid.src = videoItem.url;
-
-        let mounted = false;
-        vid.addEventListener("loadeddata", () => {
-          mounted = true;
-          applyCardGlitchTextures(card);
-          card.el.classList.add("loaded");
-          vid.play().catch(() => {});
-        });
-        vid.addEventListener("error", () => {
-          vid.remove();
-          if (fallbackUrl) setCardImage(card, fallbackUrl, false);
-        });
-
-        card.frame.insertBefore(vid, card.frame.firstChild);
-        reverbVideos.push({
-          vid,
-          card,
-          dir: 1,
-          lastFlip: performance.now(),
-          span: 1100 + Math.random() * 1400
-        });
-
-        setTimeout(() => {
-          if (!mounted && fallbackUrl) setCardImage(card, fallbackUrl, false);
-        }, 4200);
-      }
-
-      async function mountPingPongGif(card, gifUrl, fallbackVideo, fallbackPhoto) {
-        if (typeof window.ImageDecoder !== "function") {
-          if (fallbackVideo) mountReverbVideo(card, fallbackVideo, fallbackPhoto);
-          else if (fallbackPhoto) setCardImage(card, fallbackPhoto, false);
-          return;
-        }
         try {
-          const res = await timedFetch(gifUrl, 4500);
-          if (!res || !res.ok) throw new Error("fetch");
-          const buf = await res.arrayBuffer();
-          const decoder = new ImageDecoder({ data: buf, type: "image/gif" });
-          await decoder.tracks.ready;
-          const total = Math.min(decoder.tracks.selectedTrack?.frameCount || 0, 28);
-          if (total < 4) throw new Error("static");
-
-          const frames = [];
-          for (let i = 0; i < total; i++) {
-            const { image } = await decoder.decode({ frameIndex: i });
-            const bmp = await createImageBitmap(image);
-            image.close();
-            frames.push(bmp);
+          const res = await fetch(glitchUrl);
+          if (res.ok) {
+            const data = await res.json();
+            const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+            const extra = [];
+            for (const p of pages) {
+              if (badTitle.test(p.title || "")) continue;
+              const info = p.imageinfo?.[0];
+              if (!info) continue;
+              if ((info.mime === "image/jpeg" || info.mime === "image/png") && (info.width || 0) >= 340) {
+                extra.push(info.thumburl || info.url);
+              }
+            }
+            if (extra.length) {
+              GLITCH_ASSETS.push(...shuffle(extra));
+              bgStrips.forEach((s, i) => {
+                s.img.src = GLITCH_ASSETS[(i + 2) % GLITCH_ASSETS.length];
+              });
+              arcBase.style.backgroundImage = `url("${GLITCH_ASSETS[GLITCH_ASSETS.length - 1]}")`;
+              arcChromaA.style.backgroundImage = `url("${GLITCH_ASSETS[Math.floor(GLITCH_ASSETS.length / 2)]}")`;
+            }
           }
+        } catch {}
 
-          const cv = document.createElement("canvas");
-          cv.className = "card-canvas";
-          cv.width = Math.min(340, frames[0].width);
-          cv.height = Math.min(340, frames[0].height);
-          const ctx = cv.getContext("2d");
-          card.frame.insertBefore(cv, card.frame.firstChild);
-          applyCardGlitchTextures(card);
-          card.el.classList.add("loaded");
-
-          pingPongGifs.push({
-            card,
-            cv,
-            ctx,
-            frames,
-            idx: 0,
-            dir: 1,
-            lastTick: 0
-          });
-        } catch {
-          if (fallbackVideo) mountReverbVideo(card, fallbackVideo, fallbackPhoto);
-          else if (fallbackPhoto) setCardImage(card, fallbackPhoto, false);
-        }
+        try {
+          const res = await fetch(walkVidUrl);
+          if (res.ok) {
+            const data = await res.json();
+            const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+            const testV = document.createElement("video");
+            const vids = [];
+            for (const p of pages) {
+              const info = p.imageinfo?.[0];
+              if (!info || !info.mime || !info.mime.startsWith("video/")) continue;
+              if ((info.size || 0) > 15000000) continue;
+              if (!testV.canPlayType(info.mime)) continue;
+              vids.push(info.url);
+            }
+            if (vids.length) {
+              uncannyCards.slice(0, Math.min(4, uncannyCards.length)).forEach((card, i) => {
+                const vid = document.createElement("video");
+                vid.className = "card-video";
+                vid.muted = true;
+                vid.defaultMuted = true;
+                vid.playsInline = true;
+                vid.setAttribute("muted", "");
+                vid.setAttribute("playsinline", "");
+                vid.preload = "metadata";
+                vid.src = vids[i % vids.length];
+                vid.addEventListener("loadeddata", () => {
+                  card.hasVideo = true;
+                  vid.play().catch(() => {});
+                });
+                vid.addEventListener("error", () => vid.remove());
+                card.frame.insertBefore(vid, card.frame.firstChild);
+                reverbVideos.push({
+                  vid,
+                  card,
+                  dir: 1,
+                  lastFlip: performance.now(),
+                  span: 1100 + Math.random() * 1400
+                });
+              });
+            }
+          }
+        } catch {}
       }
 
       function runSpiderGlitch(card, withAsset = false) {
@@ -1340,8 +1237,7 @@
         card.el.style.setProperty("--jx1", `${(Math.random() < 0.5 ? -1 : 1) * (4 + Math.floor(Math.random() * 6))}px`);
         card.el.style.setProperty("--jx2", `${(Math.random() < 0.5 ? -1 : 1) * (5 + Math.floor(Math.random() * 7))}px`);
         if (withAsset) {
-          const g = pickGlitch();
-          if (g) card.el.style.setProperty("--g-img", `url("${g}")`);
+          card.el.style.setProperty("--g-img", `url("${pickRandomGlitch()}")`);
           card.el.classList.add("sv-glitch-hit");
         }
         card.el.classList.add("sv-active");
@@ -1352,183 +1248,54 @@
       }
 
       function triggerSpiderGlitch(card, swapAfter = false) {
-        if (!card.filled) return;
-        if (swapAfter && allPhotos.length > 15) {
-          const next = pickPhoto(card.cat, card.src);
-          if (next) {
-            runSpiderGlitch(card, Math.random() < 0.55);
-            setTimeout(() => setCardImage(card, next, false), 145);
-            return;
-          }
+        if (swapAfter) {
+          const next = nextFromCat(card.cat);
+          runSpiderGlitch(card, Math.random() < 0.6);
+          setTimeout(() => {
+            const pre = new Image();
+            pre.decoding = "async";
+            pre.onload = () => {
+              card.src = next;
+              card.el.style.setProperty("--img", `url("${next}")`);
+            };
+            pre.src = next;
+          }, 145);
+          return;
         }
-        runSpiderGlitch(card, Math.random() < 0.5);
-      }
-
-      function fillForCat(cat) {
-        for (const c of cards) {
-          if (!c.filled && c.cat === cat) {
-            const u = pickPhoto(cat);
-            if (u) {
-              c.filled = true;
-              setCardImage(c, u, false);
-            }
-          }
-        }
-      }
-
-      function fillGlitchSurfaces() {
-        if (!glitchAssets.length) return;
-        bgPatches.forEach((p, i) => {
-          if (p.filled) return;
-          p.filled = true;
-          p.img.src = glitchAssets[i % glitchAssets.length];
-        });
-        arcTiles.forEach((t, i) => {
-          if (!t.img.src) t.img.src = glitchAssets[(i * 2) % glitchAssets.length];
-        });
-        allCards.forEach(c => {
-          if (c.filled) applyCardGlitchTextures(c);
-        });
-      }
-
-      function fillAllRemaining() {
-        for (const c of cards) {
-          if (!c.filled) {
-            const u = pickPhoto(c.cat);
-            if (u) {
-              c.filled = true;
-              setCardImage(c, u, false);
-            }
-          }
-        }
-
-        fillGlitchSurfaces();
-
-        uncannyCards.forEach((c, i) => {
-          if (c.filled) return;
-          c.filled = true;
-          const fallbackPhoto = pickPhoto("shibuya") || pickPhoto("subway");
-          const fallbackVideo = walkVideos.length ? walkVideos[i % walkVideos.length] : null;
-          if (walkVideos.length && (i % 3 !== 2 || !walkGifs.length)) {
-            mountReverbVideo(c, walkVideos[i % walkVideos.length], fallbackPhoto);
-          } else if (walkGifs.length) {
-            mountPingPongGif(c, walkGifs[i % walkGifs.length], fallbackVideo, fallbackPhoto);
-          } else if (fallbackPhoto) {
-            setCardImage(c, fallbackPhoto, false);
-          }
-        });
-
-        eyeCards.forEach((c, i) => {
-          if (c.filled) return;
-          c.filled = true;
-          const fallbackEye = eyePhotos[i % Math.max(1, eyePhotos.length)] || pickPhoto("shibuya");
-          if (eyeVideos.length && i % 2 === 0) {
-            mountReverbVideo(c, eyeVideos[i % eyeVideos.length], fallbackEye);
-          } else if (fallbackEye) {
-            setCardImage(c, fallbackEye, false);
-          }
-        });
-      }
-
-      async function bootMedia() {
-        try {
-          const local = await timedFetch("media.json", 2000);
-          if (local && local.ok) {
-            const data = await local.json();
-            let total = 0;
-            for (const [k, arr] of Object.entries(data)) {
-              if (Array.isArray(arr) && arr.length) {
-                if (k === "glitch") glitchAssets.push(...shuffle([...arr]));
-                else {
-                  pools[k] = shuffle([...arr]);
-                  allPhotos.push(...pools[k]);
-                }
-                total += arr.length;
-              }
-            }
-            if (total > 0) {
-              fillAllRemaining();
-              startAmbientLoops();
-              return;
-            }
-          }
-        } catch {}
-
-        let progressiveTimer = setTimeout(() => {
-          if (allPhotos.length > 0) fillAllRemaining();
-        }, 1800);
-
-        const glitchJobs = GLITCH_SOURCES.map(src =>
-          (src.type === "cat" ? fetchWikiCategory(src.q) : fetchWikiSearch(src.q, "glitch"))
-            .then(urls => {
-              if (urls.length) {
-                glitchAssets.push(...urls);
-                fillGlitchSurfaces();
-              }
-            })
-            .catch(() => {})
-        );
-
-        const photoJobs = Object.entries(PHOTO_SEARCHES).map(([key, q]) =>
-          fetchWikiSearch(q, "photo")
-            .then(urls => {
-              if (urls.length) {
-                pools[key] = urls;
-                allPhotos.push(...urls);
-                fillForCat(key);
-              }
-            })
-            .catch(() => {})
-        );
-
-        const walkVidJobs = WALK_VIDEO_QUERIES.map(q =>
-          fetchWikiSearch(q, "video").then(v => walkVideos.push(...v)).catch(() => {})
-        );
-        const walkGifJobs = WALK_GIF_QUERIES.map(q =>
-          fetchWikiSearch(q, "gif").then(g => walkGifs.push(...g)).catch(() => {})
-        );
-        const eyeVidJobs = EYE_VIDEO_QUERIES.map(q =>
-          fetchWikiSearch(q, "eye_video").then(v => eyeVideos.push(...v)).catch(() => {})
-        );
-        const eyePhotoJobs = EYE_PHOTO_QUERIES.map(q =>
-          fetchWikiSearch(q, "eye_photo").then(p => eyePhotos.push(...p)).catch(() => {})
-        );
-
-        await Promise.allSettled([
-          ...glitchJobs,
-          ...photoJobs,
-          ...walkVidJobs,
-          ...walkGifJobs,
-          ...eyeVidJobs,
-          ...eyePhotoJobs
-        ]);
-
-        clearTimeout(progressiveTimer);
-        shuffle(allPhotos);
-        shuffle(glitchAssets);
-        shuffle(walkVideos);
-        shuffle(walkGifs);
-        shuffle(eyePhotos);
-        fillAllRemaining();
-        startAmbientLoops();
+        runSpiderGlitch(card, Math.random() < 0.55);
       }
 
       function startAmbientLoops() {
         function glitchBeat() {
           const vh = window.innerHeight;
           const visible = allCards.filter(c => {
-            if (!c.filled || c.glitching) return false;
+            if (c.glitching) return false;
             const r = c.el.getBoundingClientRect();
             return r.bottom > -40 && r.top < vh + 40;
           });
           if (visible.length) {
             const pick = visible[Math.floor(Math.random() * visible.length)];
             const canSwap = pick.plane === "front" || pick.plane === "back";
-            triggerSpiderGlitch(pick, canSwap && Math.random() < 0.3);
+            triggerSpiderGlitch(pick, canSwap && Math.random() < 0.28);
           }
-          setTimeout(glitchBeat, 950 + Math.random() * 1400);
+          setTimeout(glitchBeat, 950 + Math.random() * 1450);
         }
         setTimeout(glitchBeat, 1200);
+
+        setInterval(() => {
+          const vh = window.innerHeight;
+          uncannyCards.forEach(c => {
+            if (c.hasVideo) return;
+            const r = c.el.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > vh) return;
+            if (Math.random() < 0.52) {
+              c.el.style.setProperty("--st-x", `${(Math.random() - 0.5) * 14}px`);
+              c.el.style.setProperty("--st-y", `${(Math.random() - 0.5) * 8}px`);
+              c.el.classList.add("cctv-step");
+              setTimeout(() => c.el.classList.remove("cctv-step"), 220);
+            }
+          });
+        }, 1250);
 
         setInterval(() => {
           const vh = window.innerHeight;
@@ -1543,12 +1310,11 @@
         }, 2300);
 
         setInterval(() => {
-          if (glitchAssets.length < 4) return;
           const vh = window.innerHeight;
-          for (const p of bgPatches) {
-            const r = p.el.getBoundingClientRect();
-            if (r.bottom > -80 && r.top < vh + 80 && Math.random() < 0.25) {
-              p.img.src = glitchAssets[Math.floor(Math.random() * glitchAssets.length)];
+          for (const s of bgStrips) {
+            const r = s.el.getBoundingClientRect();
+            if (r.bottom > -80 && r.top < vh + 80 && Math.random() < 0.3) {
+              s.img.src = pickRandomGlitch();
             }
           }
         }, 2800);
@@ -1568,7 +1334,7 @@
           if (now - rv.lastFlip > rv.span) {
             rv.dir *= -1;
             rv.lastFlip = now;
-            rv.span = 800 + Math.random() * 1400;
+            rv.span = 850 + Math.random() * 1450;
             rv.card.el.classList.toggle("rev-active", rv.dir === -1);
             if (rv.dir === 1) {
               rv.vid.playbackRate = 0.92;
@@ -1600,252 +1366,17 @@
         }
       }
 
-      function stepPingPongGifs(now) {
-        const vh = window.innerHeight;
-        for (const g of pingPongGifs) {
-          if (now - g.lastTick < 75) continue;
-          const r = g.card.el.getBoundingClientRect();
-          if (r.bottom < -120 || r.top > vh + 120) continue;
-          g.lastTick = now;
-          g.ctx.drawImage(g.frames[g.idx], 0, 0, g.cv.width, g.cv.height);
-          g.idx += g.dir;
-          if (g.idx >= g.frames.length - 1) {
-            g.idx = g.frames.length - 1;
-            g.dir = -1;
-            g.card.el.classList.add("rev-active");
-          } else if (g.idx <= 0) {
-            g.idx = 0;
-            g.dir = 1;
-            g.card.el.classList.remove("rev-active");
-          }
-        }
-      }
-
-      let BGW = 180;
-      let BGH = 320;
-      let SNW = 200;
-      let SNH = 360;
-      let ARW = 200;
-      let ARH = 120;
-
-      const bgMotes = [];
-      for (let i = 0; i < 65; i++) {
-        bgMotes.push({
-          x: Math.random(),
-          y: Math.random(),
-          w: Math.random() < 0.25 ? 4 : 1.5,
-          h: 1.5,
-          spd: 0.18 + Math.random() * 0.45,
-          col: ["#2c3e58", "#00f0ff", "#ff0055", "#39ff14", "#8a9ab5", "#3b4c66"][i % 6],
-          phase: Math.random() * 6.28
-        });
-      }
-
-      const snapParticles = [];
-      const SNAP_PALETTE = [
-        "#c8d2de", "#8090a4", "#3b485a", "#171c26",
-        "#00f0ff", "#ff0078", "#39ff14", "#e4e8f0"
-      ];
-
-      function resizeCanvases() {
-        BGW = Math.min(220, Math.max(130, Math.floor(window.innerWidth * 0.44)));
-        BGH = Math.min(400, Math.max(220, Math.floor(window.innerHeight * 0.44)));
-        bgCanvas.width = BGW;
-        bgCanvas.height = BGH;
-
-        SNW = Math.min(240, Math.max(140, Math.floor(window.innerWidth * 0.5)));
-        SNH = Math.min(440, Math.max(240, Math.floor(window.innerHeight * 0.5)));
-        snapCanvas.width = SNW;
-        snapCanvas.height = SNH;
-
-        ARW = SNW;
-        ARH = Math.max(80, Math.floor(SNH * 0.36));
-        arcRimCanvas.width = ARW;
-        arcRimCanvas.height = ARH;
-      }
-      resizeCanvases();
-
-      function renderBackground(scrollY, progress, now) {
-        const g = bgCtx.createLinearGradient(0, 0, 0, BGH);
-        g.addColorStop(0, "#080b12");
-        g.addColorStop(0.5, "#0d111a");
-        g.addColorStop(1, "#07090f");
-        bgCtx.fillStyle = g;
-        bgCtx.fillRect(0, 0, BGW, BGH);
-
-        const gridStep = 18;
-        const offsetY = -((scrollY * 0.14) % gridStep);
-        bgCtx.fillStyle = "rgba(130, 165, 210, 0.045)";
-        for (let y = offsetY; y < BGH; y += gridStep) {
-          bgCtx.fillRect(0, Math.floor(y), BGW, 1);
-        }
-
-        const driftBands = 4 + Math.floor(progress * 6);
-        for (let b = 0; b < driftBands; b++) {
-          const by = Math.floor(((b * 79 + now * 0.015 - scrollY * 0.09) % BGH + BGH) % BGH);
-          const bh = 2 + (b % 3) * 2;
-          bgCtx.fillStyle = b % 2 === 0 ? "rgba(0, 240, 255, 0.045)" : "rgba(255, 0, 96, 0.04)";
-          bgCtx.fillRect(0, by, BGW, bh);
-        }
-
-        const parallaxPx = scrollY * 0.00045;
-        for (let i = 0; i < bgMotes.length; i++) {
-          const m = bgMotes[i];
-          const mx = Math.floor(((m.x + Math.sin(now * 0.0006 + m.phase) * 0.012) % 1 + 1) % 1 * BGW);
-          const my = Math.floor(((m.y - parallaxPx * m.spd) % 1 + 1) % 1 * BGH);
-          const flick = Math.sin(now * 0.004 + m.phase) > -0.35;
-          if (!flick) continue;
-          bgCtx.fillStyle = m.col;
-          bgCtx.globalAlpha = 0.24 + progress * 0.35;
-          bgCtx.fillRect(mx, my, m.w, m.h);
-        }
-
-        const tearChance = 0.22 + progress * 0.5;
-        if (Math.random() < tearChance) {
-          const ty = Math.floor(Math.random() * BGH);
-          const tx = Math.floor(Math.random() * BGW * 0.55);
-          const tw = 16 + Math.floor(Math.random() * BGW * 0.45);
-          bgCtx.fillStyle = Math.random() < 0.5 ? "rgba(0, 240, 255, 0.22)" : "rgba(255, 0, 128, 0.2)";
-          bgCtx.globalAlpha = 0.45;
-          bgCtx.fillRect(tx, ty, tw, 1);
-        }
-        bgCtx.globalAlpha = 1;
-      }
-
-      function spawnSnapDustFromCards(snapIntensity) {
-        if (snapIntensity <= 0.02 || snapParticles.length > 260) return;
-        const vh = window.innerHeight;
-        const vw = window.innerWidth;
-        const budget = Math.min(18, Math.ceil(snapIntensity * 16));
-
-        for (let b = 0; b < budget; b++) {
-          let sx = Math.random() * SNW;
-          let sy = SNH * (0.2 + Math.random() * 0.78);
-
-          if (Math.random() < 0.72) {
-            const visible = allCards.filter(c => {
-              const r = c.el.getBoundingClientRect();
-              return r.bottom > 0 && r.top < vh;
-            });
-            if (visible.length) {
-              const c = visible[Math.floor(Math.random() * visible.length)];
-              const r = c.el.getBoundingClientRect();
-              const rx = r.left + Math.random() * r.width;
-              const ry = r.top + Math.random() * r.height;
-              sx = (rx / vw) * SNW;
-              sy = (ry / vh) * SNH;
-            }
-          }
-
-          snapParticles.push({
-            x: sx,
-            y: sy,
-            vx: 0.35 + Math.random() * 1.45 * (0.5 + snapIntensity),
-            vy: -(0.35 + Math.random() * 1.35 * (0.5 + snapIntensity)),
-            size: Math.random() < 0.22 ? 2.6 : 1.4,
-            life: 1,
-            decay: 0.012 + Math.random() * 0.022,
-            col: SNAP_PALETTE[Math.floor(Math.random() * SNAP_PALETTE.length)]
-          });
-        }
-      }
-
-      function stepSnapCanvas(snapIntensity, arcIntensity) {
-        snapCtx.clearRect(0, 0, SNW, SNH);
-
-        if (snapIntensity > 0.02) {
-          spawnSnapDustFromCards(snapIntensity);
-        }
-
-        if (arcIntensity > 0.05 && snapParticles.length < 280) {
-          const rimSpawns = Math.ceil(arcIntensity * 8);
-          for (let i = 0; i < rimSpawns; i++) {
-            const nx = Math.random() * 2 - 1;
-            const arcCurveY = 0.62 - Math.pow(Math.abs(nx), 1.85) * 0.52;
-            const screenY = SNH * (0.64 + arcCurveY * 0.36);
-            snapParticles.push({
-              x: ((nx + 1) * 0.5) * SNW,
-              y: screenY + (Math.random() - 0.5) * 8,
-              vx: (Math.random() - 0.3) * 1.1,
-              vy: -(0.6 + Math.random() * 1.6),
-              size: Math.random() < 0.3 ? 2.4 : 1.3,
-              life: 1,
-              decay: 0.018 + Math.random() * 0.024,
-              col: SNAP_PALETTE[4 + Math.floor(Math.random() * 4)]
-            });
-          }
-        }
-
-        for (let i = snapParticles.length - 1; i >= 0; i--) {
-          const p = snapParticles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vx += (Math.random() - 0.42) * 0.08;
-          p.vy -= 0.018;
-          p.life -= p.decay;
-          if (p.life <= 0 || p.x > SNW + 10 || p.y < -10) {
-            snapParticles.splice(i, 1);
-            continue;
-          }
-          snapCtx.fillStyle = p.col;
-          snapCtx.globalAlpha = clamp(p.life * 0.9, 0, 1);
-          snapCtx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
-        }
-        snapCtx.globalAlpha = 1;
-      }
-
-      let lastArcSwap = 0;
-      function updateBottomArc(arcIntensity, now) {
-        if (arcIntensity <= 0.005) {
-          bottomArc.style.opacity = "0";
-          bottomArc.style.transform = "translate3d(0, 38dvh, 0)";
-          return;
-        }
-
-        const rise = (1 - arcIntensity) * 34;
-        bottomArc.style.opacity = String(clamp(arcIntensity * 1.15, 0, 1));
-        bottomArc.style.transform = `translate3d(0, ${rise.toFixed(1)}dvh, 0)`;
-
-        const doSwap = (now - lastArcSwap > 120) && glitchAssets.length > 2;
-        if (doSwap) lastArcSwap = now;
-
-        for (let i = 0; i < arcTiles.length; i++) {
-          const t = arcTiles[i];
-          const jx = (Math.random() - 0.5) * 10 * arcIntensity;
-          const jy = (Math.random() - 0.5) * 6 * arcIntensity;
-          t.el.style.transform = `translate3d(${jx.toFixed(1)}px, ${jy.toFixed(1)}px, 0)`;
-          if (doSwap && Math.random() < 0.35) {
-            t.img.src = glitchAssets[Math.floor(Math.random() * glitchAssets.length)];
-          }
-        }
-
-        arcRimCtx.clearRect(0, 0, ARW, ARH);
-        const rimDots = Math.floor(40 + arcIntensity * 110);
-        for (let d = 0; d < rimDots; d++) {
-          const nx = Math.random() * 2 - 1;
-          const arcTop = 0.62 - Math.pow(Math.abs(nx), 1.85) * 0.52;
-          const x = Math.floor(((nx + 1) * 0.5) * ARW);
-          const y = Math.floor((arcTop + (Math.random() - 0.5) * 0.22) * ARH);
-          const w = Math.random() < 0.25 ? (6 + Math.floor(Math.random() * 14)) : (2 + Math.floor(Math.random() * 4));
-          const h = 1 + Math.floor(Math.random() * 2);
-          arcRimCtx.fillStyle = SNAP_PALETTE[4 + Math.floor(Math.random() * 4)];
-          arcRimCtx.globalAlpha = 0.45 + Math.random() * 0.5;
-          arcRimCtx.fillRect(x, y, w, h);
-        }
-        arcRimCtx.globalAlpha = 1;
-      }
-
-      function applyCardDisintegration(progress) {
-        const snapIntensity = clamp((progress - 0.58) / 0.38, 0, 1);
+      function applyInPlaceDisintegration(progress) {
+        const globalSnap = clamp((progress - 0.62) / 0.34, 0, 1);
         for (let i = 0; i < allCards.length; i++) {
           const c = allCards[i];
-          const cardZone = clamp((c.topDvh / 1320 - 0.52) / 0.42, 0, 1);
-          const localDecay = clamp(snapIntensity * 0.55 + cardZone * snapIntensity * 0.95, 0, 1);
+          const cardPos = clamp((c.topDvh / 1480 - 0.56) / 0.40, 0, 1);
+          const local = clamp(globalSnap * 0.48 + cardPos * globalSnap * 0.95, 0, 1);
 
-          if (localDecay < 0.14) {
-            if (c.snapStage !== -1) {
-              c.snapStage = -1;
-              c.el.classList.remove("eroding");
+          if (local < 0.16) {
+            if (c.erodeStage !== -1) {
+              c.erodeStage = -1;
+              c.el.classList.remove("eroding", "erode-1", "erode-2", "erode-3");
               c.el.style.opacity = "";
               c.frame.style.maskImage = c.baseMask;
               c.frame.style.webkitMaskImage = c.baseMask;
@@ -1853,15 +1384,44 @@
             continue;
           }
 
-          const stage = Math.min(3, Math.floor((localDecay - 0.14) / 0.22));
-          if (c.snapStage !== stage) {
-            c.snapStage = stage;
-            c.el.classList.add("eroding");
-            const m = SNAP_MASK_LEVELS[stage];
+          const stage = Math.min(2, Math.floor((local - 0.16) / 0.28));
+          if (c.erodeStage !== stage) {
+            c.erodeStage = stage;
+            c.el.classList.remove("erode-1", "erode-2", "erode-3");
+            c.el.classList.add("eroding", `erode-${stage + 1}`);
+            const m = DISINTEGRATE_MASKS[stage];
             c.frame.style.maskImage = m;
             c.frame.style.webkitMaskImage = m;
           }
-          c.el.style.opacity = String(clamp(1 - localDecay * 0.78, 0.12, 1));
+          c.el.style.opacity = String(clamp(1 - local * 0.72, 0.18, 1));
+        }
+      }
+
+      let lastArcSwap = 0;
+      function updateBottomArc(progress, now) {
+        const intensity = clamp((progress - 0.89) / 0.105, 0, 1);
+        if (intensity <= 0.005) {
+          bottomArc.style.opacity = "0";
+          bottomArc.style.transform = "translate3d(0, 28dvh, 0)";
+          return;
+        }
+
+        const rise = (1 - intensity) * 26;
+        bottomArc.style.opacity = String(clamp(intensity * 1.15, 0, 1));
+        bottomArc.style.transform = `translate3d(0, ${rise.toFixed(1)}dvh, 0)`;
+
+        if (now - lastArcSwap > 110) {
+          lastArcSwap = now;
+          const ax = ((Math.random() - 0.5) * 14 * intensity).toFixed(1);
+          const bx = ((Math.random() - 0.5) * 18 * intensity).toFixed(1);
+          arcChromaA.style.transform = `translate3d(${ax}px, -2px, 0) scale(1.04)`;
+          arcChromaB.style.transform = `translate3d(${bx}px, 2px, 0) scale(1.06)`;
+          if (Math.random() < 0.35) {
+            arcChromaA.style.backgroundImage = `url("${pickRandomGlitch()}")`;
+          }
+          if (Math.random() < 0.28) {
+            arcChromaB.style.backgroundImage = `url("${pickRandomGlitch()}")`;
+          }
         }
       }
 
@@ -1887,12 +1447,9 @@
           const m = movers[i];
           m.baseY = m.el.offsetTop + m.el.offsetHeight * 0.5;
         }
-        resizeCanvases();
       }
 
       let smoothY = window.scrollY;
-      let lastBgTick = 0;
-      let lastArcTick = 0;
       let lastFrame = performance.now();
 
       function loop(now) {
@@ -1906,39 +1463,28 @@
         const lag = y - smoothY;
         const progress = clamp(smoothY / max, 0, 1);
 
-        const snapIntensity = clamp((progress - 0.58) / 0.38, 0, 1);
-        const arcIntensity = clamp((progress - 0.87) / 0.12, 0, 1);
-
         depthPx.textContent = String(Math.round(smoothY)).padStart(4, "0");
         depthPct.textContent = String(Math.round(progress * 100)).padStart(2, "0") + "%";
+
+        bgConcrete.style.transform = `translate3d(0, ${(-progress * 9).toFixed(2)}%, 0) scale(${(1.04 + progress * 0.06).toFixed(3)})`;
+        bgClouds.style.transform = `translate3d(${(Math.sin(progress * 6) * 2).toFixed(2)}%, ${(progress * 7 - 3).toFixed(2)}%, 0)`;
+        bgCrt.style.transform = `translate3d(0, ${(-progress * 5).toFixed(2)}%, 0)`;
+        bgCrt.style.opacity = String((0.28 + progress * 0.24).toFixed(2));
 
         const viewMid = smoothY + vh * 0.5;
         for (let i = 0; i < movers.length; i++) {
           const m = movers[i];
           const delta = m.baseY - viewMid;
-          if (Math.abs(delta) > vh * 1.4) continue;
-          const driftX = (m.card && m.card.snapStage >= 0) ? (m.card.snapStage + 1) * 5 * snapIntensity : 0;
-          const driftY = (m.card && m.card.snapStage >= 0) ? -(m.card.snapStage + 1) * 6 * snapIntensity : 0;
-          const shiftY = delta * m.speed + clamp(lag * -0.14 * m.recoil, -40, 40) + driftY;
+          if (Math.abs(delta) > vh * 1.45) continue;
+          const shiftY = delta * m.speed + clamp(lag * -0.14 * m.recoil, -38, 38);
           m.el.style.transform = m.tilt
-            ? `translate3d(${driftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) rotate(${m.tilt}deg)`
-            : `translate3d(${driftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0)`;
+            ? `translate3d(0, ${shiftY.toFixed(1)}px, 0) rotate(${m.tilt}deg)`
+            : `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
         }
 
-        applyCardDisintegration(progress);
+        applyInPlaceDisintegration(progress);
         stepReverbVideos(now, dt);
-        stepPingPongGifs(now);
-        stepSnapCanvas(snapIntensity, arcIntensity);
-
-        if (now - lastBgTick > 55) {
-          renderBackground(smoothY, progress, now);
-          lastBgTick = now;
-        }
-
-        if (now - lastArcTick > 55) {
-          updateBottomArc(arcIntensity, now);
-          lastArcTick = now;
-        }
+        updateBottomArc(progress, now);
 
         requestAnimationFrame(loop);
       }
@@ -1946,7 +1492,8 @@
       buildWorld();
       cacheLayoutPositions();
       window.addEventListener("resize", cacheLayoutPositions, { passive: true });
-      bootMedia();
+      startAmbientLoops();
+      enrichWithRealGlitchAndVideos();
       requestAnimationFrame(loop);
     })();
   </script>
@@ -1958,11 +1505,11 @@
       const world = document.getElementById("world");
 
       const SPOTS = [
-        { top: 104,  left: 2,  scale: 0.70, cls: "" },
-        { top: 312,  left: 28, scale: 0.50, cls: "deep" },
-        { top: 536,  left: 3,  scale: 0.72, cls: "chroma" },
-        { top: 764,  left: 26, scale: 0.52, cls: "deep" },
-        { top: 982,  left: 2,  scale: 0.68, cls: "" }
+        { top: 112,  left: 2,  scale: 0.70, cls: "" },
+        { top: 348,  left: 28, scale: 0.50, cls: "deep" },
+        { top: 604,  left: 3,  scale: 0.72, cls: "chroma" },
+        { top: 862,  left: 26, scale: 0.52, cls: "deep" },
+        { top: 1118, left: 2,  scale: 0.68, cls: "" }
       ];
 
       for (let i = 0; i < SPOTS.length; i++) {
