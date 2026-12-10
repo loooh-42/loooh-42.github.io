@@ -16,7 +16,6 @@
       --font-px: "Handjet", "Courier New", monospace;
       --spring-lush: cubic-bezier(0.22, 1, 0.36, 1);
       --spring-liquid: cubic-bezier(0.32, 1.14, 0.36, 1);
-      --spring-hero: cubic-bezier(0.20, 0.92, 0.24, 1);
     }
 
     * {
@@ -34,12 +33,12 @@
       font-family: var(--font-px);
       font-weight: 700;
       font-variation-settings: "ELGR" 2, "ELSH" 2;
-      letter-spacing: 0.045em;
+      letter-spacing: 0.04em;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Обои + мягкий верхний градиент для плавного стыка с шапкой Chrome */
+    /* Обои + мягкий верхний переход в цвет шторки Chrome */
     #wallpaper {
       position: fixed;
       top: 0;
@@ -64,7 +63,7 @@
       pointer-events: none;
     }
 
-    /* ================= РЕТРО-ОБЪЕКТЫ: ЗА СТЕКЛОМ + ЛЁГКИЙ НАХЛЁСТ ПО КРАЯМ БЛОКОВ ================= */
+    /* ================= РЕТРО-ОБЪЕКТЫ: ЗА СТЕКЛОМ (ВКЛЮЧАЯ ЦЕНТР МЕЖДУ ФОТО) + КРОМКИ ================= */
     #retro-field {
       position: fixed;
       inset: 0;
@@ -122,35 +121,41 @@
       cursor: pointer;
       image-rendering: pixelated;
       filter: drop-shadow(0 8px 14px rgba(4, 48, 0, 0.38));
-      transition: transform 0.54s var(--spring-liquid), opacity 0.4s var(--spring-lush);
+      transition: transform 0.52s var(--spring-liquid), opacity 0.38s var(--spring-lush);
       will-change: transform, opacity;
+      min-width: 76px;
+      min-height: 76px;
+      display: flex;
+      align-items: flex-end;
     }
     #anchor-clippy {
       left: 12px;
-      bottom: 10px;
-      transform: translate3d(0, 0, 0) scale(0.95) rotate(0deg);
+      bottom: 6px;
+      justify-content: flex-start;
+      transform: translate3d(0, 0, 0) scale(0.92) rotate(0deg);
       transform-origin: bottom left;
     }
     #anchor-clippy.agent-hop {
-      transform: translate3d(0, -14px, 0) scale(1.06) rotate(-5deg);
+      transform: translate3d(0, -14px, 0) scale(1.04) rotate(-5deg);
     }
     #anchor-cat {
       right: 10px;
-      bottom: 10px;
-      transform: translate3d(0, 0, 0) scale(0.84) rotate(0deg);
+      bottom: 6px;
+      justify-content: flex-end;
+      transform: translate3d(0, 0, 0) scale(0.82) rotate(0deg);
       transform-origin: bottom right;
     }
     #anchor-cat.agent-hop {
-      transform: translate3d(0, -12px, 0) scale(0.94) rotate(5deg);
+      transform: translate3d(0, -12px, 0) scale(0.92) rotate(5deg);
     }
 
     #agents-stage.tucked-away #anchor-clippy {
-      transform: translate3d(-16px, 115px, 0) scale(0.72) rotate(-18deg);
+      transform: translate3d(-14px, 110px, 0) scale(0.70) rotate(-16deg);
       opacity: 0;
       pointer-events: none !important;
     }
     #agents-stage.tucked-away #anchor-cat {
-      transform: translate3d(16px, 115px, 0) scale(0.68) rotate(18deg);
+      transform: translate3d(14px, 110px, 0) scale(0.68) rotate(16deg);
       opacity: 0;
       pointer-events: none !important;
     }
@@ -172,7 +177,7 @@
     .agent-tag {
       position: absolute;
       left: 50%;
-      bottom: calc(100% + 4px);
+      bottom: calc(100% + 2px);
       transform: translateX(-50%) translateY(6px) scale(0.88);
       padding: 3px 11px;
       border-radius: 999px;
@@ -181,38 +186,38 @@
       font-size: 16px;
       font-weight: 800;
       color: #ffffff;
-      background: rgba(6, 36, 98, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(6, 36, 98, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.82);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       box-shadow: 0 6px 16px rgba(4, 28, 72, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.85);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s var(--spring-lush), transform 0.36s var(--spring-liquid);
+      transition: opacity 0.28s var(--spring-lush), transform 0.34s var(--spring-liquid);
     }
     .agent-tag.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0) scale(1);
     }
 
-    /* ================= ЧИСТОЕ ПРОЗРАЧНОЕ AQUA-СТЕКЛО (МЕНЬШЕ МАТОВОСТИ, БОЛЬШЕ ГЛЯНЦА) ================= */
+    /* ================= ПРОЗРАЧНОЕ ГЛЯНЦЕВОЕ AQUA-СТЕКЛО ================= */
     .aero-glass {
       position: relative;
       border-radius: 22px;
       overflow: hidden;
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.19) 0%,
-        rgba(255, 255, 255, 0.04) 46%,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.04) 45%,
         rgba(10, 62, 148, 0.09) 50%,
-        rgba(195, 240, 255, 0.14) 100%
+        rgba(195, 240, 255, 0.15) 100%
       );
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.80);
       box-shadow:
         0 14px 34px -6px rgba(4, 32, 84, 0.26),
         0 0 0 1px rgba(6, 46, 112, 0.18),
         inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96),
-        inset 0 -3px 8px rgba(175, 242, 255, 0.42);
+        inset 0 -3px 8px rgba(175, 242, 255, 0.44);
       backdrop-filter: blur(10px) saturate(215%) brightness(1.06);
       -webkit-backdrop-filter: blur(10px) saturate(215%) brightness(1.06);
     }
@@ -305,7 +310,7 @@
       100% { width: 100%; }
     }
 
-    /* ================= ОСНОВНОЙ UI (РАСШИРЕН ПО ШИРИНЕ ЭКРАНА) ================= */
+    /* ================= ОСНОВНОЙ UI ================= */
     .page-wrap {
       position: relative;
       z-index: 20;
@@ -318,7 +323,7 @@
       gap: 11px;
     }
 
-    /* 1. Профиль (прозрачное Aqua-стекло) */
+    /* 1. Профиль */
     .profile-card {
       padding: 13px 14px;
     }
@@ -413,12 +418,11 @@
       background: linear-gradient(180deg, #ecffa6 0%, #96f022 49%, #64cc04 50%, #b0ff48 100%);
     }
 
-    /* ================= 2. ПАНЕЛЬ КНОПОК (БЕЗ ГОРИЗОНТАЛЬНОГО ПЕРЕТЕКАНИЯ) + СТЕКЛЯННОЕ МЕНЮ СОРТИРОВКИ ================= */
+    /* ================= 2. ПАНЕЛЬ КНОПОК + СТЕКЛЯННОЕ МЕНЮ СОРТИРОВКИ ================= */
     .dock-anchor {
       position: relative;
       z-index: 45;
     }
-
     .aqua-dock {
       position: relative;
       padding: 7px;
@@ -432,8 +436,8 @@
       position: relative;
       z-index: 3;
       appearance: none;
-      height: 40px;
-      padding: 0 10px;
+      height: 39px;
+      padding: 0 11px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
@@ -446,7 +450,7 @@
       letter-spacing: 0.04em;
       white-space: nowrap;
       overflow: hidden;
-      transition: transform 0.26s var(--spring-liquid), box-shadow 0.26s var(--spring-lush), filter 0.2s ease;
+      transition: transform 0.26s var(--spring-liquid), box-shadow 0.26s var(--spring-lush);
     }
     .gel-btn::before {
       content: "";
@@ -483,7 +487,7 @@
       box-shadow: 0 6px 14px rgba(6, 40, 102, 0.22), inset 0 1px 0.5px #ffffff, inset 0 -4px 8px rgba(164, 232, 255, 0.36);
     }
 
-    /* Прозрачно-стеклянное меню сортировки с вертикальным «жидким стеклом» под пальцем */
+    /* Прозрачное меню сортировки с вертикальной жидкой линзой */
     .sort-menu {
       position: absolute;
       top: calc(100% + 8px);
@@ -538,7 +542,6 @@
       transition: transform 0.36s var(--spring-liquid), opacity 0.24s ease, visibility 0s linear 0s;
     }
 
-    /* Вертикальная перетекающая жидкая линза внутри меню сортировки */
     .sort-liquid {
       position: absolute;
       left: 6px;
@@ -550,15 +553,12 @@
       z-index: 1;
       border: 1px solid rgba(242, 255, 206, 0.94);
       background: linear-gradient(180deg, rgba(236, 255, 164, 0.92) 0%, rgba(146, 238, 30, 0.86) 49%, rgba(98, 200, 4, 0.88) 50%, rgba(178, 255, 76, 0.92) 100%);
-      box-shadow:
-        0 6px 18px rgba(56, 162, 0, 0.36),
-        inset 0 1.5px 0.5px #ffffff,
-        inset 0 -3px 8px rgba(226, 255, 148, 0.55);
+      box-shadow: 0 6px 18px rgba(56, 162, 0, 0.36), inset 0 1.5px 0.5px #ffffff;
       will-change: transform, height;
       transition: transform 0.36s var(--spring-liquid), height 0.3s ease;
     }
     .sort-liquid.scrubbing {
-      transition: transform 0.11s linear, height 0.16s ease;
+      transition: transform 0.10s linear, height 0.16s ease;
       filter: brightness(1.06);
     }
 
@@ -691,11 +691,12 @@
       text-shadow: 0 1px 3px rgba(3, 24, 68, 0.85);
     }
 
+    /* Увеличенный зазор между колонками (12px), чтобы центральные иконки красиво просвечивали между фото */
     .photo-grid {
       width: 100%;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
+      gap: 12px;
     }
     .photo-grid.one-col {
       grid-template-columns: minmax(0, 1fr);
@@ -816,16 +817,18 @@
       display: block;
     }
 
-    /* ================= 5. ПРОСМОТРЩИК: 1:1 КАРУСЕЛЬ + ПЛАВНЫЙ ЧЁРНЫЙ РЕЖИМ + МОРФИНГ EXIF ================= */
+    /* ================= 5. ПРОСМОТРЩИК (ЦЕНТРИРОВАННОЕ ФОТО + ONEPLUS-ЛЕНТА + СИММЕТРИЧНЫЙ МОРФ EXIF) ================= */
     #lightbox {
       position: fixed;
       inset: 0;
       z-index: 300;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
       align-items: center;
-      padding: max(8px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
+      /* Нижний отступ ~78px оставляет чистое место для Скрепки и кота прямо под EXIF */
+      padding: max(8px, env(safe-area-inset-top)) 8px max(78px, calc(env(safe-area-inset-bottom) + 72px));
+      gap: 10px;
       background: rgba(8, 42, 98, 0);
       backdrop-filter: blur(0px) saturate(100%);
       -webkit-backdrop-filter: blur(0px) saturate(100%);
@@ -833,9 +836,10 @@
       visibility: hidden;
       pointer-events: none;
       transition:
-        opacity 0.42s var(--spring-lush),
+        opacity 0.40s var(--spring-lush),
         background 0.46s var(--spring-lush),
-        padding 0.46s var(--spring-lush),
+        padding 0.44s var(--spring-lush),
+        gap 0.44s var(--spring-lush),
         backdrop-filter 0.46s var(--spring-lush),
         -webkit-backdrop-filter 0.46s var(--spring-lush),
         visibility 0s linear 0.46s;
@@ -848,9 +852,10 @@
       backdrop-filter: blur(14px) saturate(165%);
       -webkit-backdrop-filter: blur(14px) saturate(165%);
       transition:
-        opacity 0.40s var(--spring-lush),
+        opacity 0.38s var(--spring-lush),
         background 0.46s var(--spring-lush),
-        padding 0.46s var(--spring-lush),
+        padding 0.44s var(--spring-lush),
+        gap 0.44s var(--spring-lush),
         backdrop-filter 0.46s var(--spring-lush),
         -webkit-backdrop-filter 0.46s var(--spring-lush),
         visibility 0s linear 0s;
@@ -860,29 +865,26 @@
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
       padding: 0;
-    }
-
-    .lb-shell {
-      width: 100%;
-      max-width: 540px;
-      height: auto;
-      max-height: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      will-change: transform, opacity;
-      transition: max-width 0.46s var(--spring-lush), gap 0.46s var(--spring-lush);
-    }
-    #lightbox.immersive .lb-shell {
-      max-width: 100vw;
-      height: 100dvh;
       gap: 0;
     }
 
-    /* Синяя Windows шапка */
+    /* Компактная адаптация на разделённом экране */
+    @media (max-height: 580px) {
+      #lightbox {
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+        gap: 6px;
+      }
+      .lb-filmstrip { height: 38px !important; }
+      .fs-thumb { width: 26px !important; height: 32px !important; }
+      .fs-thumb.active { width: 32px !important; height: 36px !important; }
+    }
+
+    /* 1) Синяя шапка окна Windows */
     .lb-head {
+      width: 100%;
+      max-width: 540px;
       flex-shrink: 0;
-      height: 40px;
+      height: 39px;
       padding: 0 8px 0 14px;
       border-radius: 14px;
       display: flex;
@@ -915,7 +917,7 @@
     }
     #lightbox.immersive .lb-head {
       opacity: 0;
-      margin-top: -40px;
+      margin-top: -39px;
       transform: translate3d(0, -100%, 0);
       pointer-events: none;
     }
@@ -972,19 +974,21 @@
     }
     .lb-close:active { transform: scale(0.9); }
 
-    /* 1:1 карусель */
+    /* 2) Свободная центральная область 1:1 карусели (фото всегда с отступами сверху и снизу и по центру!) */
     .lb-viewport {
       position: relative;
       width: 100%;
+      max-width: 540px;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow: hidden;
       touch-action: none;
-      flex-shrink: 0;
-      transition: height 0.44s var(--spring-lush);
-      will-change: height;
+      will-change: transform;
+      transition: max-width 0.44s var(--spring-lush);
     }
     #lightbox.immersive .lb-viewport {
-      height: 100dvh !important;
-      transition: none;
+      max-width: 100vw;
+      height: 100dvh;
     }
 
     .lb-track {
@@ -998,7 +1002,7 @@
       flex: 0 0 100%;
       width: 100%;
       height: 100%;
-      padding: 0 4px;
+      padding: 6px 4px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1008,11 +1012,8 @@
       padding: 0;
     }
 
-    /* Стеклянная рамка фото (мгновенно и чисто растворяется в чёрном режиме без тёмного прямоугольника) */
     .lb-photo-frame {
       position: relative;
-      max-width: 100%;
-      max-height: 100%;
       padding: 5px;
       border-radius: 20px;
       display: inline-flex;
@@ -1020,7 +1021,7 @@
       justify-content: center;
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.42) 0%, rgba(190, 234, 255, 0.14) 52%, rgba(255, 255, 255, 0.30) 100%);
       border: 1px solid rgba(255, 255, 255, 0.84);
-      box-shadow: 0 16px 38px rgba(2, 22, 62, 0.40), inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+      box-shadow: 0 16px 38px rgba(2, 22, 62, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
       transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
     #lightbox.immersive .lb-photo-frame {
@@ -1035,8 +1036,8 @@
     }
 
     .lb-slide-img {
-      max-width: 100%;
-      max-height: 100%;
+      max-width: var(--vp-w, calc(100vw - 36px));
+      max-height: var(--vp-h, 52dvh);
       width: auto;
       height: auto;
       object-fit: contain;
@@ -1055,41 +1056,136 @@
       border-radius: 0;
     }
 
-    /* ================= ЕДИНАЯ МОРФ-ПАНЕЛЬ EXIF (ПОЛНАЯ ⇄ КОМПАКТНАЯ В ЧЁРНОМ РЕЖИМЕ) ================= */
-    .lb-bottom-glass {
+    /* 3) ONEPLUS-ЛЕНТА ПРЕВЬЮ МЕЖДУ ФОТО И EXIF (БЫСТРАЯ ПЕРЕМОТКА ПАЛЬЦЕМ + МИКРОВИБРАЦИЯ) */
+    .lb-filmstrip {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      height: 48px;
       flex-shrink: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+      transition:
+        opacity 0.36s ease,
+        transform 0.44s var(--spring-lush),
+        height 0.38s var(--spring-lush),
+        margin 0.38s var(--spring-lush);
+    }
+    #lightbox.ui-ready .lb-filmstrip {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    #lightbox.immersive .lb-filmstrip {
+      height: 0 !important;
+      opacity: 0;
+      border-width: 0;
+      pointer-events: none;
+      transform: translate3d(0, 18px, 0);
+    }
+
+    .fs-track {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 50%;
+      will-change: transform;
+      transition: transform 0.32s var(--spring-lush);
+    }
+    .fs-track.scrubbing {
+      transition: transform 0.08s linear;
+    }
+
+    .fs-thumb {
+      width: 30px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      opacity: 0.68;
+      background: rgba(8, 36, 84, 0.45);
+      transition:
+        width 0.24s var(--spring-liquid),
+        height 0.24s var(--spring-liquid),
+        margin 0.24s var(--spring-liquid),
+        opacity 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+    .fs-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .fs-thumb.active {
+      width: 38px;
+      height: 42px;
+      margin: 0 6px;
+      opacity: 1;
+      border: 2px solid #d8ff72;
+      box-shadow: 0 0 12px rgba(176, 255, 72, 0.65), 0 3px 8px rgba(0, 20, 62, 0.45);
+    }
+
+    /* 4) ЦЕНТРИРОВАННАЯ МОРФ-ПАНЕЛЬ EXIF (НИКОГДА НЕ УЕЗЖАЕТ ВЛЕВО!) */
+    .lb-bottom-anchor {
+      width: 100%;
+      max-width: 540px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    #lightbox.open.immersive .lb-bottom-anchor {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(5px, env(safe-area-inset-bottom));
+      max-width: 100vw;
+      padding: 0 10px;
+      z-index: 330;
+      pointer-events: none;
+    }
+
+    .lb-bottom-glass {
+      width: 100%;
       padding: 10px 12px;
       border-radius: 22px;
       opacity: 0;
       transform: translate3d(0, 22px, 0);
       transition: transform 0.46s var(--spring-lush), opacity 0.36s ease;
-      will-change: left, top, width, height, border-radius, transform, opacity;
+      will-change: width, height, border-radius, transform, opacity;
+      transform-origin: center center;
     }
     #lightbox.ui-ready .lb-bottom-glass {
       opacity: 1;
       transform: translate3d(0, 0, 0);
     }
 
-    /* Трансформированное состояние в чёрном режиме: тонкая полоска чуть ниже к краю экрана */
     #lightbox.open.immersive .lb-bottom-glass {
-      position: fixed;
-      left: 50%;
-      bottom: max(5px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
       width: max-content;
       max-width: calc(100vw - 16px);
-      padding: 4px 13px;
+      padding: 4px 14px;
       border-radius: 999px;
-      background: rgba(16, 20, 28, 0.66);
+      background: rgba(16, 20, 28, 0.68);
       border: 1px solid rgba(255, 255, 255, 0.24);
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       opacity: 1;
-      z-index: 330;
+      pointer-events: auto;
     }
     #lightbox.open.immersive .lb-bottom-glass::before {
-      opacity: 0.25;
+      opacity: 0.22;
     }
 
     .lb-full-pane {
@@ -1115,24 +1211,21 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
       transition: opacity 0.22s ease;
     }
-    #lightbox.immersive .lb-full-pane {
-      display: none;
-    }
-    #lightbox.immersive .lb-compact-pane {
-      display: flex;
-    }
+    #lightbox.immersive .lb-full-pane { display: none; }
+    #lightbox.immersive .lb-compact-pane { display: flex; }
 
     .lb-exif {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px 12px;
-      padding: 9px 12px;
+      gap: 6px 10px;
+      padding: 8px 11px;
       border-radius: 14px;
       background: linear-gradient(180deg, rgba(6, 30, 78, 0.62) 0%, rgba(4, 20, 56, 0.72) 100%);
       border: 1px solid rgba(190, 230, 255, 0.56);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
+      letter-spacing: 0.02em;
       line-height: 1.12;
       color: #ffffff;
       text-shadow: 0 1px 2px rgba(0, 10, 32, 0.9);
@@ -1146,7 +1239,7 @@
     .lb-exif b {
       display: block;
       font-family: var(--font-px);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #ffffff;
       text-transform: uppercase;
@@ -1263,7 +1356,7 @@
       </div>
     </header>
 
-    <!-- 2. Три глянцевые Aqua-кнопки (без перетекания между ними) + стеклянное вертикальное меню сортировки -->
+    <!-- 2. Три глянцевые Aqua-кнопки + стеклянное меню сортировки -->
     <div class="dock-anchor">
       <nav class="aero-glass aqua-dock" id="aqua-dock" aria-label="Управление">
         <button class="gel-btn green dim-target" id="btn-add-jpg"><span class="px-split">+ Тест JPG</span></button>
@@ -1293,32 +1386,37 @@
 
   </main>
 
-  <!-- Нативный просмотрщик -->
+  <!-- Нативный просмотрщик (без лишней обёртки, чтобы морф панели никогда не уезжал влево) -->
   <div id="lightbox" role="dialog" aria-modal="true">
-    <div class="lb-shell" id="lb-shell">
-      <div class="lb-head" id="lb-head">
-        <div class="lb-title-group">
-          <span class="lb-win-dot"></span>
-          <span class="lb-title px-split" id="lb-title">viewer</span>
-        </div>
-        <button class="lb-close dim-target" id="lb-close" aria-label="Закрыть">×</button>
+    <div class="lb-head" id="lb-head">
+      <div class="lb-title-group">
+        <span class="lb-win-dot"></span>
+        <span class="lb-title px-split" id="lb-title">viewer</span>
       </div>
+      <button class="lb-close dim-target" id="lb-close" aria-label="Закрыть">×</button>
+    </div>
 
-      <div class="lb-viewport" id="lb-viewport">
-        <div class="lb-track" id="lb-track">
-          <div class="lb-slide" id="slide-prev">
-            <div class="lb-photo-frame"><img class="lb-slide-img" id="img-prev" src="" alt="" /></div>
-          </div>
-          <div class="lb-slide" id="slide-curr">
-            <div class="lb-photo-frame" id="frame-curr"><img class="lb-slide-img" id="img-curr" src="" alt="" /></div>
-          </div>
-          <div class="lb-slide" id="slide-next">
-            <div class="lb-photo-frame"><img class="lb-slide-img" id="img-next" src="" alt="" /></div>
-          </div>
+    <div class="lb-viewport" id="lb-viewport">
+      <div class="lb-track" id="lb-track">
+        <div class="lb-slide" id="slide-prev">
+          <div class="lb-photo-frame"><img class="lb-slide-img" id="img-prev" src="" alt="" /></div>
+        </div>
+        <div class="lb-slide" id="slide-curr">
+          <div class="lb-photo-frame" id="frame-curr"><img class="lb-slide-img" id="img-curr" src="" alt="" /></div>
+        </div>
+        <div class="lb-slide" id="slide-next">
+          <div class="lb-photo-frame"><img class="lb-slide-img" id="img-next" src="" alt="" /></div>
         </div>
       </div>
+    </div>
 
-      <!-- Единая панель, которая морфится в компактную полоску даты/EXIF в чёрном режиме -->
+    <!-- Лента миниатюр как в галерее OnePlus (свайп пальцем + микровибрация) -->
+    <div class="aero-glass lb-filmstrip" id="lb-filmstrip" aria-label="Лента кадров">
+      <div class="fs-track" id="fs-track"></div>
+    </div>
+
+    <!-- Центрированная морф-панель EXIF -->
+    <div class="lb-bottom-anchor" id="lb-bottom-anchor">
       <div class="aero-glass lb-bottom-glass" id="lb-bottom-glass">
         <div class="lb-full-pane" id="lb-full-pane">
           <div class="lb-exif" id="lb-exif"></div>
@@ -1358,6 +1456,19 @@
         }
       } catch {}
 
+      /* Мягкая тактильная микровибрация (OnePlus / Android Chrome) с защитой от слипания */
+      let lastVibe = 0;
+      function haptic(ms = 9) {
+        const now = performance.now();
+        if (now - lastVibe < 36) return;
+        lastVibe = now;
+        try {
+          if (navigator.vibrate) navigator.vibrate(ms);
+        } catch {}
+      }
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+
       /* 2. Загрузка */
       const boot = document.getElementById("boot");
       const removeBoot = () => {
@@ -1367,7 +1478,7 @@
       };
       if (boot) {
         boot.addEventListener("click", removeBoot);
-        setTimeout(removeBoot, 1080);
+        setTimeout(removeBoot, 1060);
       }
 
       /* 3. Побуквенная разметка (парный глитч 2–3 букв) */
@@ -1389,7 +1500,7 @@
       }
       document.querySelectorAll(".px-split").forEach(el => setPixelText(el, el.textContent));
 
-      /* 4. РЕТРО-ОБЪЕКТЫ: ЗА СТЕКЛОМ + ЛЁГКИЙ БОКОВОЙ НАХЛЁСТ НА БЛОКИ (ОЧЕНЬ МЯГКИЙ МИКРО-ПАРАЛЛАКС) */
+      /* 4. ОТОБРАННЫЕ TECH/AERO ИКОНКИ (НИКАКИХ ФЛАГОВ!) + ЦЕНТРАЛЬНАЯ ОСЬ МЕЖДУ ФОТО */
       const retroField = document.getElementById("retro-field");
       const retroEdgeField = document.getElementById("retro-edge-field");
 
@@ -1403,24 +1514,25 @@
         "https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-actions-document-save-all.svg"
       ];
 
-      /* Задний слой (преломляется сквозь прозрачное стекло) */
+      /* Задний слой: включая центральную ось (center: true) ровно в зазоре между двумя колонками фото */
       const BACK_SLOTS = [
-        { side: "left",  x: 18, top: 10, size: 58, rot: -10, op: 0.88, spd: 0.045 },
-        { side: "right", x: 14, top: 18, size: 62, rot: 12,  op: 0.86, spd: 0.055 },
-        { side: "left",  x: 42, top: 34, size: 64, rot: -7,  op: 0.80, spd: 0.050 },
-        { side: "right", x: 26, top: 48, size: 58, rot: 11,  op: 0.82, spd: 0.042 },
-        { side: "left",  x: 20, top: 62, size: 56, rot: -13, op: 0.84, spd: 0.048 },
-        { side: "right", x: 18, top: 75, size: 54, rot: 9,   op: 0.86, spd: 0.040 },
-        { side: "left",  x: 44, top: 82, size: 48, rot: -8,  op: 0.84, spd: 0.036 }
+        { side: "center", x: 0,  top: 33, size: 52, rot: -9,  op: 0.88, spd: 0.044 },
+        { side: "center", x: 0,  top: 50, size: 54, rot: 11,  op: 0.86, spd: 0.052 },
+        { side: "center", x: 0,  top: 66, size: 50, rot: -12, op: 0.86, spd: 0.046 },
+        { side: "center", x: 0,  top: 81, size: 48, rot: 8,   op: 0.84, spd: 0.038 },
+        { side: "left",   x: 22, top: 11, size: 56, rot: -10, op: 0.86, spd: 0.042 },
+        { side: "right",  x: 16, top: 19, size: 58, rot: 12,  op: 0.86, spd: 0.048 },
+        { side: "left",   x: 16, top: 58, size: 52, rot: -13, op: 0.82, spd: 0.045 },
+        { side: "right",  x: 18, top: 73, size: 52, rot: 9,   op: 0.84, spd: 0.040 }
       ];
 
-      /* Боковой слой: слегка налазит на внешние края главных блоков, ловя внимание (pointer-events: none) */
+      /* Боковой слой: лёгкий нахлёст по внешним кромкам блоков */
       const EDGE_SLOTS = [
-        { side: "right", x: -12, top: 13, size: 48, rot: 14,  op: 0.94, spd: 0.060 },
-        { side: "left",  x: -14, top: 24, size: 46, rot: -15, op: 0.94, spd: 0.052 },
-        { side: "right", x: -13, top: 43, size: 48, rot: -11, op: 0.92, spd: 0.065 },
-        { side: "left",  x: -14, top: 64, size: 46, rot: 13,  op: 0.92, spd: 0.055 },
-        { side: "right", x: -11, top: 79, size: 44, rot: 10,  op: 0.90, spd: 0.048 }
+        { side: "right", x: -12, top: 13, size: 46, rot: 13,  op: 0.92, spd: 0.055 },
+        { side: "left",  x: -13, top: 24, size: 44, rot: -14, op: 0.92, spd: 0.048 },
+        { side: "right", x: -13, top: 44, size: 46, rot: -10, op: 0.90, spd: 0.058 },
+        { side: "left",  x: -13, top: 64, size: 44, rot: 12,  op: 0.90, spd: 0.050 },
+        { side: "right", x: -11, top: 79, size: 42, rot: 10,  op: 0.88, spd: 0.044 }
       ];
 
       const retroNodes = [];
@@ -1429,8 +1541,13 @@
         slots.forEach((slot, i) => {
           const wrap = document.createElement("div");
           wrap.className = "retro-prop dim-bg-target";
-          if (slot.side === "left") wrap.style.left = `${slot.x}px`;
-          else wrap.style.right = `${slot.x}px`;
+          if (slot.side === "center") {
+            wrap.style.left = `calc(50% - ${Math.round(slot.size / 2)}px)`;
+          } else if (slot.side === "left") {
+            wrap.style.left = `${slot.x}px`;
+          } else {
+            wrap.style.right = `${slot.x}px`;
+          }
           wrap.style.top = `${slot.top}dvh`;
           wrap.style.width = `${slot.size}px`;
           wrap.style.height = `${slot.size}px`;
@@ -1453,10 +1570,14 @@
       populateRetroLayer(retroField, BACK_SLOTS, 0);
       populateRetroLayer(retroEdgeField, EDGE_SLOTS, 3);
 
+      /* Строгий фильтр: только реальные Oxygen/Crystal гаджеты, камеры, диски, папки и планеты — ZERO флагов */
+      const ICON_ALLOW = /(camera|computer|monitor|drive|optical|disc|cdrom|dvd|folder|globe|network|browser|audio|music|headphone|video|photo|image|clock|time|weather|flash|usb|memory|phone|pda|floppy|printer|multimedia|kcolor|konqueror|plasma|desktop)/i;
+      const ICON_BLOCK = /(flag|country|locale|lang|arrow|go-|edit-|format-|dialog-|list-|user-trash|stop|cancel|warning|error|vietnam|china|russia|usa|uk|de|fr|jp)/i;
+
       (async () => {
         const queries = [
-          "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=24&gsrsearch=" + encodeURIComponent("Crystal_Project_ filetype:bitmap") + "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=128&format=json&origin=*",
-          "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=" + encodeURIComponent("Oxygen480-devices- OR Oxygen480-apps-") + "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=128&format=json&origin=*"
+          "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=36&gsrsearch=" + encodeURIComponent("Oxygen480-devices-") + "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=128&format=json&origin=*",
+          "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=" + encodeURIComponent("Oxygen480-places-folder OR Crystal_Project_k") + "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=128&format=json&origin=*"
         ];
         const extra = [];
         const seen = new Set(VERIFIED_ICONS);
@@ -1467,6 +1588,8 @@
             const data = await res.json();
             const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
             for (const p of pages) {
+              const title = p.title || "";
+              if (ICON_BLOCK.test(title) || !ICON_ALLOW.test(title)) continue;
               const info = p.imageinfo?.[0];
               if (!info || (info.mime !== "image/png" && info.mime !== "image/svg+xml")) continue;
               const src = info.thumburl || info.url;
@@ -1475,12 +1598,13 @@
           } catch {}
         }
         if (!extra.length) return;
-        for (let i = extra.length - 1; i > 0; i--) {
+        const pool = [...VERIFIED_ICONS, ...extra];
+        for (let i = pool.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [extra[i], extra[j]] = [extra[j], extra[i]];
+          [pool[i], pool[j]] = [pool[j], pool[i]];
         }
         retroNodes.forEach((node, idx) => {
-          const nextUrl = extra[idx % extra.length];
+          const nextUrl = pool[idx % pool.length];
           if (!nextUrl) return;
           const pre = new Image();
           pre.decoding = "async";
@@ -1489,7 +1613,7 @@
         });
       })();
 
-      /* Микро-параллакс при скролле: еле заметный мягкий сдвиг до ±34px */
+      /* Микро-параллакс при скролле */
       let scrollRaf = false;
       window.addEventListener("scroll", () => {
         if (scrollRaf) return;
@@ -1498,7 +1622,7 @@
           const y = window.scrollY;
           for (let i = 0; i < retroNodes.length; i++) {
             const n = retroNodes[i];
-            const dy = Math.max(-34, Math.min(34, -y * n.slot.spd));
+            const dy = Math.max(-32, Math.min(32, -y * n.slot.spd));
             n.wrap.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) rotate(${n.slot.rot}deg)`;
           }
           scrollRaf = false;
@@ -1636,7 +1760,7 @@
       }
       scheduleBgLoop();
 
-      /* 6. ПРОЗРАЧНОЕ МЕНЮ СОРТИРОВКИ С ВЕРТИКАЛЬНЫМ LIQUID GLASS ПОД ПАЛЬЦЕМ */
+      /* 6. ПРОЗРАЧНОЕ МЕНЮ СОРТИРОВКИ С ВЕРТИКАЛЬНЫМ LIQUID GLASS + МИКРОВИБРАЦИЯ */
       const sortMenu = document.getElementById("sort-menu");
       const sortLiquid = document.getElementById("sort-liquid");
       const sortOpts = [...sortMenu.querySelectorAll(".sort-opt")];
@@ -1658,7 +1782,6 @@
         const h = optEl.offsetHeight;
         let finalY = targetY;
 
-        /* Живое магнитное притяжение жидкого стекла к пальцу во время скольжения */
         if (fingerOffsetY !== null) {
           const minY = sortOpts[0].offsetTop;
           const maxY = sortOpts[sortOpts.length - 1].offsetTop;
@@ -1692,15 +1815,11 @@
         for (const opt of sortOpts) {
           const center = opt.offsetTop + opt.offsetHeight * 0.5;
           const dist = Math.abs(relY - center);
-          if (dist < bestDist) {
-            bestDist = dist;
-            best = opt;
-          }
+          if (dist < bestDist) { bestDist = dist; best = opt; }
         }
         return { opt: best, relY };
       }
 
-      /* Проведение пальцем по вертикальному списку сортировки */
       {
         let scrubbing = false;
         let hoveredOpt = null;
@@ -1718,26 +1837,27 @@
         sortMenu.addEventListener("touchmove", e => {
           if (!scrubbing || !e.touches[0]) return;
           const { opt, relY } = findSortOptAtY(e.touches[0].clientY);
-          hoveredOpt = opt;
+          if (opt !== hoveredOpt) {
+            hoveredOpt = opt;
+            haptic(8);
+          }
           positionSortLiquid(opt, true, relY);
         }, { passive: true });
 
-        const finishScrub = () => {
+        sortMenu.addEventListener("touchend", () => {
           if (!scrubbing) return;
           scrubbing = false;
           lastScrubTouch = Date.now();
           sortLiquid.classList.remove("scrubbing");
           if (hoveredOpt) applySortOption(hoveredOpt);
-        };
-        sortMenu.addEventListener("touchend", finishScrub, { passive: true });
+        }, { passive: true });
+
         sortMenu.addEventListener("touchcancel", () => {
           scrubbing = false;
           sortLiquid.classList.remove("scrubbing");
-          const activeOpt = sortOpts.find(o => o.dataset.sort === sortMode) || sortOpts[0];
-          positionSortLiquid(activeOpt, true);
+          positionSortLiquid(sortOpts.find(o => o.dataset.sort === sortMode) || sortOpts[0], true);
         }, { passive: true });
 
-        /* Мышь / обычный клик (ПК) */
         sortOpts.forEach(opt => {
           opt.addEventListener("pointerenter", e => {
             if (e.pointerType !== "touch") positionSortLiquid(opt, true);
@@ -1797,7 +1917,10 @@
         pfpImg.onerror = tryNext;
         tryNext();
       }
-      pfpTrigger.addEventListener("click", () => triggerDimensionalGlitch(pfpTrigger, "fg", true));
+      pfpTrigger.addEventListener("click", () => {
+        haptic(10);
+        triggerDimensionalGlitch(pfpTrigger, "fg", true);
+      });
 
       /* 8. EXIF-ГАЛЕРЕЯ */
       let items = [];
@@ -1819,13 +1942,14 @@
       const heroFlyWrap = document.getElementById("hero-fly-wrap");
       const heroFlyImg = document.getElementById("hero-fly-img");
       const lb = document.getElementById("lightbox");
-      const lbShell = document.getElementById("lb-shell");
       const lbViewport = document.getElementById("lb-viewport");
       const lbTrack = document.getElementById("lb-track");
       const imgPrev = document.getElementById("img-prev");
       const imgCurr = document.getElementById("img-curr");
       const imgNext = document.getElementById("img-next");
       const frameCurr = document.getElementById("frame-curr");
+      const lbFilmstrip = document.getElementById("lb-filmstrip");
+      const fsTrack = document.getElementById("fs-track");
       const lbBottom = document.getElementById("lb-bottom-glass");
       const lbFullPane = document.getElementById("lb-full-pane");
       const lbCompactPane = document.getElementById("lb-compact-pane");
@@ -1833,6 +1957,17 @@
       const lbExif = document.getElementById("lb-exif");
       const lbOrigLink = document.getElementById("lb-orig-link");
       const agentsStage = document.getElementById("agents-stage");
+
+      /* Динамический замер свободной области фото (гарантирует аккуратное вписывание без обрезаний и перекосов) */
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => {
+          const r = lbViewport.getBoundingClientRect();
+          if (r.width > 40 && r.height > 40) {
+            lbViewport.style.setProperty("--vp-w", `${Math.max(80, Math.floor(r.width - 20))}px`);
+            lbViewport.style.setProperty("--vp-h", `${Math.max(80, Math.floor(r.height - 22))}px`);
+          }
+        }).observe(lbViewport);
+      }
 
       function fmtDate(iso) {
         const d = new Date(iso);
@@ -1852,7 +1987,6 @@
         return Number.isNaN(d.getTime()) ? "" : d.toTimeString().slice(0, 5);
       }
 
-      /* Компактная строка в чёрном режиме: 10.12.26 · f/2.4 · 1/25s · ISO 800 (без названия) */
       function buildCompactMeta(item) {
         const parts = [fmtCompactDate(item.takenAt)];
         const s = String(item.settings || "");
@@ -2008,7 +2142,109 @@
         }
       }
 
-      /* ================= 9. ПРОСМОТРЩИК: ЖЁСТКАЯ ФИКСАЦИЯ ОСЕЙ + ЧИСТЫЙ МОРФ В ЧЁРНЫЙ РЕЖИМ ================= */
+      /* ================= 9. ONEPLUS FILMSTRIP SCRUBBER (С МИКРОВИБРАЦИЕЙ) ================= */
+      let fsNodes = [];
+
+      function buildFilmstrip() {
+        fsTrack.innerHTML = "";
+        fsNodes = [];
+        const frag = document.createDocumentFragment();
+        visibleFlat.forEach((item, idx) => {
+          const el = document.createElement("div");
+          el.className = `fs-thumb${idx === lbIdx ? " active" : ""}`;
+          el.dataset.idx = String(idx);
+          el.innerHTML = `<img src="${item.thumb}" alt="" loading="lazy" />`;
+          frag.appendChild(el);
+          fsNodes.push(el);
+        });
+        fsTrack.appendChild(frag);
+        requestAnimationFrame(() => centerFilmstrip(lbIdx, false));
+      }
+
+      function centerFilmstrip(idx, animate = true) {
+        if (!fsNodes.length) return;
+        fsNodes.forEach((n, i) => n.classList.toggle("active", i === idx));
+        const activeEl = fsNodes[idx];
+        if (!activeEl) return;
+
+        const stripW = lbFilmstrip.clientWidth || window.innerWidth;
+        const thumbCenter = activeEl.offsetLeft + activeEl.offsetWidth * 0.5;
+        const shift = stripW * 0.5 - thumbCenter;
+
+        if (!animate) fsTrack.style.transition = "none";
+        fsTrack.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+        if (!animate) {
+          void fsTrack.offsetWidth;
+          fsTrack.style.transition = "";
+        }
+      }
+
+      {
+        let fsScrubbing = false;
+        let fsStartX = 0;
+        let fsStartIdx = 0;
+        let fsMoved = false;
+        let fsTappedIdx = null;
+        let fsLastTouch = 0;
+
+        lbFilmstrip.addEventListener("touchstart", e => {
+          if (!e.touches[0] || visibleFlat.length <= 1 || isAnimatingLB) return;
+          fsScrubbing = true;
+          fsMoved = false;
+          fsStartX = e.touches[0].clientX;
+          fsStartIdx = lbIdx;
+          const hit = e.target.closest(".fs-thumb");
+          fsTappedIdx = hit ? Number(hit.dataset.idx) : null;
+          fsTrack.classList.add("scrubbing");
+        }, { passive: true });
+
+        lbFilmstrip.addEventListener("touchmove", e => {
+          if (!fsScrubbing || !e.touches[0]) return;
+          const dx = e.touches[0].clientX - fsStartX;
+          if (Math.abs(dx) > 6) fsMoved = true;
+          if (!fsMoved) return;
+
+          /* Свайп пальцем по ленте: плавный шаг каждые 26px + микровибрация на каждый кадр */
+          const stepDelta = Math.round(-dx / 26);
+          const nextIdx = Math.max(0, Math.min(visibleFlat.length - 1, fsStartIdx + stepDelta));
+          if (nextIdx !== lbIdx) {
+            resetZoom(false);
+            populateSlides(nextIdx);
+            centerFilmstrip(nextIdx, true);
+            haptic(9);
+          }
+        }, { passive: true });
+
+        const endFsScrub = () => {
+          if (!fsScrubbing) return;
+          fsScrubbing = false;
+          fsLastTouch = Date.now();
+          fsTrack.classList.remove("scrubbing");
+          if (!fsMoved && fsTappedIdx !== null && fsTappedIdx !== lbIdx) {
+            resetZoom(false);
+            populateSlides(fsTappedIdx);
+            centerFilmstrip(fsTappedIdx, true);
+            haptic(10);
+          }
+        };
+        lbFilmstrip.addEventListener("touchend", endFsScrub, { passive: true });
+        lbFilmstrip.addEventListener("touchcancel", endFsScrub, { passive: true });
+
+        /* Клик мышкой на ПК */
+        lbFilmstrip.addEventListener("click", e => {
+          if (Date.now() - fsLastTouch < 450 || isAnimatingLB) return;
+          const hit = e.target.closest(".fs-thumb");
+          if (!hit) return;
+          const targetIdx = Number(hit.dataset.idx);
+          if (!Number.isNaN(targetIdx) && targetIdx !== lbIdx) {
+            resetZoom(false);
+            populateSlides(targetIdx);
+            centerFilmstrip(targetIdx, true);
+          }
+        });
+      }
+
+      /* ================= 10. ПРОСМОТРЩИК: 1:1 КАРУСЕЛЬ + СИММЕТРИЧНЫЙ МОРФ + ЗУМ ================= */
       let zoomScale = 1;
       let panX = 0;
       let panY = 0;
@@ -2039,14 +2275,8 @@
 
       function clearMorphInline() {
         clearTimeout(morphCleanTimer);
-        lbBottom.style.position = "";
-        lbBottom.style.left = "";
-        lbBottom.style.top = "";
         lbBottom.style.width = "";
         lbBottom.style.height = "";
-        lbBottom.style.bottom = "";
-        lbBottom.style.right = "";
-        lbBottom.style.margin = "";
         lbBottom.style.transform = "";
         lbBottom.style.borderRadius = "";
         lbBottom.style.transition = "";
@@ -2054,47 +2284,23 @@
         lbCompactPane.style.opacity = "";
       }
 
-      function syncViewportHeight(imgEl = imgCurr, animate = true) {
-        if (lb.classList.contains("immersive")) return;
-        const maxW = Math.min(window.innerWidth - 16, 540) - 18;
-        const maxH = Math.max(150, Math.min(window.innerHeight * 0.57, window.innerHeight - 252));
-        const nw = imgEl.naturalWidth || 4;
-        const nh = imgEl.naturalHeight || 3;
-        const fitRatio = Math.min(maxW / nw, maxH / nh);
-        const h = Math.max(140, Math.min(maxH, Math.round(nh * fitRatio) + 12));
-
-        if (!animate) lbViewport.style.transition = "none";
-        lbViewport.style.height = `${h}px`;
-        if (!animate) {
-          void lbViewport.offsetHeight;
-          lbViewport.style.transition = "";
-        }
-        setTimeout(() => updateAgentsSmoothly(), animate ? 420 : 40);
-      }
-
       function updateAgentsSmoothly() {
         if (!lb.classList.contains("open")) {
           agentsStage.classList.remove("above-lb", "tucked-away");
           return;
         }
-        if (lb.classList.contains("immersive")) {
+        if (lb.classList.contains("immersive") || window.innerHeight < 580) {
           agentsStage.classList.add("tucked-away");
           return;
         }
-        const rect = lbShell.getBoundingClientRect();
-        const freeBottom = window.innerHeight - rect.bottom;
-        if (freeBottom >= 88) {
-          if (!agentsStage.classList.contains("above-lb")) {
-            agentsStage.classList.add("tucked-away", "above-lb");
-            requestAnimationFrame(() => {
-              void agentsStage.offsetHeight;
-              agentsStage.classList.remove("tucked-away");
-            });
-          } else {
+        if (!agentsStage.classList.contains("above-lb")) {
+          agentsStage.classList.add("tucked-away", "above-lb");
+          requestAnimationFrame(() => {
+            void agentsStage.offsetHeight;
             agentsStage.classList.remove("tucked-away");
-          }
+          });
         } else {
-          agentsStage.classList.add("tucked-away");
+          agentsStage.classList.remove("tucked-away");
         }
       }
 
@@ -2131,13 +2337,9 @@
         if (visibleFlat.length <= 1 || isAnimatingLB) return;
         isAnimatingLB = true;
         resetZoom(false);
+        haptic(9);
 
         const targetShift = direction > 0 ? "-200%" : "0%";
-        const targetImg = direction > 0 ? imgNext : imgPrev;
-        if (targetImg.complete && targetImg.naturalWidth > 0) {
-          syncViewportHeight(targetImg, true);
-        }
-
         lbTrack.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
         lbTrack.style.transform = `translate3d(${targetShift}, 0, 0)`;
 
@@ -2145,16 +2347,12 @@
           lbTrack.style.transition = "none";
           populateSlides(lbIdx + direction);
           lbTrack.style.transform = "translate3d(-100%, 0, 0)";
-          if (imgCurr.complete && imgCurr.naturalWidth > 0) {
-            syncViewportHeight(imgCurr, true);
-          } else {
-            imgCurr.onload = () => { imgCurr.onload = null; syncViewportHeight(imgCurr, true); };
-          }
+          centerFilmstrip(lbIdx, true);
           isAnimatingLB = false;
         }, 375);
       }
 
-      /* Бесшовный морфинг в чёрный полноэкранный режим и обратно (без рывков, без зума рамки!) */
+      /* Симметричный морф без сдвига влево + синхронизация чёрного theme-color */
       function toggleImmersive(forceState) {
         if (isAnimatingLB) return;
         const next = typeof forceState === "boolean" ? forceState : !lb.classList.contains("immersive");
@@ -2167,12 +2365,12 @@
         if (!next) resetZoom(false);
 
         lb.classList.toggle("immersive", next);
-        if (!next) syncViewportHeight(imgCurr, false);
+        if (metaTheme) metaTheme.content = next ? "#000000" : "#0c57cc";
 
         const nextPanelRect = lbBottom.getBoundingClientRect();
         const nextImgRect = imgCurr.getBoundingClientRect();
 
-        /* 1. Плавный FLIP-переход самой фотографии (только картинка, без рамки и теней!) */
+        /* 1. Плавный FLIP самого изображения */
         if (prevImgRect.width > 12 && nextImgRect.width > 12) {
           const dx = (prevImgRect.left + prevImgRect.width * 0.5) - (nextImgRect.left + nextImgRect.width * 0.5);
           const dy = (prevImgRect.top + prevImgRect.height * 0.5) - (nextImgRect.top + nextImgRect.height * 0.5);
@@ -2182,23 +2380,20 @@
           imgCurr.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
           void imgCurr.offsetWidth;
 
-          imgCurr.style.transition = "transform 0.48s cubic-bezier(0.22, 1, 0.36, 1)";
+          imgCurr.style.transition = "transform 0.46s cubic-bezier(0.22, 1, 0.36, 1)";
           imgCurr.style.transform = "translate3d(0, 0, 0) scale(1)";
         }
 
-        /* 2. Плавный морфинг панели EXIF (большое стекло ⇄ компактная полоска снизу) */
+        /* 2. Строго центрированный морф EXIF-панели (по оси центра, никогда не уходит влево) */
         if (prevPanelRect.width > 12 && nextPanelRect.width > 12) {
+          const dy = (prevPanelRect.top + prevPanelRect.height * 0.5) - (nextPanelRect.top + nextPanelRect.height * 0.5);
+          const dx = (prevPanelRect.left + prevPanelRect.width * 0.5) - (nextPanelRect.left + nextPanelRect.width * 0.5);
+
           lbBottom.style.transition = "none";
-          lbBottom.style.position = "fixed";
-          lbBottom.style.left = `${prevPanelRect.left}px`;
-          lbBottom.style.top = `${prevPanelRect.top}px`;
           lbBottom.style.width = `${prevPanelRect.width}px`;
           lbBottom.style.height = `${prevPanelRect.height}px`;
-          lbBottom.style.bottom = "auto";
-          lbBottom.style.right = "auto";
-          lbBottom.style.margin = "0";
-          lbBottom.style.transform = "none";
           lbBottom.style.borderRadius = next ? "22px" : "999px";
+          lbBottom.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
 
           if (next) lbCompactPane.style.opacity = "0";
           else lbFullPane.style.opacity = "0";
@@ -2206,26 +2401,27 @@
           void lbBottom.offsetWidth;
 
           lbBottom.style.transition =
-            "left 0.48s cubic-bezier(0.22, 1, 0.36, 1)," +
-            "top 0.48s cubic-bezier(0.22, 1, 0.36, 1)," +
-            "width 0.48s cubic-bezier(0.22, 1, 0.36, 1)," +
-            "height 0.48s cubic-bezier(0.22, 1, 0.36, 1)," +
-            "border-radius 0.48s cubic-bezier(0.22, 1, 0.36, 1)," +
-            "background 0.44s ease, border-color 0.44s ease";
-          lbBottom.style.left = `${nextPanelRect.left}px`;
-          lbBottom.style.top = `${nextPanelRect.top}px`;
+            "width 0.44s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "height 0.44s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "border-radius 0.44s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "transform 0.44s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "background 0.40s ease, border-color 0.40s ease";
           lbBottom.style.width = `${nextPanelRect.width}px`;
           lbBottom.style.height = `${nextPanelRect.height}px`;
           lbBottom.style.borderRadius = next ? "999px" : "22px";
+          lbBottom.style.transform = "translate3d(0, 0, 0)";
 
           setTimeout(() => {
             if (next) lbCompactPane.style.opacity = "1";
             else lbFullPane.style.opacity = "1";
-          }, 120);
+          }, 110);
 
-          morphCleanTimer = setTimeout(clearMorphInline, 500);
+          morphCleanTimer = setTimeout(clearMorphInline, 460);
         }
 
+        if (!next) {
+          requestAnimationFrame(() => centerFilmstrip(lbIdx, false));
+        }
         updateAgentsSmoothly();
       }
 
@@ -2237,6 +2433,7 @@
         sortMenu.classList.remove("open");
         resetZoom(false);
         lb.classList.remove("immersive");
+        if (metaTheme) metaTheme.content = "#0c57cc";
         agentsStage.classList.add("tucked-away");
 
         lbIdx = idxWrap(idx);
@@ -2247,17 +2444,18 @@
 
         lbTrack.style.transition = "none";
         lbTrack.style.transform = "translate3d(-100%, 0, 0)";
-        lbShell.style.transition = "none";
-        lbShell.style.transform = "translate3d(0, 0, 0) scale(1)";
+        lbViewport.style.transition = "none";
+        lbViewport.style.transform = "translate3d(0, 0, 0) scale(1)";
 
         populateSlides(lbIdx);
+        buildFilmstrip();
         frameCurr.style.visibility = "hidden";
 
         const launchHero = () => {
-          syncViewportHeight(imgCurr, false);
           lb.classList.add("open");
 
           requestAnimationFrame(() => {
+            centerFilmstrip(lbIdx, false);
             const toRect = frameCurr.getBoundingClientRect();
             if (fromRect && toRect.width > 12 && toRect.height > 12) {
               if (srcThumb) srcThumb.style.visibility = "hidden";
@@ -2277,20 +2475,20 @@
               lb.classList.add("ui-ready");
 
               heroFlyWrap.style.transition =
-                "left 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
-                "top 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
-                "width 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
-                "height 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
-                "padding 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
-                "border-radius 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)," +
-                "box-shadow 0.46s cubic-bezier(0.20, 0.92, 0.24, 1)";
+                "left 0.45s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "top 0.45s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "width 0.45s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "height 0.45s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "padding 0.45s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "border-radius 0.45s cubic-bezier(0.20, 0.92, 0.24, 1)," +
+                "box-shadow 0.45s cubic-bezier(0.20, 0.92, 0.24, 1)";
               heroFlyWrap.style.left = `${toRect.left}px`;
               heroFlyWrap.style.top = `${toRect.top}px`;
               heroFlyWrap.style.width = `${toRect.width}px`;
               heroFlyWrap.style.height = `${toRect.height}px`;
               heroFlyWrap.style.padding = "5px";
               heroFlyWrap.style.borderRadius = "20px";
-              heroFlyWrap.style.boxShadow = "0 16px 38px rgba(2, 22, 62, 0.40), inset 0 1.5px 0 rgba(255, 255, 255, 0.96)";
+              heroFlyWrap.style.boxShadow = "0 16px 38px rgba(2, 22, 62, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.96)";
 
               setTimeout(() => {
                 frameCurr.style.visibility = "visible";
@@ -2298,7 +2496,7 @@
                 if (srcThumb) srcThumb.style.visibility = "";
                 isAnimatingLB = false;
                 updateAgentsSmoothly();
-              }, 470);
+              }, 460);
             } else {
               frameCurr.style.visibility = "visible";
               lb.classList.add("ui-ready");
@@ -2322,6 +2520,7 @@
         isAnimatingLB = true;
         clearMorphInline();
         resetZoom(false);
+        if (metaTheme) metaTheme.content = "#0c57cc";
         agentsStage.classList.add("tucked-away");
 
         const item = visibleFlat[lbIdx];
@@ -2346,7 +2545,7 @@
           heroFlyWrap.style.height = `${fromRect.height}px`;
           heroFlyWrap.style.padding = "5px";
           heroFlyWrap.style.borderRadius = "20px";
-          heroFlyWrap.style.boxShadow = "0 16px 38px rgba(2, 22, 62, 0.40)";
+          heroFlyWrap.style.boxShadow = "0 16px 38px rgba(2, 22, 62, 0.38)";
 
           void heroFlyWrap.offsetWidth;
 
@@ -2370,14 +2569,14 @@
             heroFlyWrap.style.display = "none";
             dstThumb.style.visibility = "";
             frameCurr.style.visibility = "visible";
-            lbShell.style.transform = "";
+            lbViewport.style.transform = "";
             agentsStage.classList.remove("above-lb", "tucked-away");
             isAnimatingLB = false;
           }, 435);
         } else {
           setTimeout(() => {
             frameCurr.style.visibility = "visible";
-            lbShell.style.transform = "";
+            lbViewport.style.transform = "";
             agentsStage.classList.remove("above-lb", "tucked-away");
             isAnimatingLB = false;
           }, 420);
@@ -2389,9 +2588,9 @@
       document.getElementById("lb-prev").addEventListener("click", () => commitCarouselSlide(-1));
       document.getElementById("lb-next").addEventListener("click", () => commitCarouselSlide(1));
 
-      /* ================= 10. СТРОГАЯ ФИКСАЦИЯ ОСЕЙ ЖЕСТОВ + ДОВОДЧИКИ + ЗУМ ================= */
+      /* ================= 11. СТРОГАЯ ФИКСАЦИЯ ОСЕЙ ЖЕСТОВ + ДОВОДЧИКИ + ЗУМ ================= */
       {
-        let mode = "idle"; // idle | swipeX | swipeDown | pan | pinch | lockedOut
+        let mode = "idle";
         let sx = 0, sy = 0, startTime = 0;
         let lastDx = 0, lastDy = 0;
         let pinchStartDist = 0, pinchStartScale = 1;
@@ -2405,8 +2604,8 @@
             lbTrack.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
             lbTrack.style.transform = "translate3d(-100%, 0, 0)";
           } else if (mode === "swipeDown") {
-            lbShell.style.transition = "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
-            lbShell.style.transform = "translate3d(0, 0, 0) scale(1)";
+            lbViewport.style.transition = "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
+            lbViewport.style.transform = "translate3d(0, 0, 0) scale(1)";
           } else if (mode === "pinch" || mode === "pan") {
             if (zoomScale < 1.06) resetZoom(true);
             else { clampPan(); applyZoomTransform(true); }
@@ -2465,7 +2664,6 @@
             return;
           }
 
-          /* Однократный выбор оси после порога 12px: потом ось НЕ переключается до отпускания пальца */
           if (mode === "idle") {
             if (Math.hypot(dx, dy) < 12) return;
             if (Math.abs(dx) >= Math.abs(dy) * 0.95) {
@@ -2473,7 +2671,7 @@
               lbTrack.style.transition = "none";
             } else if (dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.4) {
               mode = "swipeDown";
-              lbShell.style.transition = "none";
+              lbViewport.style.transition = "none";
             } else {
               mode = "lockedOut";
               return;
@@ -2481,13 +2679,12 @@
           }
 
           if (mode === "swipeX") {
-            /* При фиксации swipeX вертикальное смещение полностью игнорируется */
             const dragX = visibleFlat.length > 1 ? dx : dx * 0.26;
             lbTrack.style.transform = `translate3d(calc(-100% + ${dragX.toFixed(1)}px), 0, 0)`;
           } else if (mode === "swipeDown") {
             const clampedY = Math.max(0, dy);
-            const sc = Math.max(0.76, 1 - clampedY / 920);
-            lbShell.style.transform = `translate3d(0, ${clampedY.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+            const sc = Math.max(0.74, 1 - clampedY / 880);
+            lbViewport.style.transform = `translate3d(0, ${clampedY.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
           }
         }, { passive: true });
 
@@ -2575,16 +2772,15 @@
       window.addEventListener("resize", () => {
         moveSeriesLiquid(seriesStrip.querySelector(".series-pill.active"), false);
         if (sortMenu.classList.contains("open")) {
-          const activeOpt = sortOpts.find(o => o.dataset.sort === sortMode) || sortOpts[0];
-          positionSortLiquid(activeOpt, false);
+          positionSortLiquid(sortOpts.find(o => o.dataset.sort === sortMode) || sortOpts[0], false);
         }
         if (lb.classList.contains("open")) {
-          syncViewportHeight(imgCurr, false);
+          centerFilmstrip(lbIdx, false);
           updateAgentsSmoothly();
         }
       }, { passive: true });
 
-      /* 11. Колонки и тестовый выбор JPG */
+      /* 12. Колонки и тестовый выбор JPG */
       document.getElementById("btn-cols").addEventListener("click", () => {
         oneCol = !oneCol;
         setPixelText(colsLabel, oneCol ? "1 кол." : "2 кол.");
@@ -2609,8 +2805,14 @@
               if (ex) {
                 const dt = ex.DateTimeOriginal || ex.CreateDate || ex.ModifyDate;
                 if (dt instanceof Date && !Number.isNaN(dt.getTime())) takenAt = dt.toISOString();
-                const cam = [ex.Make, ex.Model].filter(Boolean).join(" ").trim();
-                if (cam) camera = cam;
+                const make = String(ex.Make || "").trim();
+                const model = String(ex.Model || "").trim();
+                /* Убираем дублирование бренда ("OnePlus OnePlus Ace 6T" -> "OnePlus Ace 6T") */
+                if (model && make && model.toLowerCase().startsWith(make.toLowerCase())) {
+                  camera = model;
+                } else if (make || model) {
+                  camera = `${make} ${model}`.trim();
+                }
                 const exp = ex.ExposureTime
                   ? (ex.ExposureTime < 1 ? `1/${Math.round(1 / ex.ExposureTime)}s` : `${ex.ExposureTime}s`)
                   : null;
@@ -2655,66 +2857,70 @@
       })();
 
       render(false);
-      window.__triggerGlitch = (el) => triggerDimensionalGlitch(el, "bg", true);
+      window.__triggerGlitch = el => triggerDimensionalGlitch(el, "bg", true);
+      window.__haptic = haptic;
     })();
   </script>
 
-  <!-- Кликабельные и стабильные Скрепка и кот на траве (без звуков) -->
+  <!-- Надёжное подключение Скрепки и кота (раздельные try/catch + автоповтор, чтобы Скрепка не пропадала) -->
   <script type="module">
-    try {
-      const { initAgent } = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/index.mjs");
-      const agents = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/agents/index.mjs");
+    const clippyHost = document.getElementById("anchor-clippy");
+    const catHost = document.getElementById("anchor-cat");
+    const tagClippy = document.getElementById("tag-clippy");
+    const tagCat = document.getElementById("tag-cat");
 
-      const clippyHost = document.getElementById("anchor-clippy");
-      const catHost = document.getElementById("anchor-cat");
-      const tagClippy = document.getElementById("tag-clippy");
-      const tagCat = document.getElementById("tag-cat");
+    const clippyNotes = ["0x42", "???", "raw.jpg", "click!", "aero", "hi"];
+    const catNotes = ["meow", "...", "0_0", "404", "purr"];
 
-      const clippyNotes = ["0x42", "???", "raw.jpg", "click!", "aero", "hi"];
-      const catNotes = ["meow", "...", "0_0", "404", "purr"];
+    function lockSprite(node, host) {
+      if (!node || !host) return;
+      if (node.parentNode !== host) host.appendChild(node);
+      node.style.setProperty("position", "relative", "important");
+      node.style.setProperty("top", "0", "important");
+      node.style.setProperty("left", "0", "important");
+      node.style.setProperty("right", "auto", "important");
+      node.style.setProperty("bottom", "auto", "important");
+      node.style.setProperty("display", "block", "important");
+      node.style.setProperty("visibility", "visible", "important");
+      node.style.setProperty("opacity", "1", "important");
+      node.style.setProperty("pointer-events", "auto", "important");
+      node.style.setProperty("cursor", "pointer", "important");
+    }
 
-      function lockSprite(node, host) {
-        if (!node || !host) return;
-        if (node.parentNode !== host) host.appendChild(node);
-        node.style.setProperty("position", "relative", "important");
-        node.style.setProperty("top", "0", "important");
-        node.style.setProperty("left", "0", "important");
-        node.style.setProperty("right", "auto", "important");
-        node.style.setProperty("bottom", "auto", "important");
-        node.style.setProperty("display", "block", "important");
-        node.style.setProperty("visibility", "visible", "important");
-        node.style.setProperty("opacity", "1", "important");
-        node.style.setProperty("pointer-events", "auto", "important");
-        node.style.setProperty("cursor", "pointer", "important");
-      }
-
-      async function mountInteractiveAgent(agentDef, host, tagEl, notes, preferredList, intervalMs) {
-        if (!agentDef || !host) return;
+    async function mountOne(initAgent, agentDef, host, tagEl, notes, preferredList, intervalMs, attempt = 1) {
+      if (!agentDef || !host) return;
+      try {
         const before = new Set(document.querySelectorAll(".clippy"));
         const agent = await initAgent(agentDef);
         agent.show(true);
 
         const node =
-          [...document.querySelectorAll(".clippy")].find(el => !before.has(el)) ||
           agent._el?.[0] ||
-          agent._el;
+          (agent._el && agent._el.nodeType === 1 ? agent._el : null) ||
+          [...document.querySelectorAll(".clippy")].find(el => !before.has(el));
 
-        if (node && node.nodeType === 1) {
-          lockSprite(node, host);
-          new MutationObserver(() => {
-            if (node.style.display === "none" || node.style.visibility === "hidden") {
-              lockSprite(node, host);
-            }
-          }).observe(node, { attributes: true, attributeFilter: ["style"] });
-        }
+        if (!node) throw new Error("no-node");
+
+        lockSprite(node, host);
+        new MutationObserver(() => {
+          if (node.style.display === "none" || node.style.visibility === "hidden" || node.style.opacity === "0") {
+            lockSprite(node, host);
+          }
+        }).observe(node, { attributes: true, attributeFilter: ["style"] });
 
         const all = agent.animations ? agent.animations() : [];
         const safe = preferredList.filter(name => all.includes(name));
         const pool = safe.length ? safe : all.filter(name => !/Hide|Goodbye|SendMail|Save|Print|EmptyTrash/i.test(name));
 
         let tagTimer = null;
+        let lastReact = 0;
         const playReaction = e => {
           if (e) e.stopPropagation();
+          const now = Date.now();
+          if (now - lastReact < 280) return;
+          lastReact = now;
+
+          if (window.__haptic) window.__haptic(11);
           host.classList.remove("agent-hop");
           void host.offsetWidth;
           host.classList.add("agent-hop");
@@ -2737,6 +2943,7 @@
         };
 
         host.addEventListener("click", playReaction);
+        host.addEventListener("touchend", playReaction, { passive: true });
 
         if (pool.length) {
           setInterval(() => {
@@ -2744,19 +2951,30 @@
             try { agent.play(pool[Math.floor(Math.random() * pool.length)], 4500); } catch {}
           }, intervalMs);
         }
+      } catch {
+        if (attempt < 3) {
+          setTimeout(() => mountOne(initAgent, agentDef, host, tagEl, notes, preferredList, intervalMs, attempt + 1), 1400 * attempt);
+        }
       }
+    }
 
-      await mountInteractiveAgent(
+    try {
+      const { initAgent } = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/index.mjs");
+      const agents = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/agents/index.mjs");
+
+      await mountOne(
+        initAgent,
         agents.Clippy,
         clippyHost,
         tagClippy,
         clippyNotes,
-        ["Wave", "GetAttention", "Alert", "IdleEyeBrowRaise", "IdleFingerTap", "IdleHeadScratch", "LookLeft", "LookRight", "Thinking"],
+        ["Wave", "GetAttention", "IdleEyeBrowRaise", "IdleFingerTap", "IdleHeadScratch", "LookLeft", "LookRight", "Thinking"],
         7400
       );
 
       if (agents.Links) {
-        await mountInteractiveAgent(
+        await mountOne(
+          initAgent,
           agents.Links,
           catHost,
           tagCat,
