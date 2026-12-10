@@ -3,1017 +3,1254 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>⠀</title>
-  <meta name="theme-color" content="#1e88f5" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,600&family=Inter:wght@300;400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <title>Profile // Archive</title>
+  <meta name="theme-color" content="#0d4a96" />
+  <link rel="stylesheet" href="https://unpkg.com/7.css" />
+  <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js" defer></script>
   <style>
     :root {
-      --glass-border: rgba(255, 255, 255, 0.72);
-      --glass-edge: rgba(14, 62, 128, 0.22);
-      --ink: #0c2340;
-      --ink-soft: rgba(12, 35, 64, 0.62);
-      --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-serif: "Cormorant Garamond", Georgia, serif;
-      --font-px: "Silkscreen", "Courier New", monospace;
+      --aero-blue: #1a73e8;
+      --aero-glass-dark: rgba(11, 24, 44, 0.62);
+      --aero-glass-row: rgba(255, 255, 255, 0.14);
+      --aero-border: rgba(255, 255, 255, 0.42);
+      --aero-border-soft: rgba(255, 255, 255, 0.2);
+      --text-main: #ffffff;
+      --text-dim: rgba(232, 244, 255, 0.74);
+      --lime-glow: #7ef224;
+      --font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: #1a84f2;
-      color: var(--ink);
+      min-height: 100dvh;
+      background: #0a1f3d;
+      color: var(--text-main);
       font-family: var(--font-ui);
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
-      touch-action: manipulation;
     }
 
-    #boot {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      background:
-        radial-gradient(ellipse 90% 70% at 50% 24%, rgba(168, 232, 255, 0.92), rgba(28, 128, 240, 0.94) 62%, rgba(14, 82, 184, 0.98) 100%);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #boot.out {
-      opacity: 0;
-      transform: scale(1.04);
-      pointer-events: none;
-    }
-
-    .boot-card {
-      width: min(78vw, 256px);
-      padding: 18px 18px 16px;
-      border-radius: 22px;
-      position: relative;
-      overflow: hidden;
-      cursor: pointer;
-      background: linear-gradient(
-        160deg,
-        rgba(255, 255, 255, 0.64) 0%,
-        rgba(255, 255, 255, 0.24) 48%,
-        rgba(205, 240, 255, 0.22) 52%,
-        rgba(255, 255, 255, 0.44) 100%
-      );
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      box-shadow:
-        0 22px 48px rgba(8, 52, 120, 0.28),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-        inset 0 -2px 6px rgba(32, 132, 240, 0.2);
-      backdrop-filter: blur(22px) saturate(1.6);
-      -webkit-backdrop-filter: blur(22px) saturate(1.6);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .boot-card::before {
-      content: "";
-      position: absolute;
-      left: 6%;
-      right: 6%;
-      top: 4px;
-      height: 40%;
-      border-radius: 18px 18px 40% 40%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-      pointer-events: none;
-    }
-    .boot-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: relative;
-      z-index: 1;
-    }
-    .boot-orb {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #98f5ff 36%, #1c8cf5 74%, #0c48b8 100%);
-      box-shadow: 0 0 12px rgba(96, 224, 255, 0.8), inset 0 -1px 2px rgba(0, 38, 108, 0.4);
-    }
-    .boot-num {
-      font-family: var(--font-px);
-      font-size: 11px;
-      color: #0d3266;
-      letter-spacing: 0.06em;
-    }
-    .boot-bar {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 10px;
-      border-radius: 999px;
-      padding: 1.5px;
-      background: rgba(12, 46, 98, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      box-shadow: inset 0 1.5px 3px rgba(8, 40, 90, 0.25);
-      overflow: hidden;
-    }
-    .boot-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #e0ff8a 0%, #86ef1f 48%, #5ac700 50%, #a2ff3c 100%);
-      box-shadow: 0 0 10px rgba(134, 239, 31, 0.65);
-      transition: width 0.16s ease-out;
-    }
-
-    #scene {
+    /* ================= РЕАЛЬНЫЙ ФОТОГРАФИЧЕСКИЙ ФОН (БЕЗ ИИ-РИСОВКИ) ================= */
+    .real-backdrop {
       position: fixed;
       inset: 0;
       z-index: 0;
-      overflow: hidden;
-      background: linear-gradient(180deg, #0d74e8 0%, #3ca9ff 38%, #98dcff 68%, #e4f7ff 84%);
-      transition: filter 0.65s ease;
-    }
-    body[data-mode="aqua"] #scene {
-      background: linear-gradient(180deg, #026699 0%, #0ea8cc 40%, #6ce4f0 74%, #c6fff8 92%);
-    }
-    body[data-mode="grid"] #scene {
-      background: linear-gradient(180deg, #1668e6 0%, #4cb0ff 42%, #b0e2ff 74%, #eef9ff 90%);
-    }
-
-    .sky-clouds {
-      position: absolute;
-      inset: -6% -10% 18% -10%;
-      background-image: url("https://images.pexels.com/photos/12006619/pexels-photo-12006619.jpeg?auto=compress&cs=tinysrgb&w=1200");
-      background-size: cover;
-      background-position: center 20%;
-      mix-blend-mode: screen;
-      opacity: 0.62;
-      filter: grayscale(0.55) brightness(1.16) contrast(1.06);
-      animation: cloudDrift 48s ease-in-out infinite alternate;
-      will-change: transform;
-    }
-    @keyframes cloudDrift {
-      0% { transform: translate3d(-2%, 0, 0) scale(1.04); }
-      100% { transform: translate3d(2%, -1.5%, 0) scale(1.08); }
-    }
-
-    .sun-bloom {
-      position: absolute;
-      top: -14%;
-      right: -14%;
-      width: 340px;
-      height: 340px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(210, 246, 255, 0.45) 36%, rgba(120, 212, 255, 0.12) 64%, transparent 76%);
-      pointer-events: none;
-    }
-
-    .caustic-veil {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.65s ease;
-      background:
-        radial-gradient(ellipse 46% 32% at 24% 26%, rgba(180, 255, 255, 0.34), transparent 70%),
-        radial-gradient(ellipse 52% 36% at 78% 48%, rgba(130, 255, 224, 0.28), transparent 72%),
-        repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.08) 0 2px, transparent 2px 26px);
-      mix-blend-mode: overlay;
-      pointer-events: none;
-    }
-    body[data-mode="aqua"] .caustic-veil {
-      opacity: 1;
-    }
-
-    .retro-grid {
-      position: absolute;
-      inset: 0;
-      opacity: 0.22;
-      transition: opacity 0.55s ease;
+      background-color: #0e3a78;
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
-      background-size: 32px 32px;
-      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.2) 55%, transparent 82%);
-      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.2) 55%, transparent 82%);
-      pointer-events: none;
-    }
-    body[data-mode="grid"] .retro-grid {
-      opacity: 0.68;
-      background-size: 22px 22px;
-    }
-
-    .hill-far {
-      position: absolute;
-      left: -22%;
-      right: -22%;
-      bottom: 8dvh;
-      height: 26dvh;
-      border-radius: 56% 44% 0 0 / 55% 45% 0 0;
-      background: linear-gradient(180deg, #98ee44 0%, #56bd22 65%, #378f14 100%);
-      filter: blur(2px);
-      opacity: 0.85;
-      transition: filter 0.65s ease, opacity 0.65s ease;
-    }
-
-    .hill-near {
-      position: absolute;
-      left: -20%;
-      right: -20%;
-      bottom: -8dvh;
-      height: 34dvh;
-      border-radius: 46% 54% 0 0 / 34% 44% 0 0;
-      overflow: hidden;
-      background: linear-gradient(180deg, #86e624 0%, #4ab814 48%, #22780c 100%);
-      box-shadow:
-        0 -8px 28px rgba(176, 255, 110, 0.38),
-        inset 0 6px 18px rgba(242, 255, 185, 0.55);
-      transition: filter 0.65s ease;
-    }
-    .hill-near::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: url("https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=1200&q=85");
+        url("assets/bg.jpg"),
+        url("https://images.pexels.com/photos/12006619/pexels-photo-12006619.jpeg?auto=compress&cs=tinysrgb&w=1200");
       background-size: cover;
-      background-position: center 76%;
-      opacity: 0.76;
-      filter: saturate(1.4) brightness(1.06);
-      mix-blend-mode: hard-light;
-    }
-
-    body[data-mode="aqua"] .hill-far,
-    body[data-mode="aqua"] .hill-near {
-      filter: hue-rotate(48deg) saturate(1.15) brightness(0.92);
-    }
-
-    #bubble-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      z-index: 4;
+      background-position: center;
+      filter: saturate(1.18) brightness(0.68);
+      transform: scale(1.04);
       pointer-events: none;
     }
-
-    .stage-ui {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: max(12px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
-      pointer-events: none;
-    }
-
-    .glass-surface {
-      background: linear-gradient(
-        158deg,
-        rgba(255, 255, 255, 0.56) 0%,
-        rgba(255, 255, 255, 0.22) 44%,
-        rgba(210, 242, 255, 0.16) 54%,
-        rgba(255, 255, 255, 0.38) 100%
-      );
-      border: 1px solid rgba(255, 255, 255, 0.74);
-      box-shadow:
-        0 20px 44px rgba(10, 56, 118, 0.20),
-        0 2px 6px rgba(10, 56, 118, 0.10),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
-        inset 0 -1.5px 3px rgba(64, 162, 255, 0.22);
-      backdrop-filter: blur(22px) saturate(1.8) brightness(1.05);
-      -webkit-backdrop-filter: blur(22px) saturate(1.8) brightness(1.05);
-    }
-
-    .top-strip {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      pointer-events: auto;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      height: 32px;
-      padding: 0 13px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 500;
-      color: #0b2d5c;
-      letter-spacing: 0.03em;
-    }
-    .status-jewel {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 28%, #efffb5 0%, #78ec14 55%, #349600 100%);
-      box-shadow: 0 0 8px rgba(120, 236, 20, 0.85);
-    }
-    .coords-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 999px;
-      font-family: var(--font-px);
-      font-size: 9.5px;
-      color: #0b2d5c;
-      letter-spacing: 0.05em;
-    }
-
-    .aero-pane {
-      position: relative;
-      width: min(88vw, 344px);
-      border-radius: 26px;
-      overflow: hidden;
-      pointer-events: auto;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-    }
-    .aero-pane::before {
+    .real-backdrop::after {
       content: "";
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: linear-gradient(
-        132deg,
-        rgba(255, 255, 255, 0.44) 0%,
-        rgba(255, 255, 255, 0.08) 34%,
-        transparent 52%,
-        rgba(170, 235, 255, 0.16) 100%
-      );
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .pane-chrome {
-      position: relative;
-      z-index: 3;
-      height: 36px;
-      padding: 0 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.5);
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.56) 0%,
-        rgba(182, 230, 255, 0.24) 50%,
-        rgba(128, 204, 255, 0.20) 51%,
-        rgba(220, 246, 255, 0.32) 100%
+        rgba(8, 30, 68, 0.18) 0%,
+        rgba(8, 22, 46, 0.78) 46%,
+        rgba(6, 16, 34, 0.94) 100%
       );
     }
-    .chrome-label {
-      font-family: var(--font-px);
-      font-size: 9px;
-      color: rgba(12, 42, 86, 0.78);
-      letter-spacing: 0.08em;
-    }
-    .chrome-lights {
+
+    /* ================= STICKY ВЕРХНЯЯ ПАНЕЛЬ (КАК В SPOTIFY ПРИ СКРОЛЛЕ) ================= */
+    .sp-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      height: calc(54px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 12px 0;
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 10px;
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background 0.22s ease, border-color 0.22s ease, backdrop-filter 0.22s ease;
     }
-    .chrome-lights i {
-      display: block;
-      width: 10px;
-      height: 10px;
+    .sp-topbar.scrolled {
+      background: linear-gradient(
+        180deg,
+        rgba(38, 126, 224, 0.72) 0%,
+        rgba(14, 62, 134, 0.78) 52%,
+        rgba(10, 44, 98, 0.84) 100%
+      );
+      border-bottom-color: rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(18px) saturate(1.6);
+      -webkit-backdrop-filter: blur(18px) saturate(1.6);
+      box-shadow: 0 6px 20px rgba(0, 12, 36, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    button.sp-icon-btn {
+      all: unset;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 1px 3px rgba(10, 48, 108, 0.22);
-    }
-    .chrome-lights i:nth-child(1) {
-      background: radial-gradient(circle at 35% 30%, #ffffff, #88d4ff 65%, #3496f5);
-    }
-    .chrome-lights i:nth-child(2) {
-      background: radial-gradient(circle at 35% 30%, #ffffff, #b4ff66 65%, #5cc800);
-    }
-    .chrome-lights i:nth-child(3) {
-      background: radial-gradient(circle at 35% 30%, #ffffff, #ff99aa 65%, #e63950);
-    }
-
-    .pane-core {
-      position: relative;
-      z-index: 3;
-      padding: 26px 22px 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-      text-align: center;
-    }
-
-    .glass-orb-wrap {
-      position: relative;
-      width: 116px;
-      height: 116px;
       display: grid;
       place-items: center;
       cursor: pointer;
+      color: #fff;
+      font-size: 16px;
+      background: rgba(10, 26, 52, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
-    .glass-orb {
-      width: 104px;
-      height: 104px;
-      border-radius: 50%;
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.28) 26%, rgba(84, 198, 255, 0.24) 56%, rgba(128, 245, 72, 0.34) 84%, rgba(255, 255, 255, 0.65) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow:
-        0 18px 34px rgba(12, 72, 148, 0.24),
-        0 0 24px rgba(154, 240, 255, 0.38),
-        inset 0 6px 14px rgba(255, 255, 255, 0.85),
-        inset 0 -10px 18px rgba(34, 148, 230, 0.32);
-      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .glass-orb::before {
-      content: "";
-      position: absolute;
-      left: 16%;
-      top: 9%;
-      width: 58%;
-      height: 32%;
-      border-radius: 50%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
-      transform: rotate(-14deg);
-    }
-    .glass-orb::after {
-      content: "";
-      position: absolute;
-      right: 14%;
-      bottom: 11%;
-      width: 44%;
-      height: 22%;
-      border-radius: 50%;
-      background: radial-gradient(ellipse, rgba(174, 255, 86, 0.72), transparent 72%);
-      filter: blur(3px);
-    }
-    .glass-orb-wrap:active .glass-orb {
-      transform: scale(0.92);
+    button.sp-icon-btn:active {
+      transform: scale(0.93);
     }
 
-    .orb-pixel-core {
+    .sp-topbar-title {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
+    .sp-topbar.scrolled .sp-topbar-title {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= ОСНОВНОЙ КОНТЕЙНЕР ПРОФИЛЯ ================= */
+    .sp-app {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding-bottom: 146px;
+    }
+
+    /* ================= HERO-ШАПКА ПРОФИЛЯ (КАК В SPOTIFY) ================= */
+    .sp-hero {
+      position: relative;
+      width: 100%;
+      height: 44dvh;
+      min-height: 310px;
+      max-height: 430px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+    .sp-hero-photo {
       position: absolute;
       inset: 0;
-      margin: auto;
-      width: 26px;
-      height: 26px;
-      opacity: 0.78;
-      image-rendering: pixelated;
-      filter: drop-shadow(0 2px 6px rgba(16, 98, 198, 0.35));
-      animation: orbBob 3.6s ease-in-out infinite;
+      background-image:
+        url("assets/hero.jpg"),
+        url("https://images.unsplash.com/photo-1550631392-26e6823af219?auto=compress&cs=tinysrgb&w=1200");
+      background-size: cover;
+      background-position: center 35%;
+      will-change: transform;
     }
-    @keyframes orbBob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
+    /* Реальный стеклянный диагональный рефлекс Windows Aero поверх обложки */
+    .sp-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(128deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 26%, transparent 27%),
+        linear-gradient(180deg, rgba(8, 22, 48, 0.24) 0%, transparent 38%, rgba(8, 24, 52, 0.65) 78%, rgba(8, 22, 46, 0.96) 100%);
     }
 
-    .time-block {
+    .sp-hero-content {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sp-name {
+      margin: 0;
+      font-size: clamp(34px, 10vw, 48px);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-shadow: 0 3px 18px rgba(0, 18, 48, 0.68);
+    }
+    .sp-verified {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e6f4ff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
+    .sp-verified-badge {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(180deg, #74ccff 0%, #1c7ef2 50%, #105ac4 51%, #38a8ff 100%);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 2px 6px rgba(0, 82, 204, 0.55);
+    }
+
+    /* ================= ЗОНА СТАТИСТИКИ И ДЕЙСТВИЙ ================= */
+    .sp-sheet {
+      padding: 10px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sp-stats-line {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      letter-spacing: 0.01em;
+    }
+
+    .sp-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sp-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sp-mini-thumb {
+      width: 34px;
+      height: 44px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+      background: #102a52;
+    }
+    .sp-mini-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Глянцевые Aero-пилюли в стиле Windows 7 + Spotify */
+    button.aero-pill {
+      all: unset;
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.30) 0%,
+        rgba(255, 255, 255, 0.12) 49%,
+        rgba(12, 42, 92, 0.22) 50%,
+        rgba(255, 255, 255, 0.16) 100%
+      );
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 12px rgba(0, 14, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.12s ease;
+    }
+    button.aero-pill:active {
+      transform: scale(0.95);
+    }
+    button.aero-pill.is-active {
+      border-color: rgba(210, 255, 160, 0.85);
+      background: linear-gradient(180deg, rgba(164, 255, 76, 0.42) 0%, rgba(78, 198, 12, 0.45) 50%, rgba(56, 162, 6, 0.55) 100%);
+    }
+
+    .sp-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Крупная глянцевая зелёная кнопка (как Play в Spotify, но в Aero-стекле) */
+    button.aero-play-orb {
+      all: unset;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: #082800;
+      font-size: 18px;
+      border: 1.5px solid rgba(235, 255, 195, 0.9);
+      background: linear-gradient(180deg, #d8ff7a 0%, #7ee81c 48%, #48ba04 50%, #8bf22c 100%);
+      box-shadow:
+        0 8px 20px rgba(42, 168, 0, 0.44),
+        inset 0 2px 1px rgba(255, 255, 255, 0.92),
+        inset 0 -3px 6px rgba(18, 78, 0, 0.35);
+      transition: transform 0.14s ease;
+    }
+    button.aero-play-orb:active {
+      transform: scale(0.93);
+    }
+
+    /* ================= ЗАКРЕПЛЁННАЯ СТРОКА (АНАЛОГ «ЛЮБИМЫЕ ТРЕКИ») ================= */
+    .sp-pinned-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.08) 50%,
+        rgba(10, 36, 78, 0.18) 100%
+      );
+      border: 1px solid var(--aero-border-soft);
+      backdrop-filter: blur(14px) saturate(1.4);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 18px rgba(0, 14, 38, 0.25);
+    }
+    .sp-pinned-row:active {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .sp-avatar-wrap {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .sp-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      display: block;
+      background: #143a78;
+    }
+    .sp-avatar-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ccff66, #52c406);
+      border: 1.5px solid #0b2244;
+      color: #082400;
+      font-size: 9px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .sp-pinned-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .sp-pinned-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .sp-pinned-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= ЗАГОЛОВКИ ГРУПП (КАК «ПОПУЛЯРНОЕ» В SPOTIFY) ================= */
+    .sp-sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+    .sp-sec-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-shadow: 0 1px 6px rgba(0, 14, 42, 0.5);
+    }
+    button.sp-sec-link {
+      all: unset;
+      font-size: 12px;
+      font-weight: 600;
+      color: #9ed8ff;
+      cursor: pointer;
+    }
+
+    /* ================= СПИСОК КАДРОВ С EXIF (ГРУППИРОВКА КАК ТРЕКИ SPOTIFY) ================= */
+    .sp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sp-list.grid-view {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .sp-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .sp-row.active {
+      background: linear-gradient(
+        180deg,
+        rgba(104, 198, 255, 0.30) 0%,
+        rgba(28, 114, 224, 0.26) 100%
+      );
+      border-color: rgba(164, 228, 255, 0.65);
+    }
+    .sp-row:active {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .sp-list.grid-view .sp-row {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 7px;
+      gap: 7px;
+    }
+    .sp-list.grid-view .sp-num,
+    .sp-list.grid-view .sp-row-more {
+      display: none;
+    }
+    .sp-list.grid-view .sp-thumb {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+    }
+
+    .sp-num {
+      width: 18px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .sp-row.active .sp-num {
+      color: var(--lime-glow);
+    }
+
+    .sp-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #102a52;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .sp-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sp-row-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sp-row-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sp-row.active .sp-row-title {
+      color: #b8ff6b;
+    }
+
+    .sp-row-sub {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sp-exif-tag {
+      display: inline-grid;
+      place-items: center;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: rgba(212, 238, 255, 0.85);
+      color: #0b2448;
+      flex-shrink: 0;
+    }
+    .sp-row-more {
+      font-size: 11px;
+      font-weight: 600;
+      color: #b4e2ff;
+      padding: 4px 6px;
+      flex-shrink: 0;
+    }
+
+    /* ================= ГОРИЗОНТАЛЬНЫЕ ГРУППЫ-СЕРИИ (КАК АЛЬБОМЫ В SPOTIFY) ================= */
+    .sp-carousel {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .sp-carousel::-webkit-scrollbar {
+      display: none;
+    }
+    .sp-album-card {
+      width: 132px;
+      flex-shrink: 0;
+      padding: 7px;
+      border-radius: 11px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .sp-album-card.selected {
+      border-color: var(--lime-glow);
+      background: rgba(126, 242, 36, 0.14);
+    }
+    .sp-album-cover {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 7px;
+      overflow: hidden;
+      margin-bottom: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #0d2a54;
+    }
+    .sp-album-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sp-album-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sp-album-meta {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* ================= ПЛАВАЮЩАЯ НИЖНЯЯ AERO-ПЛАШКА + НАВИГАЦИЯ ================= */
+    .sp-bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 65;
+      padding: 0 8px max(8px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      background: linear-gradient(180deg, transparent 0%, rgba(6, 16, 36, 0.88) 44%, rgba(5, 13, 28, 0.98) 100%);
+    }
+
+    .sp-now-bar {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 504px;
+      margin: 0 auto;
+      padding: 7px 10px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: linear-gradient(
+        180deg,
+        rgba(64, 152, 244, 0.72) 0%,
+        rgba(22, 86, 174, 0.78) 50%,
+        rgba(14, 62, 134, 0.86) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(18px) saturate(1.6);
+      -webkit-backdrop-filter: blur(18px) saturate(1.6);
+      box-shadow: 0 8px 22px rgba(0, 10, 32, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+    .sp-now-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      flex-shrink: 0;
+    }
+    .sp-now-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .sp-now-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sp-now-exif {
+      font-size: 11px;
+      color: rgba(226, 244, 255, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sp-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 504px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-top: 2px;
+    }
+    button.sp-nav-item {
+      all: unset;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-    }
-    .clock-main {
-      font-family: var(--font-serif);
-      font-style: italic;
+      gap: 2px;
+      padding: 4px 0;
+      font-size: 10.5px;
       font-weight: 600;
-      font-size: 54px;
-      line-height: 0.94;
-      letter-spacing: -0.02em;
-      color: #0b2447;
-      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.75);
+      color: rgba(212, 232, 255, 0.64);
+      cursor: pointer;
     }
-    .clock-sub {
-      font-family: var(--font-px);
-      font-size: 9px;
-      color: rgba(12, 46, 94, 0.68);
-      letter-spacing: 0.14em;
+    button.sp-nav-item.active {
+      color: #ffffff;
+    }
+    button.sp-nav-item span:first-child {
+      font-size: 17px;
+      line-height: 1.1;
     }
 
-    .droplet {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 4;
-      opacity: 0;
-      transition: opacity 0.45s ease;
-      background: radial-gradient(circle at 36% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.15) 36%, rgba(160, 224, 255, 0.12) 72%, rgba(255, 255, 255, 0.75) 100%);
-      box-shadow:
-        0 3px 5px rgba(12, 46, 96, 0.22),
-        inset 0 -2px 3px rgba(255, 255, 255, 0.75);
-    }
-    body.dew-on .droplet {
-      opacity: 0.92;
-    }
-
-    .glass-dock {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px;
-      border-radius: 999px;
-    }
-
-    .dock-btn {
-      position: relative;
-      appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      border-radius: 999px;
-      height: 38px;
-      padding: 0 16px;
-      display: inline-flex;
+    /* ================= МОДАЛЬНОЕ ОКНО ПРОСМОТРА НА НАСТОЯЩЕМ 7.CSS ================= */
+    .win7-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: none;
       align-items: center;
       justify-content: center;
+      padding: 14px;
+      background: rgba(4, 16, 38, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .win7-backdrop.open {
+      display: flex;
+    }
+    .win7-modal {
+      width: 100%;
+      max-width: 440px;
+      color: #000;
+    }
+    .win7-modal .window-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .win7-photo-stage {
+      width: 100%;
+      max-height: 48dvh;
+      background: #0a1424;
+      border: 1px solid #7f9db9;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .win7-photo-stage img {
+      width: 100%;
+      max-height: 48dvh;
+      object-fit: contain;
+      display: block;
+    }
+    .exif-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
-      font-family: var(--font-ui);
-      font-size: 12.5px;
-      font-weight: 500;
-      line-height: 1;
-      color: #0d2b54;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.78) 0%,
-        rgba(232, 247, 255, 0.44) 50%,
-        rgba(205, 236, 255, 0.36) 51%,
-        rgba(255, 255, 255, 0.62) 100%
-      );
-      box-shadow:
-        0 4px 12px rgba(12, 54, 112, 0.14),
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.96);
-      cursor: pointer;
-      transition: transform 0.14s ease, background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+      font-size: 11.5px;
+      background: #f4f8fc;
+      border: 1px solid #b8cce0;
+      padding: 8px;
     }
-    .dock-btn:active {
-      transform: scale(0.94);
+    .exif-cell b {
+      display: block;
+      font-size: 10px;
+      color: #4b6584;
+      text-transform: uppercase;
     }
-    .dock-btn.active {
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.85);
-      background: linear-gradient(
-        180deg,
-        #7dd0ff 0%,
-        #2288f5 49%,
-        #126de0 50%,
-        #3ca8ff 100%
-      );
-      box-shadow:
-        0 6px 16px rgba(18, 104, 218, 0.36),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
-      text-shadow: 0 1px 2px rgba(8, 36, 92, 0.45);
+    .win7-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .dock-btn.icon-only {
-      width: 38px;
-      padding: 0;
-      font-size: 15px;
-    }
-    .dock-btn.dew-active {
-      color: #0e3800;
-      background: linear-gradient(
-        180deg,
-        #e4ff8f 0%,
-        #96f024 49%,
-        #6ed408 50%,
-        #a8ff3e 100%
-      );
-      box-shadow:
-        0 6px 14px rgba(72, 168, 0, 0.28),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.92);
+    .win7-actions a {
+      text-decoration: none;
     }
   </style>
 </head>
-<body data-mode="sky" class="dew-on">
+<body>
 
-  <div id="boot">
-    <div class="boot-card" id="boot-card">
-      <div class="boot-row">
-        <div class="boot-orb"></div>
-        <span class="boot-num" id="boot-num">00%</span>
+  <div class="real-backdrop" aria-hidden="true"></div>
+
+  <!-- Верхняя sticky-панель -->
+  <header class="sp-topbar" id="sp-topbar">
+    <button class="sp-icon-btn" id="btn-back-top" aria-label="Вверх">↑</button>
+    <div class="sp-topbar-title" id="topbar-name">PROFILE // ARCHIVE</div>
+    <button class="sp-icon-btn" id="btn-test-exif" title="Проверить свой JPG на EXIF">＋</button>
+  </header>
+
+  <input type="file" id="exif-file-input" accept="image/jpeg,image/webp,image/png" multiple hidden />
+
+  <main class="sp-app">
+
+    <!-- 1. HERO ПРОФИЛЯ (СЮДА ВСТАНЕТ ТВОЁ ОБРАБОТАННОЕ ФОТО assets/hero.jpg) -->
+    <section class="sp-hero" id="sec-profile">
+      <div class="sp-hero-photo" id="hero-photo"></div>
+      <div class="sp-hero-content">
+        <h1 class="sp-name" id="profile-name">ARCHIVE</h1>
+        <div class="sp-verified">
+          <span class="sp-verified-badge">✓</span>
+          <span>EXIF · Telegram Channel Mirror</span>
+        </div>
       </div>
-      <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div></div>
+    </section>
+
+    <section class="sp-sheet">
+      <div class="sp-stats-line" id="stats-line">Сортировка по дате съёмки (EXIF) · Оригиналы 40+ МБ в ТГК</div>
+
+      <!-- 2. ПАНЕЛЬ ДЕЙСТВИЙ (КАК В SPOTIFY) -->
+      <div class="sp-actions">
+        <div class="sp-actions-left">
+          <div class="sp-mini-thumb">
+            <img id="mini-avatar" src="assets/avatar.jpg" onerror="this.src='https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=200&q=80'" alt="" />
+          </div>
+          <button class="aero-pill" id="btn-sort">EXIF Дата ↓</button>
+          <button class="aero-pill" id="btn-upload-test">＋ Тест JPG</button>
+        </div>
+
+        <div class="sp-actions-right">
+          <button class="sp-icon-btn" id="btn-layout" title="Список / Сетка">⊞</button>
+          <button class="aero-play-orb" id="btn-open-latest" aria-label="Открыть свежий кадр">▶</button>
+        </div>
+      </div>
+
+      <!-- 3. ЗАКРЕПЛЁННЫЙ БЛОК (АНАЛОГ «ЛЮБИМЫЕ ТРЕКИ») -->
+      <div class="sp-pinned-row" id="pinned-all">
+        <div class="sp-avatar-wrap">
+          <img class="sp-avatar" src="assets/avatar.jpg" onerror="this.src='https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=200&q=80'" alt="" />
+          <span class="sp-avatar-badge">★</span>
+        </div>
+        <div class="sp-pinned-info">
+          <div class="sp-pinned-title">Все оригиналы из ТГК</div>
+          <div class="sp-pinned-sub" id="pinned-sub">Загрузка индекса gallery.json...</div>
+        </div>
+        <span style="color:rgba(255,255,255,0.65);font-size:18px;">›</span>
+      </div>
+
+      <!-- 4. ГРУППИРОВКА ПО СЕРИЯМ / МЕСЯЦАМ (КАК РЕЛИЗЫ В SPOTIFY) -->
+      <div class="sp-sec-head" id="sec-series">
+        <h2>Серии съёмок</h2>
+        <button class="sp-sec-link" id="btn-reset-filter">Показать все</button>
+      </div>
+      <div class="sp-carousel" id="series-carousel"></div>
+
+      <!-- 5. ОСНОВНАЯ ЛЕНТА КАДРОВ С EXIF (КАК «ПОПУЛЯРНОЕ» В SPOTIFY) -->
+      <div class="sp-sec-head" id="sec-feed">
+        <h2 id="feed-heading">По дате съёмки</h2>
+        <button class="sp-sec-link" id="btn-toggle-all">Свернуть / Все</button>
+      </div>
+      <div class="sp-list" id="photo-list"></div>
+    </section>
+
+  </main>
+
+  <!-- 6. НИЖНЯЯ ПЛАВАЮЩАЯ ПЛАШКА + НАВИГАЦИЯ -->
+  <div class="sp-bottom-dock">
+    <div class="sp-now-bar" id="now-bar">
+      <img class="sp-now-thumb" id="now-thumb" src="https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=200&q=80" alt="" />
+      <div class="sp-now-info">
+        <div class="sp-now-title" id="now-title">Выбери кадр для EXIF-инспектора</div>
+        <div class="sp-now-exif" id="now-exif">Ожидание gallery.json или локального JPG</div>
+      </div>
+      <button class="sp-icon-btn" id="now-open-btn" aria-label="Открыть">⤢</button>
+    </div>
+
+    <nav class="sp-nav" aria-label="Навигация">
+      <button class="sp-nav-item active" data-nav="#sec-profile"><span>⌂</span><span>Профиль</span></button>
+      <button class="sp-nav-item" data-nav="#sec-series"><span>◫</span><span>Серии</span></button>
+      <button class="sp-nav-item" data-nav="#sec-feed"><span>▤</span><span>EXIF-лента</span></button>
+    </nav>
+  </div>
+
+  <!-- 7. НАСТОЯЩЕЕ WINDOWS 7 AERO GLASS ОКНО (ИЗ БИБЛИОТЕКИ 7.CSS) -->
+  <div class="win7-backdrop" id="win7-modal" role="dialog" aria-modal="true">
+    <div class="window glass active win7-modal">
+      <div class="title-bar">
+        <div class="title-bar-text" id="modal-title">Windows Photo Viewer — EXIF</div>
+        <div class="title-bar-controls">
+          <button aria-label="Close" id="modal-close"></button>
+        </div>
+      </div>
+      <div class="window-body has-space">
+        <div class="win7-photo-stage">
+          <img id="modal-img" src="" alt="" />
+        </div>
+        <div class="exif-grid" id="modal-exif"></div>
+        <div class="win7-actions">
+          <div style="display:flex;gap:6px;">
+            <button id="modal-prev">◀ Пред</button>
+            <button id="modal-next">След ▶</button>
+          </div>
+          <a id="modal-orig-link" href="#" target="_blank" rel="noopener">
+            <button class="default" id="modal-orig-btn">Оригинал в ТГК</button>
+          </a>
+        </div>
+      </div>
+      <div class="status-bar">
+        <p class="status-bar-field" id="modal-status-size">Размер: —</p>
+        <p class="status-bar-field" id="modal-status-date">Дата EXIF: —</p>
+      </div>
     </div>
   </div>
 
-  <div id="scene" aria-hidden="true">
-    <div class="sky-clouds"></div>
-    <div class="sun-bloom"></div>
-    <div class="caustic-veil"></div>
-    <div class="retro-grid"></div>
-    <div class="hill-far"></div>
-    <div class="hill-near"></div>
-  </div>
-
-  <canvas id="bubble-canvas" aria-hidden="true"></canvas>
-
-  <main class="stage-ui">
-    <header class="top-strip">
-      <div class="status-pill glass-surface">
-        <span class="status-jewel"></span>
-        <span id="mode-label">sky</span>
-      </div>
-      <div class="coords-pill glass-surface" id="coords">000 · 000</div>
-    </header>
-
-    <section class="aero-pane glass-surface" id="aero-pane">
-      <div class="pane-chrome">
-        <span class="chrome-label">AERO // 06</span>
-        <div class="chrome-lights"><i></i><i></i><i></i></div>
-      </div>
-
-      <div class="pane-core">
-        <div class="glass-orb-wrap" id="orb-trigger">
-          <div class="glass-orb">
-            <svg class="orb-pixel-core" viewBox="0 0 12 12" shape-rendering="crispEdges">
-              <rect x="4" y="1" width="4" height="10" fill="#ffffff" opacity="0.35"/>
-              <rect x="1" y="4" width="10" height="4" fill="#ffffff" opacity="0.35"/>
-              <rect x="5" y="2" width="2" height="8" fill="#ffffff"/>
-              <rect x="2" y="5" width="8" height="2" fill="#ffffff"/>
-              <rect x="4" y="4" width="4" height="4" fill="#d4ff78"/>
-              <rect x="5" y="5" width="2" height="2" fill="#ffffff"/>
-            </svg>
-          </div>
-        </div>
-
-        <div class="time-block">
-          <div class="clock-main" id="clock-main">00:00</div>
-          <div class="clock-sub" id="clock-sub">00 SEC · 2006</div>
-        </div>
-      </div>
-
-      <span class="droplet" style="width:9px;height:11px;top:48px;left:18px;"></span>
-      <span class="droplet" style="width:6px;height:6px;top:64px;left:28px;"></span>
-      <span class="droplet" style="width:12px;height:14px;top:84px;right:20px;"></span>
-      <span class="droplet" style="width:7px;height:8px;bottom:34px;left:32px;"></span>
-      <span class="droplet" style="width:5px;height:5px;bottom:52px;right:34px;"></span>
-      <span class="droplet" style="width:10px;height:12px;bottom:22px;right:22px;"></span>
-    </section>
-
-    <nav class="glass-dock glass-surface" aria-label="Controls">
-      <button class="dock-btn active" data-set-mode="sky">sky</button>
-      <button class="dock-btn" data-set-mode="aqua">aqua</button>
-      <button class="dock-btn" data-set-mode="grid">y2k</button>
-      <button class="dock-btn icon-only dew-active" id="btn-dew" aria-label="Dew">💧</button>
-    </nav>
-  </main>
-
   <script>
     (() => {
-      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      /* =========================================================================
+         СТРУКТУРА ДАННЫХ КАРКАСА (СЮДА ПОЗЖЕ ПОДКЛЮЧИТСЯ АВТОГЕНЕРИРУЕМЫЙ gallery.json ИЗ ТГК)
+         ========================================================================= */
+      const DEMO_SCHEMA = [
+        {
+          id: "tg-101",
+          title: "DSC04812.JPG",
+          series: "2026-12 · Улица",
+          takenAt: "2026-12-08T17:42:10",
+          camera: "RAW Camera · 35mm",
+          settings: "f/1.8 · 1/500s · ISO 100",
+          sizeMB: 44.2,
+          thumb: "https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=400&q=80",
+          preview: "https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=1200&q=85",
+          tgOriginalUrl: "https://t.me/"
+        },
+        {
+          id: "tg-102",
+          title: "DSC04789.JPG",
+          series: "2026-12 · Улица",
+          takenAt: "2026-12-05T13:15:44",
+          camera: "RAW Camera · 50mm",
+          settings: "f/2.2 · 1/1000s · ISO 100",
+          sizeMB: 41.8,
+          thumb: "https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=400&q=80",
+          preview: "https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=1200&q=85",
+          tgOriginalUrl: "https://t.me/"
+        },
+        {
+          id: "tg-103",
+          title: "DSC04610.JPG",
+          series: "2026-11 · Город",
+          takenAt: "2026-11-24T19:08:22",
+          camera: "RAW Camera · 28mm",
+          settings: "f/2.0 · 1/125s · ISO 800",
+          sizeMB: 46.5,
+          thumb: "https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=400&q=80",
+          preview: "https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=1200&q=85",
+          tgOriginalUrl: "https://t.me/"
+        },
+        {
+          id: "tg-104",
+          title: "DSC04503.JPG",
+          series: "2026-11 · Город",
+          takenAt: "2026-11-18T11:30:05",
+          camera: "RAW Camera · 85mm",
+          settings: "f/2.8 · 1/640s · ISO 200",
+          sizeMB: 43.1,
+          thumb: "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=400&q=80",
+          preview: "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=1200&q=85",
+          tgOriginalUrl: "https://t.me/"
+        },
+        {
+          id: "tg-105",
+          title: "DSC04290.JPG",
+          series: "2026-10 · Ночь",
+          takenAt: "2026-10-29T22:51:18",
+          camera: "RAW Camera · 35mm",
+          settings: "f/1.4 · 1/60s · ISO 1600",
+          sizeMB: 48.9,
+          thumb: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=400&q=80",
+          preview: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1200&q=85",
+          tgOriginalUrl: "https://t.me/"
+        }
+      ];
 
-      const boot = document.getElementById("boot");
-      const bootFill = document.getElementById("boot-fill");
-      const bootNum = document.getElementById("boot-num");
-      let bootDone = false;
+      let allItems = [...DEMO_SCHEMA];
+      let activeSeries = "ALL";
+      let sortMode = "date_desc"; // date_desc | date_asc | size_desc
+      let visibleItems = [];
+      let selectedId = null;
+      let modalIdx = 0;
 
-      function finishBoot() {
-        if (bootDone) return;
-        bootDone = true;
-        boot.classList.add("out");
-        setTimeout(() => boot.remove(), 580);
+      const topbar = document.getElementById("sp-topbar");
+      const heroPhoto = document.getElementById("hero-photo");
+      const listEl = document.getElementById("photo-list");
+      const seriesEl = document.getElementById("series-carousel");
+      const statsLine = document.getElementById("stats-line");
+      const pinnedSub = document.getElementById("pinned-sub");
+      const feedHeading = document.getElementById("feed-heading");
+      const btnSort = document.getElementById("btn-sort");
+
+      const nowThumb = document.getElementById("now-thumb");
+      const nowTitle = document.getElementById("now-title");
+      const nowExif = document.getElementById("now-exif");
+
+      const modal = document.getElementById("win7-modal");
+      const modalTitle = document.getElementById("modal-title");
+      const modalImg = document.getElementById("modal-img");
+      const modalExif = document.getElementById("modal-exif");
+      const modalOrigLink = document.getElementById("modal-orig-link");
+      const modalOrigBtn = document.getElementById("modal-orig-btn");
+      const modalStatusSize = document.getElementById("modal-status-size");
+      const modalStatusDate = document.getElementById("modal-status-date");
+
+      function formatExifDate(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "Дата неизвестна";
+        return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "short", year: "numeric" }) +
+          " · " + d.toTimeString().slice(0, 5);
       }
 
-      document.getElementById("boot-card").addEventListener("click", finishBoot);
-
-      let pct = 0;
-      const bootTimer = setInterval(() => {
-        if (bootDone) {
-          clearInterval(bootTimer);
-          return;
+      function sortItems(arr) {
+        const copy = [...arr];
+        if (sortMode === "date_desc") {
+          copy.sort((a, b) => new Date(b.takenAt) - new Date(a.takenAt));
+        } else if (sortMode === "date_asc") {
+          copy.sort((a, b) => new Date(a.takenAt) - new Date(b.takenAt));
+        } else {
+          copy.sort((a, b) => (b.sizeMB || 0) - (a.sizeMB || 0));
         }
-        pct = Math.min(100, pct + Math.floor(14 + Math.random() * 19));
-        bootFill.style.width = `${pct}%`;
-        bootNum.textContent = `${String(pct).padStart(2, "0")}%`;
-        if (pct >= 100) {
-          clearInterval(bootTimer);
-          setTimeout(finishBoot, 240);
-        }
-      }, 150);
-
-      const clockMain = document.getElementById("clock-main");
-      const clockSub = document.getElementById("clock-sub");
-      function updateClock() {
-        const now = new Date();
-        const hh = String(now.getHours()).padStart(2, "0");
-        const mm = String(now.getMinutes()).padStart(2, "0");
-        const ss = String(now.getSeconds()).padStart(2, "0");
-        clockMain.textContent = `${hh}:${mm}`;
-        clockSub.textContent = `${ss} SEC · 06`;
+        return copy;
       }
-      updateClock();
-      setInterval(updateClock, 1000);
 
-      const modeLabel = document.getElementById("mode-label");
-      const modeNames = { sky: "sky", aqua: "aqua", grid: "y2k" };
-      document.querySelectorAll("[data-set-mode]").forEach(btn => {
-        btn.addEventListener("click", e => {
-          e.stopPropagation();
-          const m = btn.dataset.setMode;
-          document.body.dataset.mode = m;
-          modeLabel.textContent = modeNames[m] || m;
-          document.querySelectorAll("[data-set-mode]").forEach(b => b.classList.remove("active"));
+      function renderSeries() {
+        const groups = new Map();
+        for (const item of allItems) {
+          const key = item.series || "Без серии";
+          if (!groups.has(key)) groups.set(key, { name: key, cover: item.thumb, count: 0, totalMB: 0 });
+          const g = groups.get(key);
+          g.count++;
+          g.totalMB += Number(item.sizeMB || 0);
+        }
+
+        seriesEl.innerHTML = "";
+        groups.forEach(g => {
+          const card = document.createElement("div");
+          card.className = `sp-album-card${activeSeries === g.name ? " selected" : ""}`;
+          card.innerHTML = `
+            <div class="sp-album-cover"><img src="${g.cover}" alt="" loading="lazy" /></div>
+            <div class="sp-album-name">${g.name}</div>
+            <div class="sp-album-meta">${g.count} фото · ${g.totalMB.toFixed(0)} МБ</div>
+          `;
+          card.addEventListener("click", () => {
+            activeSeries = activeSeries === g.name ? "ALL" : g.name;
+            renderAll();
+          });
+          seriesEl.appendChild(card);
+        });
+      }
+
+      function updateNowBar(item) {
+        if (!item) return;
+        selectedId = item.id;
+        nowThumb.src = item.thumb;
+        nowTitle.textContent = item.title;
+        nowExif.textContent = `${formatExifDate(item.takenAt)} · ${item.settings} · ${item.sizeMB.toFixed(1)} МБ`;
+      }
+
+      function renderList() {
+        const filtered = activeSeries === "ALL"
+          ? allItems
+          : allItems.filter(i => i.series === activeSeries);
+        visibleItems = sortItems(filtered);
+
+        feedHeading.textContent = activeSeries === "ALL" ? "По дате съёмки" : activeSeries;
+
+        const totalMB = allItems.reduce((acc, i) => acc + Number(i.sizeMB || 0), 0);
+        const seriesCount = new Set(allItems.map(i => i.series)).size;
+        statsLine.textContent = `${allItems.length} кадров · ${totalMB.toFixed(0)} МБ оригиналов · EXIF-индекс`;
+        pinnedSub.textContent = `${allItems.length} фото · ${seriesCount} серий · сортировка по EXIF`;
+
+        listEl.innerHTML = "";
+        visibleItems.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = `sp-row${item.id === selectedId ? " active" : ""}`;
+          row.innerHTML = `
+            <div class="sp-num">${idx + 1}</div>
+            <div class="sp-thumb"><img src="${item.thumb}" alt="" loading="lazy" /></div>
+            <div class="sp-row-main">
+              <div class="sp-row-title">${item.title}</div>
+              <div class="sp-row-sub">
+                <span class="sp-exif-tag">EXIF</span>
+                <span>${formatExifDate(item.takenAt)} · ${item.camera}</span>
+              </div>
+            </div>
+            <div class="sp-row-more">${item.sizeMB.toFixed(1)} МБ</div>
+          `;
+          row.addEventListener("click", () => {
+            updateNowBar(item);
+            openModal(idx);
+            renderList();
+          });
+          listEl.appendChild(row);
+        });
+
+        if (!selectedId && visibleItems.length) {
+          updateNowBar(visibleItems[0]);
+        }
+      }
+
+      function renderAll() {
+        renderSeries();
+        renderList();
+      }
+
+      /* ================= МОДАЛЬНОЕ ОКНО WINDOWS 7 PHOTO VIEWER ================= */
+      function openModal(idx) {
+        if (!visibleItems.length) return;
+        modalIdx = (idx + visibleItems.length) % visibleItems.length;
+        const item = visibleItems[modalIdx];
+        updateNowBar(item);
+
+        modalTitle.textContent = `${item.title} — Windows Photo Viewer`;
+        modalImg.src = item.preview;
+        modalExif.innerHTML = `
+          <div class="exif-cell"><b>Дата съёмки</b>${formatExifDate(item.takenAt)}</div>
+          <div class="exif-cell"><b>Камера / Оптика</b>${item.camera}</div>
+          <div class="exif-cell"><b>Экспозиция</b>${item.settings}</div>
+          <div class="exif-cell"><b>Серия</b>${item.series}</div>
+        `;
+        modalStatusSize.textContent = `Оригинал: ${item.sizeMB.toFixed(2)} МБ`;
+        modalStatusDate.textContent = `EXIF: ${item.takenAt.replace("T", " ").slice(0, 16)}`;
+        modalOrigLink.href = item.tgOriginalUrl || "#";
+        modalOrigBtn.textContent = `Скачать (${item.sizeMB.toFixed(1)} МБ)`;
+        modal.classList.add("open");
+      }
+
+      const closeModal = () => modal.classList.remove("open");
+      document.getElementById("modal-close").addEventListener("click", closeModal);
+      modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+      document.getElementById("modal-prev").addEventListener("click", () => openModal(modalIdx - 1));
+      document.getElementById("modal-next").addEventListener("click", () => openModal(modalIdx + 1));
+
+      /* ================= РЕАЛЬНЫЙ EXIF-ПАРСЕР ДЛЯ ПРОВЕРКИ СВОИХ JPG ================= */
+      const fileInput = document.getElementById("exif-file-input");
+      const openFilePicker = () => fileInput.click();
+      document.getElementById("btn-test-exif").addEventListener("click", openFilePicker);
+      document.getElementById("btn-upload-test").addEventListener("click", openFilePicker);
+
+      fileInput.addEventListener("change", async () => {
+        const files = [...(fileInput.files || [])];
+        if (!files.length) return;
+
+        for (const file of files) {
+          const objUrl = URL.createObjectURL(file);
+          let takenAt = new Date(file.lastModified).toISOString();
+          let camera = "Не определена";
+          let settings = "Без EXIF";
+
+          if (window.exifr) {
+            try {
+              const ex = await window.exifr.parse(file);
+              if (ex) {
+                const rawDate = ex.DateTimeOriginal || ex.CreateDate || ex.ModifyDate;
+                if (rawDate instanceof Date && !Number.isNaN(rawDate.getTime())) {
+                  takenAt = rawDate.toISOString();
+                }
+                const camParts = [ex.Make, ex.Model].filter(Boolean).join(" ").trim();
+                if (camParts) camera = camParts;
+                const exp = ex.ExposureTime
+                  ? (ex.ExposureTime < 1 ? `1/${Math.round(1 / ex.ExposureTime)}s` : `${ex.ExposureTime}s`)
+                  : null;
+                const fn = ex.FNumber ? `f/${ex.FNumber}` : null;
+                const iso = ex.ISO ? `ISO ${ex.ISO}` : null;
+                const fl = ex.FocalLength ? `${Math.round(ex.FocalLength)}mm` : null;
+                const joined = [fl, fn, exp, iso].filter(Boolean).join(" · ");
+                if (joined) settings = joined;
+              }
+            } catch {}
+          }
+
+          const ym = takenAt.slice(0, 7);
+          allItems.unshift({
+            id: "local-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6),
+            title: file.name,
+            series: `${ym} · Локальный EXIF`,
+            takenAt,
+            camera,
+            settings,
+            sizeMB: file.size / (1024 * 1024),
+            thumb: objUrl,
+            preview: objUrl,
+            tgOriginalUrl: objUrl
+          });
+        }
+
+        activeSeries = "ALL";
+        renderAll();
+        openModal(0);
+        fileInput.value = "";
+      });
+
+      /* ================= АВТОЗАГРУЗКА gallery.json (КОГДА ПОДКЛЮЧИМ ТГК-СИНК) ================= */
+      async function tryLoadGalleryJson() {
+        try {
+          const res = await fetch("gallery.json", { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data?.profile?.name) {
+            document.getElementById("profile-name").textContent = data.profile.name;
+            document.getElementById("topbar-name").textContent = data.profile.name;
+          }
+          if (Array.isArray(data?.items) && data.items.length) {
+            allItems = data.items;
+            renderAll();
+          }
+        } catch {}
+      }
+
+      /* ================= УПРАВЛЕНИЕ И СКРОЛЛ-ЭФФЕКТЫ SPOTIFY ================= */
+      const sortLabels = {
+        date_desc: "EXIF Дата ↓",
+        date_asc: "EXIF Дата ↑",
+        size_desc: "Размер МБ ↓"
+      };
+      const sortCycle = ["date_desc", "date_asc", "size_desc"];
+
+      btnSort.addEventListener("click", () => {
+        const nextIdx = (sortCycle.indexOf(sortMode) + 1) % sortCycle.length;
+        sortMode = sortCycle[nextIdx];
+        btnSort.textContent = sortLabels[sortMode];
+        renderList();
+      });
+
+      document.getElementById("btn-layout").addEventListener("click", function () {
+        const isGrid = listEl.classList.toggle("grid-view");
+        this.textContent = isGrid ? "☰" : "⊞";
+      });
+
+      document.getElementById("btn-reset-filter").addEventListener("click", () => {
+        activeSeries = "ALL";
+        renderAll();
+      });
+      document.getElementById("pinned-all").addEventListener("click", () => {
+        activeSeries = "ALL";
+        renderAll();
+        document.getElementById("sec-feed").scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.getElementById("btn-open-latest").addEventListener("click", () => openModal(0));
+      document.getElementById("now-bar").addEventListener("click", () => {
+        const idx = visibleItems.findIndex(i => i.id === selectedId);
+        openModal(idx >= 0 ? idx : 0);
+      });
+      document.getElementById("btn-back-top").addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-nav]").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
-          burstBubbles(window.innerWidth * 0.5, window.innerHeight * 0.82, 5);
+          const target = document.querySelector(btn.dataset.nav);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       });
 
-      const btnDew = document.getElementById("btn-dew");
-      btnDew.addEventListener("click", e => {
-        e.stopPropagation();
-        const on = document.body.classList.toggle("dew-on");
-        btnDew.classList.toggle("dew-active", on);
-      });
-
-      const canvas = document.getElementById("bubble-canvas");
-      const ctx = canvas.getContext("2d");
-      let W = window.innerWidth;
-      let H = window.innerHeight;
-      let DPR = Math.min(window.devicePixelRatio || 1, 2);
-
-      function resize() {
-        W = window.innerWidth;
-        H = window.innerHeight;
-        DPR = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(W * DPR);
-        canvas.height = Math.floor(H * DPR);
-        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      }
-      resize();
-      window.addEventListener("resize", resize);
-
-      const bubbles = [];
-      const pops = [];
-
-      function createBubble(x, y, r) {
-        const radius = r || (12 + Math.random() * 34);
-        return {
-          x: x ?? (radius + Math.random() * (W - radius * 2)),
-          y: y ?? (H + radius + Math.random() * 90),
-          r: radius,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: -(0.35 + Math.random() * 0.85) * (28 / Math.max(18, radius)),
-          phase: Math.random() * Math.PI * 2,
-          wobbleSpeed: 0.018 + Math.random() * 0.022,
-          hueShift: Math.random() * 360,
-          depth: 0.55 + Math.random() * 0.45
-        };
-      }
-
-      for (let i = 0; i < 16; i++) {
-        bubbles.push(createBubble(Math.random() * W, Math.random() * H));
-      }
-
-      function burstBubbles(x, y, count = 6) {
-        for (let i = 0; i < count; i++) {
-          if (bubbles.length > 36) bubbles.shift();
-          const b = createBubble(
-            x + (Math.random() - 0.5) * 52,
-            y + (Math.random() - 0.5) * 32,
-            10 + Math.random() * 24
-          );
-          b.vx = (Math.random() - 0.5) * 2.2;
-          b.vy = -(1.1 + Math.random() * 1.9);
-          bubbles.push(b);
-        }
-      }
-
-      function popBubble(b) {
-        const count = Math.min(14, Math.max(8, Math.floor(b.r * 0.35)));
-        for (let i = 0; i < count; i++) {
-          const ang = (i / count) * Math.PI * 2 + Math.random() * 0.35;
-          const spd = 1.4 + Math.random() * 2.6;
-          pops.push({
-            x: b.x + Math.cos(ang) * b.r * 0.72,
-            y: b.y + Math.sin(ang) * b.r * 0.72,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 0.4,
-            r: 1.3 + Math.random() * 2.4,
-            life: 1
-          });
-        }
-      }
-
-      function drawSoapBubble(b, t) {
-        const wob = Math.sin(t * b.wobbleSpeed + b.phase);
-        const sx = 1 + wob * 0.045;
-        const sy = 1 - wob * 0.045;
-        const r = b.r;
-
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.scale(sx, sy);
-        ctx.globalAlpha = 0.78 * b.depth;
-
-        const body = ctx.createRadialGradient(0, 0, r * 0.12, 0, 0, r);
-        body.addColorStop(0, "rgba(255, 255, 255, 0.02)");
-        body.addColorStop(0.68, "rgba(210, 245, 255, 0.08)");
-        body.addColorStop(0.88, "rgba(160, 232, 255, 0.28)");
-        body.addColorStop(0.96, "rgba(255, 255, 255, 0.62)");
-        body.addColorStop(1, "rgba(255, 255, 255, 0.08)");
-        ctx.fillStyle = body;
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.clip();
-
-        ctx.globalCompositeOperation = "screen";
-
-        const iriA = ctx.createRadialGradient(-r * 0.45, -r * 0.35, r * 0.25, -r * 0.15, -r * 0.1, r * 1.15);
-        iriA.addColorStop(0.55, "rgba(0, 240, 255, 0)");
-        iriA.addColorStop(0.84, "rgba(84, 240, 255, 0.36)");
-        iriA.addColorStop(0.93, "rgba(255, 118, 224, 0.34)");
-        iriA.addColorStop(1, "rgba(255, 255, 255, 0)");
-        ctx.fillStyle = iriA;
-        ctx.fillRect(-r, -r, r * 2, r * 2);
-
-        const iriB = ctx.createRadialGradient(r * 0.42, r * 0.44, r * 0.2, r * 0.12, r * 0.18, r * 1.05);
-        iriB.addColorStop(0.58, "rgba(165, 255, 72, 0)");
-        iriB.addColorStop(0.86, "rgba(165, 255, 72, 0.34)");
-        iriB.addColorStop(0.95, "rgba(110, 210, 255, 0.28)");
-        iriB.addColorStop(1, "rgba(255, 255, 255, 0)");
-        ctx.fillStyle = iriB;
-        ctx.fillRect(-r, -r, r * 2, r * 2);
-
-        ctx.restore();
-
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.48)";
-        ctx.lineWidth = Math.max(0.8, r * 0.032);
-        ctx.beginPath();
-        ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.save();
-        ctx.rotate(-0.62);
-        const spec = ctx.createRadialGradient(0, -r * 0.58, r * 0.02, 0, -r * 0.58, r * 0.34);
-        spec.addColorStop(0, "rgba(255, 255, 255, 0.96)");
-        spec.addColorStop(0.45, "rgba(255, 255, 255, 0.52)");
-        spec.addColorStop(1, "rgba(255, 255, 255, 0)");
-        ctx.fillStyle = spec;
-        ctx.beginPath();
-        ctx.ellipse(0, -r * 0.58, r * 0.32, r * 0.16, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-        ctx.beginPath();
-        ctx.arc(-r * 0.52, -r * 0.18, Math.max(1.2, r * 0.065), 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.save();
-        ctx.rotate(2.45);
-        const bounce = ctx.createRadialGradient(0, -r * 0.64, 0, 0, -r * 0.64, r * 0.28);
-        bounce.addColorStop(0, "rgba(220, 255, 175, 0.68)");
-        bounce.addColorStop(1, "rgba(220, 255, 175, 0)");
-        ctx.fillStyle = bounce;
-        ctx.beginPath();
-        ctx.ellipse(0, -r * 0.64, r * 0.24, r * 0.11, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.restore();
-      }
-
-      const coordsEl = document.getElementById("coords");
-      const paneEl = document.getElementById("aero-pane");
-      let ptrX = W * 0.5;
-      let ptrY = H * 0.5;
-      let ptrDown = false;
-      let lastTrail = 0;
-
-      function handlePointer(x, y, isTap = false) {
-        ptrX = x;
-        ptrY = y;
-        coordsEl.textContent = `${String(clamp(Math.round(x), 0, 999)).padStart(3, "0")} · ${String(clamp(Math.round(y), 0, 999)).padStart(3, "0")}`;
-
-        const nx = (x / W - 0.5) * 2;
-        const ny = (y / H - 0.5) * 2;
-        paneEl.style.transform = `perspective(700px) rotateY(${(nx * 4.5).toFixed(2)}deg) rotateX(${(-ny * 4.5).toFixed(2)}deg)`;
-
-        if (isTap) {
-          let popped = false;
-          for (let i = bubbles.length - 1; i >= 0; i--) {
-            const b = bubbles[i];
-            if (Math.hypot(b.x - x, b.y - y) <= b.r + 12) {
-              popBubble(b);
-              bubbles.splice(i, 1);
-              popped = true;
-              break;
-            }
-          }
-          if (!popped) {
-            burstBubbles(x, y, 3);
-          }
-        }
-      }
-
-      document.getElementById("orb-trigger").addEventListener("click", e => {
-        e.stopPropagation();
-        const r = e.currentTarget.getBoundingClientRect();
-        burstBubbles(r.left + r.width * 0.5, r.top + r.height * 0.5, 8);
-      });
-
-      window.addEventListener("pointerdown", e => {
-        ptrDown = true;
-        if (e.target.closest("button") || e.target.closest("#boot")) return;
-        handlePointer(e.clientX, e.clientY, true);
-      }, { passive: true });
-
-      window.addEventListener("pointermove", e => {
-        if (ptrDown || e.pointerType !== "touch") {
-          handlePointer(e.clientX, e.clientY, false);
-        }
-        const now = performance.now();
-        if (ptrDown && now - lastTrail > 90) {
-          lastTrail = now;
-          if (bubbles.length < 34) {
-            const b = createBubble(e.clientX, e.clientY, 6 + Math.random() * 12);
-            b.vx = (Math.random() - 0.5) * 1.4;
-            b.vy = -(0.6 + Math.random() * 1.1);
-            bubbles.push(b);
-          }
+      window.addEventListener("scroll", () => {
+        const y = window.scrollY;
+        topbar.classList.toggle("scrolled", y > 170);
+        if (y < 420) {
+          heroPhoto.style.transform = `translate3d(0, ${(y * 0.25).toFixed(1)}px, 0) scale(${(1 + y * 0.00025).toFixed(4)})`;
         }
       }, { passive: true });
 
-      window.addEventListener("pointerup", () => {
-        ptrDown = false;
-        paneEl.style.transform = "perspective(700px) rotateY(0deg) rotateX(0deg)";
-      }, { passive: true });
-
-      let t = 0;
-      function tick() {
-        t++;
-        ctx.clearRect(0, 0, W, H);
-
-        if (bubbles.length < 15 && Math.random() < 0.04) {
-          bubbles.push(createBubble());
-        }
-
-        for (let i = bubbles.length - 1; i >= 0; i--) {
-          const b = bubbles[i];
-          if (ptrDown) {
-            const dx = b.x - ptrX;
-            const dy = b.y - ptrY;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 110 && dist > 1) {
-              const f = (1 - dist / 110) * 0.45;
-              b.vx += (dx / dist) * f;
-              b.vy += (dy / dist) * f;
-            }
-          }
-
-          b.vx *= 0.985;
-          b.x += b.vx + Math.sin(t * 0.016 + b.phase) * 0.32;
-          b.y += b.vy;
-
-          if (b.y < -b.r - 20 || b.x < -b.r - 40 || b.x > W + b.r + 40) {
-            bubbles.splice(i, 1);
-            continue;
-          }
-
-          drawSoapBubble(b, t);
-        }
-
-        for (let i = pops.length - 1; i >= 0; i--) {
-          const p = pops[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.08;
-          p.life -= 0.045;
-          if (p.life <= 0) {
-            pops.splice(i, 1);
-            continue;
-          }
-          ctx.save();
-          ctx.globalAlpha = p.life;
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        requestAnimationFrame(tick);
-      }
-
-      requestAnimationFrame(tick);
+      renderAll();
+      tryLoadGalleryJson();
     })();
   </script>
 </body>
