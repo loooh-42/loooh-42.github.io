@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>⠀</title>
-  <meta name="theme-color" content="#0b0d11" />
+  <meta name="theme-color" content="#05070c" />
   <style>
     * {
       box-sizing: border-box;
@@ -16,7 +16,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      background: #0b0d11;
+      background: #05070c;
       color: #d8dcd8;
       overflow-x: clip;
       font-family: "Courier New", Consolas, monospace;
@@ -51,51 +51,79 @@
       opacity: 0.78;
     }
 
-    #backdrop-stage {
+    #void-bg {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
       overflow: hidden;
-      background: #0c0e13;
+      background: #05070c;
     }
-    .bg-photo {
+    .bg-wash {
       position: absolute;
-      inset: -10% -5%;
-      background-size: cover;
-      background-position: center;
-      will-change: transform, opacity;
+      inset: -20%;
+      opacity: 0;
+      will-change: opacity, transform;
+      filter: blur(56px);
     }
-    #bg-concrete {
-      background-image: url("https://images.pexels.com/photos/31635618/pexels-photo-31635618.jpeg?auto=compress&cs=tinysrgb&w=900");
-      filter: grayscale(1) contrast(1.26) brightness(0.30);
-      opacity: 0.9;
+    #wash-bsod {
+      background:
+        radial-gradient(ellipse 68% 52% at 22% 28%, rgba(0, 38, 210, 0.34), transparent 70%),
+        radial-gradient(ellipse 56% 48% at 84% 72%, rgba(0, 145, 220, 0.22), transparent 68%);
+      opacity: 1;
     }
-    #bg-clouds {
-      background-image: url("https://images.pexels.com/photos/12006619/pexels-photo-12006619.jpeg?auto=compress&cs=tinysrgb&w=900");
-      filter: grayscale(0.55) contrast(1.28) brightness(0.32) saturate(0.85);
-      mix-blend-mode: screen;
-      opacity: 0.44;
+    #wash-backrooms {
+      background:
+        radial-gradient(ellipse 72% 54% at 75% 32%, rgba(118, 128, 42, 0.28), transparent 72%),
+        radial-gradient(ellipse 64% 52% at 20% 78%, rgba(56, 78, 38, 0.26), transparent 70%);
     }
-    #bg-crt {
-      background-image: url("https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=900");
-      filter: grayscale(0.7) contrast(1.48) brightness(0.26);
-      mix-blend-mode: lighten;
-      opacity: 0.36;
+    #wash-phosphor {
+      background:
+        radial-gradient(ellipse 70% 56% at 30% 42%, rgba(0, 150, 130, 0.28), transparent 70%),
+        radial-gradient(ellipse 62% 50% at 80% 68%, rgba(120, 18, 160, 0.24), transparent 70%);
     }
-    .bg-dither {
+    .bg-grid-plane {
       position: absolute;
       inset: 0;
       background-image:
-        radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 6px 6px, 44px 44px;
-      mix-blend-mode: overlay;
+        linear-gradient(rgba(155, 188, 235, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(155, 188, 235, 0.055) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: radial-gradient(ellipse 88% 76% at 50% 50%, rgba(0, 0, 0, 0.85) 20%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 88% 76% at 50% 50%, rgba(0, 0, 0, 0.85) 20%, transparent 100%);
     }
-    .bg-vignette {
+    .bg-horizon-grid {
+      position: absolute;
+      left: -30%;
+      right: -30%;
+      bottom: -14%;
+      height: 54dvh;
+      background-image:
+        linear-gradient(rgba(96, 170, 255, 0.13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(96, 170, 255, 0.11) 1px, transparent 1px);
+      background-size: 44px 32px;
+      transform: perspective(360px) rotateX(66deg);
+      transform-origin: bottom center;
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.72) 65%, #000 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.72) 65%, #000 100%);
+      opacity: 0.55;
+    }
+    .bg-crt-tex {
       position: absolute;
       inset: 0;
-      background: radial-gradient(ellipse 84% 78% at 50% 50%, rgba(10, 12, 16, 0.10) 22%, rgba(4, 5, 8, 0.72) 100%);
+      background-image: url("https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=700");
+      background-size: cover;
+      background-position: center;
+      mix-blend-mode: screen;
+      opacity: 0.11;
+      filter: grayscale(0.55) contrast(1.4);
+    }
+    .bg-crosshair {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.04) 50%, transparent calc(50% + 0.5px)),
+        linear-gradient(0deg, transparent calc(50% - 0.5px), rgba(255, 255, 255, 0.04) 50%, transparent calc(50% + 0.5px));
     }
 
     #vhs-bar {
@@ -103,7 +131,7 @@
       left: 0;
       right: 0;
       top: 0;
-      height: 5px;
+      height: 4px;
       z-index: 84;
       pointer-events: none;
       opacity: 0;
@@ -118,7 +146,7 @@
       pointer-events: none;
       background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.15) 0 1px,
+        rgba(0, 0, 0, 0.16) 0 1px,
         transparent 1px 3px
       );
     }
@@ -135,10 +163,15 @@
     #world {
       position: relative;
       width: 100%;
-      height: 1520dvh;
-      overflow: hidden;
       z-index: 10;
-      touch-action: pan-y;
+    }
+
+    .band {
+      position: relative;
+      width: 100%;
+      height: 112dvh;
+      overflow-x: clip;
+      overflow-y: visible;
     }
 
     .bg-drift-strip {
@@ -146,9 +179,8 @@
       z-index: 4;
       pointer-events: none;
       overflow: hidden;
-      opacity: 0.36;
+      opacity: 0.34;
       mix-blend-mode: screen;
-      will-change: transform;
       mask-size: 100% 100%;
       -webkit-mask-size: 100% 100%;
       mask-repeat: no-repeat;
@@ -167,7 +199,7 @@
       z-index: 4;
       pointer-events: none;
       overflow: hidden;
-      opacity: 0.46;
+      opacity: 0.42;
       mix-blend-mode: hard-light;
       mask-size: 100% 100%;
       -webkit-mask-size: 100% 100%;
@@ -198,7 +230,7 @@
       font-size: 9px;
       line-height: 1.32;
       letter-spacing: 0.16em;
-      color: rgba(212, 224, 238, 0.28);
+      color: rgba(190, 212, 238, 0.28);
       white-space: pre;
       user-select: none;
     }
@@ -206,7 +238,6 @@
     .card {
       position: absolute;
       overflow: visible;
-      will-change: transform, opacity;
       user-select: none;
     }
     .card.plane-back {
@@ -227,10 +258,10 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      opacity: 0.85;
+      opacity: 0.84;
       background-size: cover;
       background-position: center;
-      filter: contrast(1.45) saturate(1.6);
+      filter: contrast(1.45) saturate(1.55);
       mask-size: 100% 100%;
       -webkit-mask-size: 100% 100%;
       mask-repeat: no-repeat;
@@ -244,9 +275,8 @@
       position: absolute;
       inset: 0;
       overflow: hidden;
-      background: #101319;
+      background: #0d1018;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
-      will-change: filter, opacity;
     }
     .card.plane-back .card-frame {
       box-shadow: none;
@@ -278,9 +308,6 @@
       background-size: cover;
       background-position: center;
       pointer-events: none;
-    }
-    .sv-base {
-      opacity: 1;
     }
 
     .card-video {
@@ -344,8 +371,11 @@
     .grade-mono .sv-base, .grade-mono .card-video {
       filter: grayscale(0.76) contrast(1.32) brightness(0.84);
     }
+    .grade-liminal .sv-base {
+      filter: sepia(0.28) hue-rotate(28deg) contrast(1.22) brightness(0.84) saturate(0.88);
+    }
     .grade-eye .sv-base, .grade-eye .card-video {
-      filter: grayscale(0.3) contrast(1.28) brightness(0.84) saturate(0.88);
+      filter: grayscale(0.28) contrast(1.28) brightness(0.85) saturate(0.9);
     }
 
     .sv-c, .sv-m, .sv-slice, .sv-dots, .sv-asset-flash {
@@ -460,46 +490,31 @@
       backdrop-filter: invert(1) contrast(1.8) saturate(1.4);
       -webkit-backdrop-filter: invert(1) contrast(1.8) saturate(1.4);
     }
-    .fx-lens-invert .fx-bar {
-      background: #0038ff;
-      color: #ffffff;
-    }
+    .fx-lens-invert .fx-bar { background: #0038ff; color: #ffffff; }
     .fx-lens-acid {
       border: 1.5px solid #00ff41;
       backdrop-filter: contrast(2.4) hue-rotate(84deg) saturate(3.1);
       -webkit-backdrop-filter: contrast(2.4) hue-rotate(84deg) saturate(3.1);
     }
-    .fx-lens-acid .fx-bar {
-      background: #00ff41;
-      color: #000000;
-    }
+    .fx-lens-acid .fx-bar { background: #00ff41; color: #000000; }
     .fx-lens-xerox {
       border: 1.5px solid #ff1428;
       backdrop-filter: grayscale(1) contrast(4.0) brightness(0.96);
       -webkit-backdrop-filter: grayscale(1) contrast(4.0) brightness(0.96);
     }
-    .fx-lens-xerox .fx-bar {
-      background: #ff1428;
-      color: #ffffff;
-    }
+    .fx-lens-xerox .fx-bar { background: #ff1428; color: #ffffff; }
     .fx-lens-bsod {
       border: 1.5px solid #66a3ff;
       backdrop-filter: grayscale(1) sepia(1) hue-rotate(196deg) saturate(5.5) contrast(1.5);
       -webkit-backdrop-filter: grayscale(1) sepia(1) hue-rotate(196deg) saturate(5.5) contrast(1.5);
     }
-    .fx-lens-bsod .fx-bar {
-      background: #0014cc;
-      color: #e8f0ff;
-    }
+    .fx-lens-bsod .fx-bar { background: #0014cc; color: #e8f0ff; }
     .fx-lens-pixel {
       border: 1.5px solid rgba(255, 255, 255, 0.55);
       backdrop-filter: blur(3px) contrast(2.8) saturate(1.8);
       -webkit-backdrop-filter: blur(3px) contrast(2.8) saturate(1.8);
     }
-    .fx-lens-pixel .fx-bar {
-      background: rgba(16, 18, 24, 0.85);
-      color: #e0e6f0;
-    }
+    .fx-lens-pixel .fx-bar { background: rgba(16, 18, 24, 0.85); color: #e0e6f0; }
 
     .fx-window.fx-flick {
       animation: fxWindowPulse 4.6s steps(2) infinite;
@@ -666,7 +681,7 @@
       pointer-events: none !important;
       z-index: 34;
       opacity: 0.78;
-      filter: grayscale(0.2) contrast(1.18) brightness(0.86) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
+      filter: grayscale(0.18) contrast(1.18) brightness(0.86) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
       image-rendering: pixelated;
     }
     .clippy-slot.deep {
@@ -689,48 +704,57 @@
       display: none !important;
     }
 
-    #bottom-u {
+    #u-glitch-wrap {
       position: fixed;
-      left: -2vw;
-      right: -2vw;
-      bottom: -2dvh;
-      height: 54dvh;
-      z-index: 80;
+      inset: 0;
+      z-index: 82;
       pointer-events: none;
-      overflow: hidden;
       opacity: 0;
-      transform: translate3d(0, 56dvh, 0);
-      will-change: transform, opacity;
+      will-change: opacity;
     }
 
-    #u-shell {
+    #u-halo {
       position: absolute;
       inset: 0;
+      clip-path: url(#u-clip-halo);
+      -webkit-clip-path: url(#u-clip-halo);
+      opacity: 0.55;
+      filter: blur(5px) contrast(1.6) saturate(1.9);
       overflow: hidden;
-      mask-size: 100% 100%;
-      -webkit-mask-size: 100% 100%;
-      mask-repeat: no-repeat;
-      -webkit-mask-repeat: no-repeat;
     }
-
-    .u-layer {
+    #u-halo-img {
       position: absolute;
       inset: 0;
       background-size: cover;
       background-position: center;
+      mix-blend-mode: screen;
+    }
+
+    #u-core {
+      position: absolute;
+      inset: 0;
+      clip-path: url(#u-clip-main);
+      -webkit-clip-path: url(#u-clip-main);
+      overflow: hidden;
+    }
+    .u-tex {
+      position: absolute;
+      inset: -4%;
+      background-size: cover;
+      background-position: center;
       will-change: transform, filter;
     }
-    #u-base {
+    #u-tex-a {
       filter: contrast(1.48) saturate(1.55) url(#arc-fracture);
     }
-    #u-chroma-a {
+    #u-tex-b {
       mix-blend-mode: screen;
-      opacity: 0.76;
+      opacity: 0.72;
       filter: hue-rotate(115deg) contrast(1.75) saturate(1.85);
     }
-    #u-chroma-b {
+    #u-tex-c {
       mix-blend-mode: hard-light;
-      opacity: 0.66;
+      opacity: 0.62;
       filter: hue-rotate(-130deg) contrast(1.9) saturate(1.9) url(#yuv-tear);
     }
     .u-scan {
@@ -738,21 +762,17 @@
       inset: 0;
       background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.24) 0 2px,
+        rgba(0, 0, 0, 0.22) 0 2px,
         transparent 2px 4px
       );
     }
-
-    .u-inner-bit {
+    #u-rim-stroke {
       position: absolute;
-      z-index: 8;
-      background-size: cover;
-      background-position: center;
-      filter: contrast(1.8) saturate(1.9);
-      mix-blend-mode: screen;
-      opacity: 0.82;
-      box-shadow: 2px 0 0 #00f0ff, -2px 0 0 #ff0055;
-      will-change: transform, opacity;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
     }
   </style>
 </head>
@@ -762,24 +782,30 @@
     <defs>
       <filter id="yuv-tear" x="-10%" y="0%" width="120%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.002 0.42" numOctaves="1" seed="11" result="noise"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="22" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
       <filter id="erode-soft" x="-8%" y="-8%" width="116%" height="116%">
         <feTurbulence type="fractalNoise" baseFrequency="0.06 0.14" numOctaves="2" seed="3" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
       <filter id="erode-mid" x="-12%" y="-12%" width="124%" height="124%">
         <feTurbulence type="fractalNoise" baseFrequency="0.09 0.22" numOctaves="2" seed="9" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
       <filter id="erode-hard" x="-18%" y="-18%" width="136%" height="136%">
         <feTurbulence type="fractalNoise" baseFrequency="0.14 0.34" numOctaves="3" seed="17" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="42" xChannelSelector="R" yChannelSelector="G"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
-      <filter id="arc-fracture" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.025 0.26" numOctaves="2" seed="5" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="B"/>
+      <filter id="arc-fracture" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.24" numOctaves="2" seed="5" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="B"/>
       </filter>
+      <clipPath id="u-clip-main" clipPathUnits="userSpaceOnUse">
+        <path id="u-path-main" d="M 0,0 Z"/>
+      </clipPath>
+      <clipPath id="u-clip-halo" clipPathUnits="userSpaceOnUse">
+        <path id="u-path-halo" d="M 0,0 Z"/>
+      </clipPath>
     </defs>
   </svg>
 
@@ -789,23 +815,32 @@
     <span id="touch-xy">X:000 Y:000</span>
   </div>
 
-  <div id="backdrop-stage" aria-hidden="true">
-    <div class="bg-photo" id="bg-concrete"></div>
-    <div class="bg-photo" id="bg-clouds"></div>
-    <div class="bg-photo" id="bg-crt"></div>
-    <div class="bg-dither"></div>
-    <div class="bg-vignette"></div>
+  <div id="void-bg" aria-hidden="true">
+    <div class="bg-wash" id="wash-bsod"></div>
+    <div class="bg-wash" id="wash-backrooms"></div>
+    <div class="bg-wash" id="wash-phosphor"></div>
+    <div class="bg-grid-plane"></div>
+    <div class="bg-horizon-grid"></div>
+    <div class="bg-crt-tex"></div>
+    <div class="bg-crosshair"></div>
   </div>
 
   <main id="world"></main>
 
-  <div id="bottom-u" aria-hidden="true">
-    <div id="u-shell">
-      <div class="u-layer" id="u-base"></div>
-      <div class="u-layer" id="u-chroma-a"></div>
-      <div class="u-layer" id="u-chroma-b"></div>
+  <div id="u-glitch-wrap" aria-hidden="true">
+    <div id="u-halo">
+      <div id="u-halo-img"></div>
+    </div>
+    <div id="u-core">
+      <div class="u-tex" id="u-tex-a"></div>
+      <div class="u-tex" id="u-tex-b"></div>
+      <div class="u-tex" id="u-tex-c"></div>
       <div class="u-scan"></div>
     </div>
+    <svg id="u-rim-stroke" aria-hidden="true">
+      <path id="u-rim-line-c" fill="none" stroke="rgba(0,240,255,0.52)" stroke-width="1.4" stroke-dasharray="14 6 4 8"/>
+      <path id="u-rim-line-m" fill="none" stroke="rgba(255,0,92,0.46)" stroke-width="1.2" stroke-dasharray="9 11 5 5"/>
+    </svg>
   </div>
 
   <div id="vhs-bar" aria-hidden="true"></div>
@@ -841,69 +876,98 @@
       } catch {}
 
       const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+
       const world = document.getElementById("world");
       const depthPx = document.getElementById("depth-px");
       const depthPct = document.getElementById("depth-pct");
       const touchXY = document.getElementById("touch-xy");
-      const bgConcrete = document.getElementById("bg-concrete");
-      const bgClouds = document.getElementById("bg-clouds");
-      const bgCrt = document.getElementById("bg-crt");
+      const washBsod = document.getElementById("wash-bsod");
+      const washBackrooms = document.getElementById("wash-backrooms");
+      const washPhosphor = document.getElementById("wash-phosphor");
       const vhsBar = document.getElementById("vhs-bar");
-      const bottomU = document.getElementById("bottom-u");
-      const uShell = document.getElementById("u-shell");
-      const uBase = document.getElementById("u-base");
-      const uChromaA = document.getElementById("u-chroma-a");
-      const uChromaB = document.getElementById("u-chroma-b");
 
-      const VERIFIED_BASE = [
-        "https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1705034598432-1694e203cdf3?auto=format&fit=crop&w=900&q=80",
-        "https://images.unsplash.com/photo-1582787579699-37b709bbbb4d?auto=format&fit=crop&w=900&q=80",
-        "https://images.pexels.com/photos/31635618/pexels-photo-31635618.jpeg?auto=compress&cs=tinysrgb&w=700",
-        "https://images.pexels.com/photos/12006619/pexels-photo-12006619.jpeg?auto=compress&cs=tinysrgb&w=700",
-        "https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=700"
-      ];
+      const uWrap = document.getElementById("u-glitch-wrap");
+      const uPathMain = document.getElementById("u-path-main");
+      const uPathHalo = document.getElementById("u-path-halo");
+      const uHaloImg = document.getElementById("u-halo-img");
+      const uTexA = document.getElementById("u-tex-a");
+      const uTexB = document.getElementById("u-tex-b");
+      const uTexC = document.getElementById("u-tex-c");
+      const uRimC = document.getElementById("u-rim-line-c");
+      const uRimM = document.getElementById("u-rim-line-m");
 
-      const VERIFIED_EYES = [
-        "https://images.unsplash.com/photo-1657040540860-9744ac68a1d8?auto=format&fit=crop&w=800&q=80"
-      ];
+      const FALLBACK_BY_CAT = {
+        backrooms: [
+          "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=800&q=80",
+          "https://images.pexels.com/photos/31635618/pexels-photo-31635618.jpeg?auto=compress&cs=tinysrgb&w=700",
+          "https://images.unsplash.com/photo-1582787579699-37b709bbbb4d?auto=format&fit=crop&w=800&q=80"
+        ],
+        electronics: [
+          "https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=700",
+          "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=800&q=80"
+        ],
+        windows: [
+          "https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=800&q=80",
+          "https://images.pexels.com/photos/12006619/pexels-photo-12006619.jpeg?auto=compress&cs=tinysrgb&w=700"
+        ],
+        people: [
+          "https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1705034598432-1694e203cdf3?auto=format&fit=crop&w=800&q=80"
+        ],
+        eyes: [
+          "https://images.unsplash.com/photo-1657040540860-9744ac68a1d8?auto=format&fit=crop&w=800&q=80"
+        ],
+        glitch: [
+          "https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=700",
+          "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80",
+          "https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=800&q=80"
+        ]
+      };
 
-      const GLITCH_ASSETS = [
-        "https://images.pexels.com/photos/6968874/pexels-photo-6968874.jpeg?auto=compress&cs=tinysrgb&w=700",
-        "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80",
-        "https://images.unsplash.com/photo-1610042560883-3cab6606b805?auto=format&fit=crop&w=800&q=80"
-      ];
+      const GLITCH_ASSETS = [...FALLBACK_BY_CAT.glitch];
 
       const WIKI_BATCHES = [
         [
-          { key: "brutalist", q: "filetype:bitmap brutalist concrete architecture" },
-          { key: "pylons",    q: "filetype:bitmap electricity pylon power lines sky" },
-          { key: "subway",    q: "filetype:bitmap subway station underground platform" }
+          { key: "backrooms",   q: "filetype:bitmap empty office hallway fluorescent corridor" },
+          { key: "electronics", q: "filetype:bitmap computer motherboard microchip circuit board" }
         ],
         [
-          { key: "walkers",   q: "filetype:bitmap shibuya tokyo pedestrian crossing" },
-          { key: "liminal",   q: "filetype:bitmap foggy highway concrete overpass" },
-          { key: "sky",       q: "filetype:bitmap cumulus clouds green meadow sky" }
+          { key: "windows",     q: "filetype:bitmap electricity pylon green meadow blue sky" },
+          { key: "people",      q: "filetype:bitmap people shadows sidewalk subway platform" }
         ],
         [
-          { key: "crt",       q: "filetype:bitmap crt monitor oscilloscope computer" },
-          { key: "platten",   q: "filetype:bitmap plattenbau concrete apartment facade" },
-          { key: "glitch",    q: "filetype:bitmap glitch art databending pixel sorting" }
+          { key: "electronics", q: "filetype:bitmap oscilloscope crt monitor vintage computer" },
+          { key: "backrooms",   q: "filetype:bitmap empty parking garage concrete stairwell" }
+        ],
+        [
+          { key: "eyes",        q: "filetype:bitmap human eye macro iris closeup" },
+          { key: "glitch",      q: "filetype:bitmap glitch art databending pixel sorting" }
+        ],
+        [
+          { key: "people",      q: "filetype:bitmap pedestrian silhouette fog walking street" },
+          { key: "windows",     q: "filetype:bitmap floppy disk desktop computer cumulus clouds" }
         ]
       ];
 
-      const EXCLUDE = /diagram|chart|map|logo|flag|coat|icon|drawing|sketch|painting|illustration|stamp|coin|book|page|poster|svg|museum|exhibit|statue|monument|temple|church|castle|ruin|flower|bird|insect|butterfly|cat|dog|cow|horse|sheep|elephant|monkey|tiger|animal|zoo|safari|food|cake|wedding|signpost|plaque|fantasy|ai_generated|midjourney|render|cgi|fractal|moon|eclipse|planet|galaxy|nebula|anime|manga|cartoon|comic|cosplay|blood|gore|horror|zombie|skeleton|skull|devil|demon|vampire|halloween|balloon|nude|naked|muybridge|locomotion|erotic|topless|nsfw|india|mumbai|delhi|kolkata|chennai|bengaluru|bangalore|hyderabad|varanasi|jaipur|kerala|punjab|gujarat|maharashtra|tamil|dhaka|bangladesh|pakistan|karachi|lahore|nepal|kathmandu|sri_lanka|africa|lagos|cairo|festival|parade|protest|beach|swim|bikini|child|children|baby|toddler|infant|portrait|selfie|table|spreadsheet|document|letter|text|van_gogh|balaclava/i;
+      const EXCLUDE = /diagram|chart|map|logo|flag|coat|icon|drawing|sketch|painting|illustration|stamp|coin|book|page|poster|svg|museum|exhibit|statue|monument|temple|church|castle|ruin|flower|bird|insect|butterfly|cat|dog|cow|horse|sheep|elephant|monkey|tiger|animal|zoo|safari|food|cake|wedding|signpost|plaque|fantasy|ai_generated|midjourney|render|cgi|fractal|moon|eclipse|planet|galaxy|nebula|anime|manga|cartoon|comic|cosplay|blood|gore|horror|zombie|skeleton|skull|devil|demon|vampire|halloween|balloon|nude|naked|muybridge|locomotion|erotic|topless|nsfw|india|mumbai|delhi|kolkata|chennai|bengaluru|bangalore|hyderabad|varanasi|jaipur|kerala|punjab|gujarat|maharashtra|tamil|dhaka|bangladesh|pakistan|karachi|lahore|nepal|kathmandu|sri_lanka|africa|lagos|cairo|festival|parade|protest|beach|swim|bikini|child|children|baby|toddler|infant|portrait|selfie|table|spreadsheet|document|letter|text|van_gogh|balaclava|shibuya|tokyo|osaka|kyoto|japan|neon_sign/i;
+
+      const EYE_EXCLUDE = /diagram|anatomy|medical|surgery|infection|disease|cataract|conjunctiv|blood|red_eye|animal|cat|dog|owl|bird|spider|insect|frog|fish|horse|cow|elephant|doll|statue|painting|drawing|sketch|makeup|mascara|cartoon|anime|svg|nude|naked/i;
 
       const GLITCH_EXCLUDE = /diagram|chart|graph|table|spreadsheet|book|page|document|letter|pdf|text|map|van_gogh|painting|portrait|face|balaclava|nude|naked|logo|flag|icon|svg|meme/i;
 
-      const CAT_ORDER = ["brutalist", "pylons", "subway", "walkers", "liminal", "sky", "crt", "platten"];
-      const pools = {};
-      CAT_ORDER.forEach(c => { pools[c] = []; });
-      const liveAll = [];
+      const THEME_ORDER = ["backrooms", "electronics", "windows", "people", "backrooms", "windows", "electronics", "people"];
+      const pools = {
+        backrooms: [],
+        electronics: [],
+        windows: [],
+        people: [],
+        eyes: []
+      };
       const seenUrls = new Set();
 
       function shuffle(arr) {
@@ -916,7 +980,7 @@
       }
 
       function pickPool(cat, current = "") {
-        const list = pools[cat]?.length ? pools[cat] : (liveAll.length ? liveAll : VERIFIED_BASE);
+        const list = pools[cat]?.length ? pools[cat] : (FALLBACK_BY_CAT[cat] || FALLBACK_BY_CAT.backrooms);
         for (let i = 0; i < 6; i++) {
           const u = list[Math.floor(Math.random() * list.length)];
           if (u !== current) return u;
@@ -989,7 +1053,7 @@
               const cx = Math.abs((x / cols) * 2 - 1);
               const cy = Math.abs((y / rows) * 2 - 1);
               const edgeBias = Math.max(cx, cy) * 0.42;
-              const thresh = amount * 1.24 - (0.42 - edgeBias) + rowBurst;
+              const thresh = amount * 1.22 - (0.42 - edgeBias) + rowBurst;
               keep = rnd() > thresh;
             }
             if (keep && runStart === -1) runStart = x;
@@ -1004,49 +1068,10 @@
       }
 
       const DISINTEGRATE_MASKS = [
-        makeDisintegrateMask(0.26, 7),
-        makeDisintegrateMask(0.50, 19),
-        makeDisintegrateMask(0.74, 31)
+        makeDisintegrateMask(0.24, 7),
+        makeDisintegrateMask(0.46, 19),
+        makeDisintegrateMask(0.68, 31)
       ];
-
-      function makeBottomUMask() {
-        const cols = 96;
-        const rows = 76;
-        let s = 7321;
-        const rnd = () => {
-          s = (s * 1664525 + 1013904223) % 4294967296;
-          return s / 4294967296;
-        };
-
-        let rects = "";
-        for (let y = 0; y < rows; y++) {
-          let runStart = -1;
-          const ny = y / (rows - 1);
-          for (let x = 0; x <= cols; x++) {
-            let keep = false;
-            if (x < cols) {
-              const nx = (x / (cols - 1)) * 2 - 1;
-              const uCurve = 0.80 - Math.pow(Math.abs(nx), 4.4) * 0.74;
-              const jag = Math.sin(x * 0.65) * 0.025 + Math.cos(x * 1.9) * 0.015;
-              const boundary = uCurve + jag;
-
-              if (ny >= boundary + 0.09) {
-                keep = true;
-              } else if (ny >= boundary - 0.14) {
-                const t = clamp((ny - (boundary - 0.14)) / 0.23, 0, 1);
-                keep = rnd() < Math.pow(t, 1.55);
-              }
-            }
-            if (keep && runStart === -1) runStart = x;
-            else if (!keep && runStart !== -1) {
-              rects += `<rect x="${runStart}" y="${y}" width="${x - runStart}" height="1" fill="#fff"/>`;
-              runStart = -1;
-            }
-          }
-        }
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cols} ${rows}" preserveAspectRatio="none" shape-rendering="crispEdges">${rects}</svg>`;
-        return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-      }
 
       function iconSVG(kind) {
         if (kind === "folder") {
@@ -1105,21 +1130,17 @@
         </svg>`;
       }
 
+      const bands = [];
       const bgStrips = [];
       const allCards = [];
       const uncannyCards = [];
       const eyeCards = [];
-      const parallaxNodes = [];
       const reverbVideos = [];
       const pctNodes = [];
-      const uInnerBits = [];
 
-      const FRONT_GRADES = ["grade-front", "grade-vivid", "grade-mono", "grade-front"];
+      const FRONT_GRADES = ["grade-front", "grade-liminal", "grade-vivid", "grade-mono"];
       const BACK_GRADES = ["grade-back", "grade-back-blue"];
-      const TILTS = [-2.2, 1.7, -0.6, 2.3, -1.4, 0.8, -2.4, 1.3, 0, -1.6];
-
-      const EYE_BEATS = new Set([4, 12, 20, 28]);
-      const UNCANNY_BEATS = new Set([2, 6, 10, 14, 18, 22, 26, 30]);
+      const TILTS = [-2.0, 1.6, -0.7, 2.2, -1.4, 0.9, -2.3, 1.4, 0, -1.5];
 
       function safeSetCardImage(card, url, withGlitch = false) {
         const pre = new Image();
@@ -1136,10 +1157,13 @@
       function createCard(cfg) {
         const el = document.createElement("div");
         el.className = `card plane-${cfg.plane} ${cfg.grade}${cfg.hasDecay ? " has-decay" : ""}`;
-        el.style.top = `${cfg.top}dvh`;
+        el.style.top = `${cfg.topPct}%`;
         el.style.left = `${cfg.left}vw`;
         el.style.width = `${cfg.w}vw`;
         el.style.height = `${cfg.h}dvh`;
+        if (cfg.tilt) {
+          el.style.transform = `rotate(${cfg.tilt}deg)`;
+        }
 
         let underEl = null;
         if (cfg.hasDecay) {
@@ -1165,9 +1189,8 @@
         frame.innerHTML = `<div class="sv-layer sv-base"></div><div class="sv-layer sv-c"></div><div class="sv-layer sv-m"></div><div class="sv-layer sv-slice"></div><div class="sv-dots"></div><div class="sv-asset-flash"></div>`;
         el.appendChild(frame);
 
-        const initialUrl = cfg.cat === "eyes"
-          ? VERIFIED_EYES[cfg.seed % VERIFIED_EYES.length]
-          : VERIFIED_BASE[cfg.seed % VERIFIED_BASE.length];
+        const fbList = FALLBACK_BY_CAT[cfg.cat] || FALLBACK_BY_CAT.backrooms;
+        const initialUrl = fbList[cfg.seed % fbList.length];
         el.style.setProperty("--img", `url("${initialUrl}")`);
         el.style.setProperty("--g-img", `url("${pickGlitch()}")`);
 
@@ -1178,11 +1201,11 @@
           baseMask,
           cat: cfg.cat,
           plane: cfg.plane,
+          bandIdx: cfg.bandIdx,
           src: initialUrl,
           upgraded: false,
           glitching: false,
           erodeStage: -1,
-          topDvh: cfg.top,
           hasVideo: false
         };
 
@@ -1190,209 +1213,25 @@
           el.addEventListener("click", () => triggerSpiderGlitch(obj, cfg.plane === "front"));
         }
 
-        parallaxNodes.push({
-          el,
-          speed: cfg.speed,
-          tilt: cfg.tilt,
-          baseY: 0
-        });
-
         allCards.push(obj);
         return obj;
       }
 
-      function buildBottomU() {
-        const uMask = makeBottomUMask();
-        uShell.style.maskImage = uMask;
-        uShell.style.webkitMaskImage = uMask;
-
-        uBase.style.backgroundImage = `url("${GLITCH_ASSETS[0]}")`;
-        uChromaA.style.backgroundImage = `url("${GLITCH_ASSETS[1]}")`;
-        uChromaB.style.backgroundImage = `url("${GLITCH_ASSETS[2]}")`;
-
-        const innerSpots = [
-          { left: 22, top: 26, w: 6,  h: 4 },
-          { left: 74, top: 18, w: 7,  h: 5 },
-          { left: 42, top: 52, w: 8,  h: 4 },
-          { left: 78, top: 44, w: 5,  h: 6 },
-          { left: 19, top: 68, w: 9,  h: 5 },
-          { left: 61, top: 64, w: 6,  h: 4 },
-          { left: 32, top: 38, w: 4,  h: 3 },
-          { left: 68, top: 56, w: 7,  h: 3 }
-        ];
-        innerSpots.forEach((sp, i) => {
-          const bit = document.createElement("div");
-          bit.className = "u-inner-bit";
-          bit.style.left = `${sp.left}%`;
-          bit.style.top = `${sp.top}%`;
-          bit.style.width = `${sp.w}%`;
-          bit.style.height = `${sp.h}%`;
-          bit.style.backgroundImage = `url("${GLITCH_ASSETS[i % GLITCH_ASSETS.length]}")`;
-          bottomU.appendChild(bit);
-          uInnerBits.push(bit);
-        });
-      }
-
       function buildWorld() {
-        const frag = document.createDocumentFragment();
-
-        for (let g = 0; g < 14; g++) {
-          const strip = document.createElement("div");
-          strip.className = "bg-drift-strip";
-          const isLeft = g % 2 === 0;
-          strip.style.top = `${20 + g * 102}dvh`;
-          strip.style.left = isLeft ? `${-6 + (g % 3) * 8}vw` : `${48 + (g % 3) * 7}vw`;
-          strip.style.width = `${46 + (g % 3) * 8}vw`;
-          strip.style.height = `${16 + (g % 3) * 5}dvh`;
-          const m = makeFinePixelMask(isLeft ? "right" : "left", 500 + g, 0.06);
-          strip.style.maskImage = m;
-          strip.style.webkitMaskImage = m;
-          const img = document.createElement("img");
-          img.alt = "";
-          img.decoding = "async";
-          img.src = GLITCH_ASSETS[g % GLITCH_ASSETS.length];
-          strip.appendChild(img);
-          bgStrips.push({ el: strip, img });
-          parallaxNodes.push({ el: strip, speed: -0.09, tilt: (g % 2 ? -1.4 : 1.4), baseY: 0 });
-          frag.appendChild(strip);
-        }
-
-        for (let s = 0; s < 6; s++) {
-          const sm = document.createElement("div");
-          sm.className = "bg-smpte";
-          const isLeft = s % 2 === 0;
-          sm.style.top = `${84 + s * 228}dvh`;
-          sm.style.left = isLeft ? "-4vw" : "66vw";
-          sm.style.width = "38vw";
-          sm.style.height = "14dvh";
-          const m = makeFinePixelMask(isLeft ? "right" : "left", 810 + s, 0.04);
-          sm.style.maskImage = m;
-          sm.style.webkitMaskImage = m;
-          sm.innerHTML = `<div class="bg-smpte-top"></div><div class="bg-smpte-bot"></div>`;
-          frag.appendChild(sm);
-        }
-
-        const tickerTexts = [
-          "0x0042 :: ARCHIVE_NODE\n░░▓▓▒▒ DRIFT_ACTIVE",
-          "REWIND_PASS // -1.0x\nSYNC_LOSS :: 014",
-          "SECTOR_ERODE :: 0x7E\nPIXEL_DISPERSION",
-          "CARRIER_WEAK [ 042% ]\nPACKET_DROP :: ▒▒▓▓"
-        ];
-        for (let t = 0; t < 18; t++) {
-          const tk = document.createElement("div");
-          tk.className = "bg-ticker";
-          tk.style.top = `${26 + t * 80}dvh`;
-          tk.style.left = t % 2 === 0 ? `${8 + (t % 3) * 14}vw` : `${56 - (t % 3) * 10}vw`;
-          tk.textContent = tickerTexts[t % tickerTexts.length];
-          frag.appendChild(tk);
-        }
-
-        const beats = 32;
-        for (let b = 0; b < beats; b++) {
-          const baseTop = 6 + b * 43.2;
-          const isLeft = b % 2 === 0;
-          const isEye = EYE_BEATS.has(b);
-          const isUncanny = UNCANNY_BEATS.has(b);
-          const hasDecay = (b % 2 === 1 || b % 5 === 0);
-
-          const frontPlane = isEye ? "eye" : (isUncanny ? "uncanny" : "front");
-          const frontGrade = isEye ? "grade-eye" : FRONT_GRADES[b % FRONT_GRADES.length];
-          const cat = isEye ? "eyes" : (isUncanny ? "walkers" : CAT_ORDER[b % CAT_ORDER.length]);
-
-          const frontObj = createCard({
-            plane: frontPlane,
-            top: baseTop,
-            left: isLeft ? (-5 + (b % 3) * 3) : (52 + (b % 3) * 3),
-            w: isEye ? (45 + (b % 2) * 4) : (46 + (b % 3) * 3),
-            h: isEye ? (15 + (b % 2) * 2.5) : (23 + (b % 3) * 3),
-            cat,
-            grade: frontGrade,
-            hasDecay,
-            decaySide: isLeft ? "right" : (b % 4 === 1 ? "bottom" : "left"),
-            seed: b + 23,
-            speed: isLeft ? 0.045 : -0.045,
-            tilt: TILTS[b % TILTS.length]
-          });
-
-          if (isEye) eyeCards.push(frontObj);
-          else if (isUncanny) uncannyCards.push(frontObj);
-          frag.appendChild(frontObj.el);
-
-          if (b % 2 === 0) {
-            const backObj = createCard({
-              plane: "back",
-              top: baseTop + 21,
-              left: 33 + (b % 4) * 3,
-              w: 31 + (b % 3) * 3,
-              h: 16 + (b % 2) * 3,
-              cat: CAT_ORDER[(b + 3) % CAT_ORDER.length],
-              grade: BACK_GRADES[(b / 2) % BACK_GRADES.length],
-              hasDecay: b % 4 === 0,
-              decaySide: "bottom",
-              seed: b + 410,
-              speed: -0.06,
-              tilt: (b % 4 === 0 ? -1.2 : 1.2)
-            });
-            frag.appendChild(backObj.el);
-          }
-        }
-
+        const totalBands = 10;
         const fxClasses = ["fx-lens-invert", "fx-lens-acid", "fx-lens-xerox", "fx-lens-bsod", "fx-lens-pixel"];
         const fxTitles = ["INV_01", "CV_SCAN", "XEROX", "BSOD_MAP", "OPTIC_ERR"];
-        for (let w = 0; w < 14; w++) {
-          const idx = Math.floor(Math.random() * fxClasses.length);
-          const win = document.createElement("div");
-          win.className = `fx-window ${fxClasses[idx]}${Math.random() < 0.45 ? " fx-flick" : ""}`;
-          const topDvh = 18 + w * 96 + Math.floor(Math.random() * 44);
-          const widthVw = 24 + Math.floor(Math.random() * 22);
-          const leftVw = Math.floor(Math.random() * (96 - widthVw));
-          const heightDvh = 11 + Math.floor(Math.random() * 11);
-          win.style.top = `${topDvh}dvh`;
-          win.style.left = `${leftVw}vw`;
-          win.style.width = `${widthVw}vw`;
-          win.style.height = `${heightDvh}dvh`;
-
-          const pct = String(Math.floor(32 + Math.random() * 68)).padStart(3, "0") + "%";
-          win.innerHTML = `<div class="fx-bar"><span>${fxTitles[idx]}</span><span class="fx-pct">${pct}</span></div>`;
-          pctNodes.push(win.querySelector(".fx-pct"));
-          frag.appendChild(win);
-        }
-
         const popupTemplates = [
           { title: "System message", body: "", btns: ["Ok", "Cancel"] },
           { title: "Error", body: "0x00000042", btns: ["Fix"] },
           { title: "Memory", body: "Not responding", btns: ["Ignore"] },
           { title: "System message", body: "", btns: ["Ok"] }
         ];
-        for (let p = 0; p < 6; p++) {
-          const tpl = popupTemplates[Math.floor(Math.random() * popupTemplates.length)];
-          const pop = document.createElement("div");
-          pop.className = "retro-popup";
-          const pw = 40 + Math.floor(Math.random() * 16);
-          const pl = Math.floor(Math.random() * (94 - pw));
-          const pt = 64 + p * 220 + Math.floor(Math.random() * 65);
-          pop.style.top = `${pt}dvh`;
-          pop.style.left = `${pl}vw`;
-          pop.style.width = `${pw}vw`;
-          const btnsHTML = tpl.btns.map(b => `<span class="retro-btn-fake">${b}</span>`).join("");
-          pop.innerHTML = `<div class="retro-popup-bar"><span>${tpl.title}</span><span class="retro-popup-x">×</span></div><div class="retro-popup-body">${tpl.body ? `<span>${tpl.body}</span>` : ""}</div><div class="retro-popup-btns">${btnsHTML}</div>`;
-          frag.appendChild(pop);
-        }
-
         const bsodTexts = [
           "*** STOP: 0x0000007E\ndisable BIOS caching",
           "FATAL_EXCEPTION 0E\n0028:C0011E36 VXD",
           "PAGE_FAULT_IN_NONPAGED\nMEMORY_DUMP_FAILED"
         ];
-        for (let bs = 0; bs < 5; bs++) {
-          const el = document.createElement("div");
-          el.className = "retro-bsod-slip";
-          el.style.top = `${112 + bs * 255 + Math.floor(Math.random() * 48)}dvh`;
-          el.style.left = `${6 + Math.floor(Math.random() * 46)}vw`;
-          el.textContent = bsodTexts[bs % bsodTexts.length];
-          frag.appendChild(el);
-        }
-
         const badges = [
           { bg: "#0000aa", col: "#fff", txt: "BSOD\nINSIDE" },
           { bg: "#000", col: "#39ff75", txt: "NO SIGNAL\n0x42" },
@@ -1400,81 +1239,221 @@
           { bg: "#d4d0c8", col: "#000", txt: "BEST IN\n800x600" },
           { bg: "#141418", col: "#00f0ff", txt: "NETSCAPE\nNOW" }
         ];
-        badges.forEach((b, i) => {
-          const el = document.createElement("div");
-          el.className = "retro-badge";
-          el.style.background = b.bg;
-          el.style.color = b.col;
-          el.style.top = `${156 + i * 245 + Math.floor(Math.random() * 40)}dvh`;
-          el.style.left = `${8 + Math.floor(Math.random() * 68)}vw`;
-          el.innerText = b.txt;
-          frag.appendChild(el);
-        });
+        const tickerTexts = [
+          "0x0042 :: LIMINAL_NODE\n░░▓▓▒▒ LEVEL_00",
+          "REWIND_PASS // -1.0x\nSYNC_LOSS :: 014",
+          "SECTOR_ERODE :: 0x7E\nBACKROOMS_FEED",
+          "CARRIER_WEAK [ 042% ]\nPACKET_DROP :: ▒▒▓▓"
+        ];
+        const iconCycle = [
+          { kind: "folder", label: "SYS32" },
+          { kind: "pc", label: "MY_PC" },
+          { kind: "warn", label: "ALERT" },
+          { kind: "bin", label: "TRASH" },
+          { kind: "net", label: "NET_98" },
+          { kind: "hourglass", label: "WAIT" },
+          { kind: "folder", label: "DUMP_42" },
+          { kind: "warn", label: "0x0042" }
+        ];
 
-        for (let fc = 0; fc < 8; fc++) {
+        let cardSeed = 11;
+
+        for (let b = 0; b < totalBands; b++) {
+          const sec = document.createElement("section");
+          sec.className = "band";
+          sec.dataset.band = String(b);
+
+          const strip = document.createElement("div");
+          strip.className = "bg-drift-strip";
+          const sLeft = b % 2 === 0;
+          strip.style.top = `${14 + (b % 3) * 18}%`;
+          strip.style.left = sLeft ? "-5vw" : "50vw";
+          strip.style.width = "50vw";
+          strip.style.height = "16dvh";
+          const sm = makeFinePixelMask(sLeft ? "right" : "left", 500 + b, 0.06);
+          strip.style.maskImage = sm;
+          strip.style.webkitMaskImage = sm;
+          const simg = document.createElement("img");
+          simg.alt = "";
+          simg.decoding = "async";
+          simg.src = GLITCH_ASSETS[b % GLITCH_ASSETS.length];
+          strip.appendChild(simg);
+          bgStrips.push({ el: strip, img: simg });
+          sec.appendChild(strip);
+
+          if (b % 2 === 1) {
+            const smpte = document.createElement("div");
+            smpte.className = "bg-smpte";
+            const pLeft = b % 4 === 1;
+            smpte.style.top = "62%";
+            smpte.style.left = pLeft ? "-4vw" : "66vw";
+            smpte.style.width = "38vw";
+            smpte.style.height = "13dvh";
+            const pm = makeFinePixelMask(pLeft ? "right" : "left", 810 + b, 0.04);
+            smpte.style.maskImage = pm;
+            smpte.style.webkitMaskImage = pm;
+            smpte.innerHTML = `<div class="bg-smpte-top"></div><div class="bg-smpte-bot"></div>`;
+            sec.appendChild(smpte);
+          }
+
+          const tk = document.createElement("div");
+          tk.className = "bg-ticker";
+          tk.style.top = `${8 + (b % 3) * 26}%`;
+          tk.style.left = b % 2 === 0 ? "8vw" : "54vw";
+          tk.textContent = tickerTexts[b % tickerTexts.length];
+          sec.appendChild(tk);
+
+          for (let slot = 0; slot < 3; slot++) {
+            const globalIdx = b * 3 + slot;
+            const isLeft = globalIdx % 2 === 0;
+            const isEye = (globalIdx === 4 || globalIdx === 11 || globalIdx === 19 || globalIdx === 26);
+            const isUncanny = !isEye && (globalIdx % 4 === 2);
+            const hasDecay = (globalIdx % 2 === 1 || globalIdx % 5 === 0);
+
+            const plane = isEye ? "eye" : (isUncanny ? "uncanny" : "front");
+            const cat = isEye ? "eyes" : (isUncanny ? "people" : THEME_ORDER[globalIdx % THEME_ORDER.length]);
+            const grade = isEye ? "grade-eye" : (cat === "backrooms" ? "grade-liminal" : FRONT_GRADES[globalIdx % FRONT_GRADES.length]);
+
+            const cardObj = createCard({
+              bandIdx: b,
+              plane,
+              topPct: 4 + slot * 32,
+              left: isLeft ? (-4 + (globalIdx % 3) * 3) : (50 + (globalIdx % 3) * 3),
+              w: isEye ? 47 : (47 + (globalIdx % 3) * 3),
+              h: isEye ? 16 : (23 + (globalIdx % 3) * 2.5),
+              cat,
+              grade,
+              hasDecay,
+              decaySide: isLeft ? "right" : (globalIdx % 4 === 1 ? "bottom" : "left"),
+              seed: cardSeed++,
+              tilt: TILTS[globalIdx % TILTS.length]
+            });
+
+            if (isEye) eyeCards.push(cardObj);
+            else if (isUncanny) uncannyCards.push(cardObj);
+            sec.appendChild(cardObj.el);
+          }
+
+          for (let bk = 0; bk < 2; bk++) {
+            const bkIdx = b * 2 + bk;
+            const backObj = createCard({
+              bandIdx: b,
+              plane: "back",
+              topPct: bk === 0 ? 19 : 55,
+              left: bk === 0 ? (28 + (b % 4) * 4) : (34 - (b % 3) * 4),
+              w: 32 + (bkIdx % 3) * 3,
+              h: 16 + (bkIdx % 2) * 3,
+              cat: THEME_ORDER[(bkIdx + 3) % THEME_ORDER.length],
+              grade: BACK_GRADES[bkIdx % BACK_GRADES.length],
+              hasDecay: bkIdx % 3 === 0,
+              decaySide: "bottom",
+              seed: 400 + cardSeed++,
+              tilt: bk === 0 ? -1.3 : 1.3
+            });
+            sec.appendChild(backObj.el);
+          }
+
+          const fxCount = b % 2 === 0 ? 2 : 1;
+          for (let f = 0; f < fxCount; f++) {
+            const idx = Math.floor(Math.random() * fxClasses.length);
+            const win = document.createElement("div");
+            win.className = `fx-window ${fxClasses[idx]}${Math.random() < 0.45 ? " fx-flick" : ""}`;
+            const wVw = 24 + Math.floor(Math.random() * 20);
+            const lVw = Math.floor(Math.random() * (96 - wVw));
+            const tPct = f === 0 ? (10 + Math.floor(Math.random() * 28)) : (54 + Math.floor(Math.random() * 28));
+            win.style.top = `${tPct}%`;
+            win.style.left = `${lVw}vw`;
+            win.style.width = `${wVw}vw`;
+            win.style.height = `${11 + Math.floor(Math.random() * 9)}dvh`;
+            const pct = String(Math.floor(32 + Math.random() * 68)).padStart(3, "0") + "%";
+            win.innerHTML = `<div class="fx-bar"><span>${fxTitles[idx]}</span><span class="fx-pct">${pct}</span></div>`;
+            pctNodes.push(win.querySelector(".fx-pct"));
+            sec.appendChild(win);
+          }
+
+          if (b % 2 === 0) {
+            const tpl = popupTemplates[b % popupTemplates.length];
+            const pop = document.createElement("div");
+            pop.className = "retro-popup";
+            const pw = 40 + Math.floor(Math.random() * 14);
+            pop.style.top = `${26 + Math.floor(Math.random() * 44)}%`;
+            pop.style.left = `${4 + Math.floor(Math.random() * (90 - pw))}vw`;
+            pop.style.width = `${pw}vw`;
+            const btnsHTML = tpl.btns.map(bt => `<span class="retro-btn-fake">${bt}</span>`).join("");
+            pop.innerHTML = `<div class="retro-popup-bar"><span>${tpl.title}</span><span class="retro-popup-x">×</span></div><div class="retro-popup-body">${tpl.body ? `<span>${tpl.body}</span>` : ""}</div><div class="retro-popup-btns">${btnsHTML}</div>`;
+            sec.appendChild(pop);
+          } else {
+            const slip = document.createElement("div");
+            slip.className = "retro-bsod-slip";
+            slip.style.top = `${18 + Math.floor(Math.random() * 54)}%`;
+            slip.style.left = `${6 + Math.floor(Math.random() * 44)}vw`;
+            slip.textContent = bsodTexts[b % bsodTexts.length];
+            sec.appendChild(slip);
+          }
+
+          if (b % 2 === 1) {
+            const bd = badges[Math.floor(b / 2) % badges.length];
+            const bel = document.createElement("div");
+            bel.className = "retro-badge";
+            bel.style.background = bd.bg;
+            bel.style.color = bd.col;
+            bel.style.top = `${74 + Math.floor(Math.random() * 14)}%`;
+            bel.style.left = `${8 + Math.floor(Math.random() * 68)}vw`;
+            bel.innerText = bd.txt;
+            sec.appendChild(bel);
+          }
+
           const cur = document.createElement("div");
           cur.className = "frozen-cursor";
-          cur.style.top = `${82 + fc * 168 + Math.floor(Math.random() * 45)}dvh`;
+          cur.style.top = `${12 + Math.floor(Math.random() * 72)}%`;
           cur.style.left = `${10 + Math.floor(Math.random() * 78)}vw`;
           cur.innerHTML = `<svg viewBox="0 0 14 20" shape-rendering="crispEdges"><polygon points="0,0 0,16 4,12 7,19 9,18 6,11 11,11" fill="#ffffff" stroke="#000000" stroke-width="1.2"/></svg>`;
-          frag.appendChild(cur);
-        }
+          sec.appendChild(cur);
 
-        const artifacts = [
-          { top: 54,   left: 6,  kind: "folder",    label: "SYS32",   deep: false },
-          { top: 196,  left: 78, kind: "pc",        label: "MY_PC",   deep: false },
-          { top: 348,  left: 42, kind: "warn",      label: "ALERT",   deep: false },
-          { top: 502,  left: 5,  kind: "bin",       label: "TRASH",   deep: false },
-          { top: 656,  left: 77, kind: "net",       label: "NET_98",  deep: false },
-          { top: 812,  left: 40, kind: "hourglass", label: "WAIT",    deep: true },
-          { top: 964,  left: 7,  kind: "folder",    label: "DUMP_42", deep: false },
-          { top: 1120, left: 76, kind: "warn",      label: "0x0042",  deep: false }
-        ];
-        artifacts.forEach(a => {
-          const el = document.createElement("div");
-          el.className = `os-artifact${a.deep ? " deep" : ""}`;
-          el.style.top = `${a.top}dvh`;
-          el.style.left = `${a.left}vw`;
-          el.innerHTML = `${iconSVG(a.kind)}<span>${a.label}</span>`;
-          if (!a.deep) {
-            el.addEventListener("click", () => {
-              const sp = el.querySelector("span");
+          const ic = iconCycle[b % iconCycle.length];
+          const art = document.createElement("div");
+          art.className = `os-artifact${b % 3 === 2 ? " deep" : ""}`;
+          art.style.top = `${36 + (b % 3) * 16}%`;
+          art.style.left = b % 2 === 0 ? "6vw" : "76vw";
+          art.innerHTML = `${iconSVG(ic.kind)}<span>${ic.label}</span>`;
+          if (b % 3 !== 2) {
+            art.addEventListener("click", () => {
+              const sp = art.querySelector("span");
               const orig = sp.textContent;
               sp.textContent = "0x" + Math.floor(Math.random() * 65535).toString(16).toUpperCase().padStart(4, "0");
-              el.style.filter = "invert(1) hue-rotate(90deg)";
+              art.style.filter = "invert(1) hue-rotate(90deg)";
               setTimeout(() => {
                 sp.textContent = orig;
-                el.style.filter = "";
+                art.style.filter = "";
               }, 240);
             });
           }
-          frag.appendChild(el);
-        });
+          sec.appendChild(art);
 
-        const traces = [
-          { top: 40,   left: 8,  w: 34, h: 12 },
-          { top: 384,  left: 56, w: 36, h: 13 },
-          { top: 728,  left: 8,  w: 34, h: 12 },
-          { top: 1044, left: 54, w: 36, h: 12 }
-        ];
-        traces.forEach(t => {
-          const el = document.createElement("div");
-          el.className = "wire-trace";
-          el.style.top = `${t.top}dvh`;
-          el.style.left = `${t.left}vw`;
-          el.style.width = `${t.w}vw`;
-          el.style.height = `${t.h}dvh`;
-          frag.appendChild(el);
-        });
+          if (b % 3 === 0) {
+            const tr = document.createElement("div");
+            tr.className = "wire-trace";
+            tr.style.top = "44%";
+            tr.style.left = b % 2 === 0 ? "8vw" : "54vw";
+            tr.style.width = "36vw";
+            tr.style.height = "12dvh";
+            sec.appendChild(tr);
+          }
 
-        world.appendChild(frag);
-        buildBottomU();
+          world.appendChild(sec);
+          bands.push(sec);
+        }
+
+        uHaloImg.style.backgroundImage = `url("${GLITCH_ASSETS[0]}")`;
+        uTexA.style.backgroundImage = `url("${GLITCH_ASSETS[0]}")`;
+        uTexB.style.backgroundImage = `url("${GLITCH_ASSETS[1]}")`;
+        uTexC.style.backgroundImage = `url("${GLITCH_ASSETS[2]}")`;
       }
 
-      async function fetchWikiSearch(query, isGlitch = false) {
+      async function fetchWikiSearch(query, mode) {
         const url =
           "https://commons.wikimedia.org/w/api.php?action=query" +
-          "&generator=search&gsrnamespace=6&gsrlimit=45" +
+          "&generator=search&gsrnamespace=6&gsrlimit=40" +
           "&gsrsearch=" + encodeURIComponent(query) +
           "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=440" +
           "&format=json&origin=*";
@@ -1485,7 +1464,9 @@
         const out = [];
         for (const p of pages) {
           const title = p.title || "";
-          if (isGlitch) {
+          if (mode === "eyes") {
+            if (EYE_EXCLUDE.test(title)) continue;
+          } else if (mode === "glitch") {
             if (GLITCH_EXCLUDE.test(title)) continue;
           } else {
             if (/eye|iris|pupil|cornea/i.test(title)) continue;
@@ -1497,7 +1478,7 @@
           const w = info.width || 0;
           const h = info.height || 0;
           if (w < 380 || h < 260) continue;
-          if (!isGlitch && (w / h < 0.55 || w / h > 2.2)) continue;
+          if (mode !== "glitch" && (w / h < 0.55 || w / h > 2.2)) continue;
           const src = info.thumburl || info.url;
           if (src && !seenUrls.has(src)) {
             seenUrls.add(src);
@@ -1507,26 +1488,23 @@
         return shuffle(out);
       }
 
-      async function hydrateFromWikimedia() {
+      async function hydrateMedia() {
         for (const batch of WIKI_BATCHES) {
           await Promise.allSettled(
             batch.map(async item => {
               try {
-                const urls = await fetchWikiSearch(item.q, item.key === "glitch");
+                const urls = await fetchWikiSearch(item.q, item.key);
                 if (!urls.length) return;
                 if (item.key === "glitch") {
                   GLITCH_ASSETS.push(...urls);
                   bgStrips.forEach((s, i) => {
                     s.img.src = GLITCH_ASSETS[(i + 3) % GLITCH_ASSETS.length];
                   });
-                  uBase.style.backgroundImage = `url("${GLITCH_ASSETS[GLITCH_ASSETS.length - 1]}")`;
-                  uChromaA.style.backgroundImage = `url("${GLITCH_ASSETS[Math.floor(GLITCH_ASSETS.length / 2)]}")`;
-                  uInnerBits.forEach((b, i) => {
-                    b.style.backgroundImage = `url("${GLITCH_ASSETS[(i + 2) % GLITCH_ASSETS.length]}")`;
-                  });
+                  uTexA.style.backgroundImage = `url("${GLITCH_ASSETS[GLITCH_ASSETS.length - 1]}")`;
+                  uTexB.style.backgroundImage = `url("${GLITCH_ASSETS[Math.floor(GLITCH_ASSETS.length / 2)]}")`;
+                  uHaloImg.style.backgroundImage = `url("${GLITCH_ASSETS[GLITCH_ASSETS.length - 1]}")`;
                 } else {
-                  pools[item.key] = urls;
-                  liveAll.push(...urls);
+                  pools[item.key].push(...urls);
                   allCards.forEach(c => {
                     if (!c.upgraded && c.cat === item.key) {
                       safeSetCardImage(c, pickPool(item.key, c.src), false);
@@ -1536,20 +1514,14 @@
               } catch {}
             })
           );
-          await new Promise(r => setTimeout(r, 260));
+          await new Promise(r => setTimeout(r, 240));
         }
-
-        allCards.forEach(c => {
-          if (!c.upgraded && c.cat !== "eyes" && liveAll.length) {
-            safeSetCardImage(c, pickPool(c.cat, c.src), false);
-          }
-        });
 
         try {
           const vidUrl =
             "https://commons.wikimedia.org/w/api.php?action=query" +
             "&generator=search&gsrnamespace=6&gsrlimit=12" +
-            "&gsrsearch=" + encodeURIComponent("filetype:video shibuya crossing") +
+            "&gsrsearch=" + encodeURIComponent("filetype:video pedestrians walking street") +
             "&prop=imageinfo&iiprop=url|mime|size" +
             "&format=json&origin=*";
           const res = await fetch(vidUrl);
@@ -1559,9 +1531,10 @@
             const testV = document.createElement("video");
             const vids = [];
             for (const p of pages) {
+              if (EXCLUDE.test(p.title || "")) continue;
               const info = p.imageinfo?.[0];
               if (!info || !info.mime || !info.mime.startsWith("video/")) continue;
-              if ((info.size || 0) > 15000000) continue;
+              if ((info.size || 0) > 14000000) continue;
               if (!testV.canPlayType(info.mime)) continue;
               vids.push(info.url);
             }
@@ -1648,7 +1621,7 @@
           if (Math.random() < 0.42) {
             vhsBar.style.top = `${6 + Math.random() * 88}%`;
             vhsBar.style.height = `${2 + Math.floor(Math.random() * 6)}px`;
-            vhsBar.style.opacity = "0.65";
+            vhsBar.style.opacity = "0.62";
             setTimeout(() => { vhsBar.style.opacity = "0"; }, 110);
           }
         }, 1700);
@@ -1744,11 +1717,12 @@
       }
 
       function applyInPlaceDisintegration(progress) {
-        const globalSnap = clamp((progress - 0.64) / 0.32, 0, 1);
+        const globalSnap = smoothstep(0.66, 0.98, progress);
         for (let i = 0; i < allCards.length; i++) {
           const c = allCards[i];
-          const cardPos = clamp((c.topDvh / 1520 - 0.56) / 0.40, 0, 1);
-          const local = clamp(globalSnap * 0.46 + cardPos * globalSnap * 0.96, 0, 1);
+          if (c.bandIdx < 6) continue;
+          const bandFactor = (c.bandIdx - 5) / 5;
+          const local = clamp(globalSnap * (0.38 + bandFactor * 0.72), 0, 1);
 
           if (local < 0.16) {
             if (c.erodeStage !== -1) {
@@ -1770,39 +1744,88 @@
             c.frame.style.maskImage = m;
             c.frame.style.webkitMaskImage = m;
           }
-          c.el.style.opacity = String(clamp(1 - local * 0.72, 0.2, 1));
+          c.el.style.opacity = String(clamp(1 - local * 0.56, 0.34, 1));
         }
       }
 
-      let lastUSwap = 0;
-      function updateBottomU(progress, now) {
-        const intensity = clamp((progress - 0.87) / 0.125, 0, 1);
-        if (intensity <= 0.005) {
-          bottomU.style.opacity = "0";
-          bottomU.style.transform = "translate3d(0, 56dvh, 0)";
+      function buildUPath(W, H, armH, sideW, botH, cornerR) {
+        const armTop = H - armH;
+        const innerBot = H - botH;
+        const r = Math.min(cornerR, Math.max(8, (W - sideW * 2) * 0.45), Math.max(8, innerBot - armTop - 4));
+        const taperY = armTop + Math.max(10, (innerBot - r - armTop) * 0.38);
+        const ctrlY = armTop + Math.max(4, (taperY - armTop) * 0.42);
+
+        const outerAndInner =
+          `M 0,${armTop.toFixed(1)} ` +
+          `L 0,${H} L ${W},${H} L ${W},${armTop.toFixed(1)} ` +
+          `Q ${(W - sideW).toFixed(1)},${ctrlY.toFixed(1)} ${(W - sideW).toFixed(1)},${taperY.toFixed(1)} ` +
+          `L ${(W - sideW).toFixed(1)},${(innerBot - r).toFixed(1)} ` +
+          `Q ${(W - sideW).toFixed(1)},${innerBot.toFixed(1)} ${(W - sideW - r).toFixed(1)},${innerBot.toFixed(1)} ` +
+          `L ${(sideW + r).toFixed(1)},${innerBot.toFixed(1)} ` +
+          `Q ${sideW.toFixed(1)},${innerBot.toFixed(1)} ${sideW.toFixed(1)},${(innerBot - r).toFixed(1)} ` +
+          `L ${sideW.toFixed(1)},${taperY.toFixed(1)} ` +
+          `Q ${sideW.toFixed(1)},${ctrlY.toFixed(1)} 0,${armTop.toFixed(1)} Z`;
+
+        const innerLipOnly =
+          `M ${W},${armTop.toFixed(1)} ` +
+          `Q ${(W - sideW).toFixed(1)},${ctrlY.toFixed(1)} ${(W - sideW).toFixed(1)},${taperY.toFixed(1)} ` +
+          `L ${(W - sideW).toFixed(1)},${(innerBot - r).toFixed(1)} ` +
+          `Q ${(W - sideW).toFixed(1)},${innerBot.toFixed(1)} ${(W - sideW - r).toFixed(1)},${innerBot.toFixed(1)} ` +
+          `L ${(sideW + r).toFixed(1)},${innerBot.toFixed(1)} ` +
+          `Q ${sideW.toFixed(1)},${innerBot.toFixed(1)} ${sideW.toFixed(1)},${(innerBot - r).toFixed(1)} ` +
+          `L ${sideW.toFixed(1)},${taperY.toFixed(1)} ` +
+          `Q ${sideW.toFixed(1)},${ctrlY.toFixed(1)} 0,${armTop.toFixed(1)}`;
+
+        return { outerAndInner, innerLipOnly };
+      }
+
+      let lastUTexSwap = 0;
+      function updateSmoothUGlitch(progress, now) {
+        const p = smoothstep(0.62, 0.995, progress);
+        if (p <= 0.004) {
+          uWrap.style.opacity = "0";
           return;
         }
 
-        const rise = (1 - intensity) * 52;
-        bottomU.style.opacity = String(clamp(intensity * 1.18, 0, 1));
-        bottomU.style.transform = `translate3d(0, ${rise.toFixed(1)}dvh, 0)`;
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const armH = H * (0.09 + p * 0.43);
+        const sideW = 3 + p * Math.min(W * 0.105, 44);
+        const botH = 5 + p * Math.min(H * 0.115, 96);
+        const cornerR = Math.min(W * 0.24, 92) * (0.48 + 0.52 * p);
 
-        if (now - lastUSwap > 105) {
-          lastUSwap = now;
-          const ax = ((Math.random() - 0.5) * 14 * intensity).toFixed(1);
-          const bx = ((Math.random() - 0.5) * 18 * intensity).toFixed(1);
-          uChromaA.style.transform = `translate3d(${ax}px, -2px, 0) scale(1.04)`;
-          uChromaB.style.transform = `translate3d(${bx}px, 2px, 0) scale(1.06)`;
-          if (Math.random() < 0.34) uChromaA.style.backgroundImage = `url("${pickGlitch()}")`;
-          if (Math.random() < 0.28) uChromaB.style.backgroundImage = `url("${pickGlitch()}")`;
+        const mainP = buildUPath(W, H, armH, sideW, botH, cornerR);
+        const haloP = buildUPath(W, H, armH + 14 * p, sideW + 10 * p, botH + 12 * p, cornerR + 8 * p);
 
-          uInnerBits.forEach(bit => {
-            const jx = ((Math.random() - 0.5) * 10 * intensity).toFixed(1);
-            const jy = ((Math.random() - 0.5) * 8 * intensity).toFixed(1);
-            bit.style.transform = `translate3d(${jx}px, ${jy}px, 0)`;
-            bit.style.opacity = Math.random() < 0.2 ? "0.18" : "0.86";
-          });
+        uPathMain.setAttribute("d", mainP.outerAndInner);
+        uPathHalo.setAttribute("d", haloP.outerAndInner);
+        uRimC.setAttribute("d", mainP.innerLipOnly);
+        uRimM.setAttribute("d", mainP.innerLipOnly);
+
+        uWrap.style.opacity = String(clamp(p * 1.15, 0, 1).toFixed(3));
+        uRimC.style.opacity = String((p * 0.72).toFixed(2));
+        uRimM.style.opacity = String((p * 0.64).toFixed(2));
+
+        if (now - lastUTexSwap > 105) {
+          lastUTexSwap = now;
+          const ax = ((Math.random() - 0.5) * 12 * p).toFixed(1);
+          const bx = ((Math.random() - 0.5) * 16 * p).toFixed(1);
+          uTexB.style.transform = `translate3d(${ax}px, -2px, 0) scale(1.04)`;
+          uTexC.style.transform = `translate3d(${bx}px, 2px, 0) scale(1.06)`;
+          uRimC.setAttribute("transform", `translate(${((Math.random() - 0.5) * 3 * p).toFixed(1)}, ${((Math.random() - 0.5) * 2 * p).toFixed(1)})`);
+          uRimM.setAttribute("transform", `translate(${((Math.random() - 0.5) * 4 * p).toFixed(1)}, ${((Math.random() - 0.5) * 3 * p).toFixed(1)})`);
+          if (Math.random() < 0.34) uTexB.style.backgroundImage = `url("${pickGlitch()}")`;
+          if (Math.random() < 0.28) uTexC.style.backgroundImage = `url("${pickGlitch()}")`;
         }
+      }
+
+      function updateAtmosphere(progress) {
+        const w1 = clamp(1 - progress * 2.1, 0, 1);
+        const w2 = Math.sin(clamp((progress - 0.18) / 0.64, 0, 1) * Math.PI);
+        const w3 = smoothstep(0.52, 0.96, progress);
+        washBsod.style.opacity = w1.toFixed(3);
+        washBackrooms.style.opacity = (w2 * 0.92).toFixed(3);
+        washPhosphor.style.opacity = w3.toFixed(3);
       }
 
       function setTouchCoords(x, y) {
@@ -1822,13 +1845,6 @@
         if (e.pointerType !== "touch") setTouchCoords(e.clientX, e.clientY);
       }, { passive: true });
 
-      function cacheLayoutPositions() {
-        for (let i = 0; i < parallaxNodes.length; i++) {
-          const m = parallaxNodes[i];
-          m.baseY = m.el.offsetTop + m.el.offsetHeight * 0.5;
-        }
-      }
-
       let lastFrame = performance.now();
 
       function loop(now) {
@@ -1843,33 +1859,17 @@
         depthPx.textContent = String(Math.round(y)).padStart(4, "0");
         depthPct.textContent = String(Math.round(progress * 100)).padStart(2, "0") + "%";
 
-        bgConcrete.style.transform = `translate3d(0, ${(-progress * 8).toFixed(2)}%, 0) scale(${(1.04 + progress * 0.05).toFixed(3)})`;
-        bgClouds.style.transform = `translate3d(${(Math.sin(progress * 5) * 1.8).toFixed(2)}%, ${(progress * 6 - 3).toFixed(2)}%, 0)`;
-        bgCrt.style.transform = `translate3d(0, ${(-progress * 4).toFixed(2)}%, 0)`;
-
-        const viewMid = y + vh * 0.5;
-        for (let i = 0; i < parallaxNodes.length; i++) {
-          const m = parallaxNodes[i];
-          const delta = m.baseY - viewMid;
-          if (Math.abs(delta) > vh * 1.45) continue;
-          const shiftY = delta * m.speed;
-          m.el.style.transform = m.tilt
-            ? `translate3d(0, ${shiftY.toFixed(1)}px, 0) rotate(${m.tilt}deg)`
-            : `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
-        }
-
+        updateAtmosphere(progress);
         applyInPlaceDisintegration(progress);
         stepReverbVideos(now, dt);
-        updateBottomU(progress, now);
+        updateSmoothUGlitch(progress, now);
 
         requestAnimationFrame(loop);
       }
 
       buildWorld();
-      cacheLayoutPositions();
-      window.addEventListener("resize", cacheLayoutPositions, { passive: true });
       startAmbientLoops();
-      hydrateFromWikimedia();
+      hydrateMedia();
       requestAnimationFrame(loop);
     })();
   </script>
@@ -1878,25 +1878,26 @@
     try {
       const { initAgent } = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/index.mjs");
       const agents = await import("https://cdn.jsdelivr.net/npm/clippyjs/dist/agents/index.mjs");
-      const world = document.getElementById("world");
+      const bandNodes = [...document.querySelectorAll(".band")];
 
       const agentKeys = ["Clippy", "Rover", "Merlin", "Links", "Peedy", "F1"].filter(k => agents[k]);
       const SPOTS = [
-        { top: 96,   left: 2,  scale: 0.70, cls: "",       key: "Clippy" },
-        { top: 248,  left: 72, scale: 0.62, cls: "",       key: "Rover" },
-        { top: 396,  left: 26, scale: 0.52, cls: "deep",   key: "Merlin" },
-        { top: 552,  left: 3,  scale: 0.72, cls: "chroma", key: "Clippy" },
-        { top: 708,  left: 70, scale: 0.60, cls: "",       key: "Links" },
-        { top: 864,  left: 28, scale: 0.54, cls: "deep",   key: "Peedy" },
-        { top: 1022, left: 4,  scale: 0.68, cls: "",       key: "F1" },
-        { top: 1184, left: 74, scale: 0.64, cls: "chroma", key: "Clippy" },
-        { top: 1326, left: 22, scale: 0.52, cls: "deep",   key: "Rover" }
+        { band: 0, top: 68, left: 2,  scale: 0.70, cls: "",       key: "Clippy" },
+        { band: 1, top: 44, left: 72, scale: 0.62, cls: "",       key: "Rover" },
+        { band: 2, top: 52, left: 26, scale: 0.52, cls: "deep",   key: "Merlin" },
+        { band: 3, top: 64, left: 3,  scale: 0.72, cls: "chroma", key: "Clippy" },
+        { band: 4, top: 38, left: 70, scale: 0.60, cls: "",       key: "Links" },
+        { band: 5, top: 58, left: 28, scale: 0.54, cls: "deep",   key: "Peedy" },
+        { band: 6, top: 62, left: 4,  scale: 0.68, cls: "",       key: "F1" },
+        { band: 7, top: 46, left: 74, scale: 0.64, cls: "chroma", key: "Clippy" },
+        { band: 8, top: 54, left: 22, scale: 0.52, cls: "deep",   key: "Rover" }
       ];
 
       for (let i = 0; i < SPOTS.length; i++) {
         const s = SPOTS[i];
+        const targetBand = bandNodes[s.band];
         const chosen = agents[s.key] || agents[agentKeys[i % agentKeys.length]] || agents.Clippy;
-        if (!chosen) continue;
+        if (!targetBand || !chosen) continue;
 
         try {
           const before = new Set(document.querySelectorAll(".clippy"));
@@ -1908,12 +1909,12 @@
 
           const host = document.createElement("div");
           host.className = `clippy-slot ${s.cls}`;
-          host.style.top = `${s.top}dvh`;
+          host.style.top = `${s.top}%`;
           host.style.left = `${s.left}vw`;
           host.style.transform = `scale(${s.scale})`;
           host.style.transformOrigin = "top left";
           host.appendChild(el);
-          world.appendChild(host);
+          targetBand.appendChild(host);
 
           const pool = (agent.animations ? agent.animations() : []).filter(name =>
             /Look|Idle|Checking|Searching|Thinking|Scratch|Tap|Wave|Alert|Blink/i.test(name)
