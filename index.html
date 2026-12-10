@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>loooh-42/archive</title>
-  <meta name="theme-color" content="#084eb8" />
+  <meta name="theme-color" content="#0c57cc" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Handjet:wght@600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js" defer></script>
   <style>
     :root {
+      --chrome-blue: #0c57cc;
       --font-logo: "Press Start 2P", monospace;
       --font-px: "Handjet", "Courier New", monospace;
       --spring-lush: cubic-bezier(0.22, 1, 0.36, 1);
@@ -28,7 +29,7 @@
       padding: 0;
       width: 100%;
       min-height: 100dvh;
-      background: #084eb8;
+      background: var(--chrome-blue);
       color: #ffffff;
       font-family: var(--font-px);
       font-weight: 700;
@@ -38,6 +39,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Обои + мягкий верхний градиент для плавного стыка с шапкой Chrome */
     #wallpaper {
       position: fixed;
       top: 0;
@@ -45,18 +47,35 @@
       width: 100vw;
       height: 100lvh;
       z-index: 0;
-      background-color: #084eb8;
+      background-color: var(--chrome-blue);
       background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_Green_Nature_Wallpapers_1.jpg?width=1400");
       background-size: cover;
       background-position: center bottom;
       pointer-events: none;
     }
+    #wallpaper::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 54px;
+      background: linear-gradient(180deg, var(--chrome-blue) 0%, rgba(12, 87, 204, 0.55) 38%, rgba(12, 87, 204, 0) 100%);
+      pointer-events: none;
+    }
 
-    /* ================= ФОНОВЫЕ РЕТРО-ОБЪЕКТЫ В ВИДИМЫХ ПРОМЕЖУТКАХ И ПО БОКАМ ================= */
+    /* ================= РЕТРО-ОБЪЕКТЫ: ЗА СТЕКЛОМ + ЛЁГКИЙ НАХЛЁСТ ПО КРАЯМ БЛОКОВ ================= */
     #retro-field {
       position: fixed;
       inset: 0;
       z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #retro-edge-field {
+      position: fixed;
+      inset: 0;
+      z-index: 24;
       pointer-events: none;
       overflow: hidden;
     }
@@ -79,7 +98,7 @@
       filter: drop-shadow(0 6px 14px rgba(4, 34, 88, 0.36));
     }
 
-    /* ================= ПЛАВНЫЕ КЛИКАБЕЛЬНЫЕ СКРЕПКА И КОТ ================= */
+    /* ================= КЛИКАБЕЛЬНЫЕ СКРЕПКА И КОТ ================= */
     #agents-stage {
       position: fixed;
       inset: 0;
@@ -103,13 +122,11 @@
       cursor: pointer;
       image-rendering: pixelated;
       filter: drop-shadow(0 8px 14px rgba(4, 48, 0, 0.38));
-      transition:
-        transform 0.56s var(--spring-liquid),
-        opacity 0.42s var(--spring-lush);
+      transition: transform 0.54s var(--spring-liquid), opacity 0.4s var(--spring-lush);
       will-change: transform, opacity;
     }
     #anchor-clippy {
-      left: 14px;
+      left: 12px;
       bottom: 10px;
       transform: translate3d(0, 0, 0) scale(0.95) rotate(0deg);
       transform-origin: bottom left;
@@ -118,7 +135,7 @@
       transform: translate3d(0, -14px, 0) scale(1.06) rotate(-5deg);
     }
     #anchor-cat {
-      right: 12px;
+      right: 10px;
       bottom: 10px;
       transform: translate3d(0, 0, 0) scale(0.84) rotate(0deg);
       transform-origin: bottom right;
@@ -127,7 +144,6 @@
       transform: translate3d(0, -12px, 0) scale(0.94) rotate(5deg);
     }
 
-    /* Плавный PowerPoint-выезд/скрытие агентов при переходе в просмотрщик и чёрный режим */
     #agents-stage.tucked-away #anchor-clippy {
       transform: translate3d(-16px, 115px, 0) scale(0.72) rotate(-18deg);
       opacity: 0;
@@ -167,8 +183,8 @@
       color: #ffffff;
       background: rgba(6, 36, 98, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.8);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       box-shadow: 0 6px 16px rgba(4, 28, 72, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.85);
       opacity: 0;
       pointer-events: none;
@@ -179,49 +195,38 @@
       transform: translateX(-50%) translateY(0) scale(1);
     }
 
-    /* ================= AERO GLASS ПАНЕЛИ ================= */
+    /* ================= ЧИСТОЕ ПРОЗРАЧНОЕ AQUA-СТЕКЛО (МЕНЬШЕ МАТОВОСТИ, БОЛЬШЕ ГЛЯНЦА) ================= */
     .aero-glass {
       position: relative;
-      border-radius: 24px;
+      border-radius: 22px;
       overflow: hidden;
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.22) 0%,
-        rgba(255, 255, 255, 0.08) 44%,
-        rgba(10, 62, 152, 0.16) 54%,
-        rgba(255, 255, 255, 0.16) 100%
+        rgba(255, 255, 255, 0.19) 0%,
+        rgba(255, 255, 255, 0.04) 46%,
+        rgba(10, 62, 148, 0.09) 50%,
+        rgba(195, 240, 255, 0.14) 100%
       );
-      border: 1px solid rgba(255, 255, 255, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow:
-        0 16px 38px -6px rgba(4, 32, 84, 0.32),
-        0 0 0 1px rgba(6, 42, 98, 0.22),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
-        inset 0 -1.5px 4px rgba(154, 232, 255, 0.36);
-      backdrop-filter: blur(18px) saturate(190%) brightness(1.04);
-      -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.04);
+        0 14px 34px -6px rgba(4, 32, 84, 0.26),
+        0 0 0 1px rgba(6, 46, 112, 0.18),
+        inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96),
+        inset 0 -3px 8px rgba(175, 242, 255, 0.42);
+      backdrop-filter: blur(10px) saturate(215%) brightness(1.06);
+      -webkit-backdrop-filter: blur(10px) saturate(215%) brightness(1.06);
     }
     .aero-glass::before {
       content: "";
       position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 36%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 100%);
+      left: 3px;
+      right: 3px;
+      top: 1px;
+      height: 40%;
+      border-radius: 20px 20px 50% 50% / 16px 16px 14px 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.02) 100%);
       pointer-events: none;
       z-index: 1;
-    }
-
-    /* Глубокий небесно-синий оттенок для шапки профиля (под цвет верхнего неба) */
-    .profile-card.aero-glass {
-      background: linear-gradient(
-        180deg,
-        rgba(18, 92, 206, 0.44) 0%,
-        rgba(8, 56, 154, 0.46) 48%,
-        rgba(6, 40, 118, 0.56) 52%,
-        rgba(14, 78, 184, 0.46) 100%
-      );
-      border-color: rgba(188, 226, 255, 0.72);
     }
 
     /* ================= КОРОТКАЯ ЗАГРУЗКА ================= */
@@ -233,9 +238,9 @@
       align-items: center;
       justify-content: center;
       padding: 0 22px 10dvh;
-      background: rgba(6, 38, 98, 0.18);
-      backdrop-filter: blur(10px) saturate(160%);
-      -webkit-backdrop-filter: blur(10px) saturate(160%);
+      background: rgba(6, 38, 98, 0.16);
+      backdrop-filter: blur(8px) saturate(160%);
+      -webkit-backdrop-filter: blur(8px) saturate(160%);
       animation: bootAutoOut 0.36s var(--spring-lush) 0.72s forwards;
       cursor: pointer;
     }
@@ -300,22 +305,22 @@
       100% { width: 100%; }
     }
 
-    /* ================= ОСНОВНОЙ UI ================= */
+    /* ================= ОСНОВНОЙ UI (РАСШИРЕН ПО ШИРИНЕ ЭКРАНА) ================= */
     .page-wrap {
       position: relative;
       z-index: 20;
       width: 100%;
-      max-width: 480px;
+      max-width: 540px;
       margin: 0 auto;
-      padding: max(14px, env(safe-area-inset-top)) 16px 168px;
+      padding: max(10px, env(safe-area-inset-top)) 7px 168px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 11px;
     }
 
-    /* 1. Профиль */
+    /* 1. Профиль (прозрачное Aqua-стекло) */
     .profile-card {
-      padding: 14px 15px;
+      padding: 13px 14px;
     }
     .profile-row {
       position: relative;
@@ -332,9 +337,9 @@
       padding: 4px;
       border-radius: 22px;
       cursor: pointer;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.18) 55%, rgba(154, 232, 255, 0.36) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 10px 24px rgba(4, 34, 86, 0.36), inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.16) 55%, rgba(154, 232, 255, 0.36) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 24px rgba(4, 34, 86, 0.34), inset 0 1.5px 0.5px rgba(255, 255, 255, 0.98);
       transition: transform 0.34s var(--spring-liquid);
     }
     .pfp-jewel:active { transform: scale(0.95); }
@@ -345,7 +350,7 @@
       border-radius: 17px;
       overflow: hidden;
       background: rgba(12, 72, 162, 0.32);
-      border: 1px solid rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.46);
     }
     .pfp-inner img {
       width: 100%;
@@ -358,7 +363,7 @@
       content: "";
       position: absolute;
       inset: 0 0 58% 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, transparent 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, transparent 100%);
       pointer-events: none;
     }
 
@@ -367,7 +372,7 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
     }
     .profile-info h1 {
       margin: 0;
@@ -396,19 +401,19 @@
       font-size: 17px;
       font-weight: 800;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.72);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(14, 78, 174, 0.44) 52%, rgba(8, 52, 128, 0.56) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 3px 8px rgba(4, 32, 84, 0.24);
-      text-shadow: 0 1px 2px rgba(0, 18, 56, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(14, 82, 184, 0.44) 50%, rgba(8, 52, 132, 0.56) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 3px 8px rgba(4, 32, 84, 0.24);
+      text-shadow: 0 1px 2px rgba(0, 18, 56, 0.82);
     }
     .jewel-pill.lime {
       color: #092b00;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
-      border-color: rgba(242, 255, 206, 0.92);
+      border-color: rgba(242, 255, 206, 0.94);
       background: linear-gradient(180deg, #ecffa6 0%, #96f022 49%, #64cc04 50%, #b0ff48 100%);
     }
 
-    /* ================= 2. ПАНЕЛЬ КНОПОК + СТЕКЛЯННОЕ МЕНЮ СОРТИРОВКИ ================= */
+    /* ================= 2. ПАНЕЛЬ КНОПОК (БЕЗ ГОРИЗОНТАЛЬНОГО ПЕРЕТЕКАНИЯ) + СТЕКЛЯННОЕ МЕНЮ СОРТИРОВКИ ================= */
     .dock-anchor {
       position: relative;
       z-index: 45;
@@ -421,27 +426,6 @@
       display: grid;
       grid-template-columns: 1.15fr 1fr 0.9fr;
       gap: 7px;
-    }
-
-    .liquid-pill {
-      position: absolute;
-      top: 5px;
-      left: 0;
-      height: calc(100% - 10px);
-      border-radius: 999px;
-      pointer-events: none;
-      z-index: 2;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.50) 0%,
-        rgba(216, 246, 255, 0.20) 48%,
-        rgba(120, 212, 255, 0.14) 52%,
-        rgba(255, 255, 255, 0.38) 100%
-      );
-      border: 1px solid rgba(255, 255, 255, 0.90);
-      box-shadow: 0 6px 18px rgba(8, 56, 134, 0.26), inset 0 1.5px 1px #ffffff;
-      will-change: transform, width;
-      transition: transform 0.60s var(--spring-liquid), width 0.60s var(--spring-liquid), opacity 0.35s ease;
     }
 
     .gel-btn {
@@ -462,66 +446,89 @@
       letter-spacing: 0.04em;
       white-space: nowrap;
       overflow: hidden;
-      transition: transform 0.36s var(--spring-liquid), box-shadow 0.36s var(--spring-lush);
+      transition: transform 0.26s var(--spring-liquid), box-shadow 0.26s var(--spring-lush), filter 0.2s ease;
     }
     .gel-btn::before {
       content: "";
       position: absolute;
-      left: 8px;
-      right: 8px;
+      left: 7px;
+      right: 7px;
       top: 2px;
-      height: 38%;
+      height: 42%;
       border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.04) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.06) 100%);
       pointer-events: none;
     }
     .gel-btn:active { transform: scale(0.93); }
-    .gel-btn.dock-selected { transform: scale(1.03); }
 
     .gel-btn.green {
       color: #092b00;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(232, 255, 186, 0.88);
-      background: linear-gradient(180deg, rgba(196, 255, 96, 0.90) 0%, rgba(114, 224, 16, 0.84) 49%, rgba(74, 188, 0, 0.88) 50%, rgba(146, 246, 42, 0.92) 100%);
-      box-shadow: 0 6px 16px rgba(48, 146, 0, 0.32), inset 0 1px 0.5px rgba(255, 255, 255, 0.96);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(232, 255, 186, 0.94);
+      background: linear-gradient(180deg, rgba(204, 255, 108, 0.90) 0%, rgba(114, 224, 16, 0.84) 49%, rgba(74, 188, 0, 0.88) 50%, rgba(154, 250, 48, 0.92) 100%);
+      box-shadow: 0 6px 16px rgba(48, 146, 0, 0.32), inset 0 1px 0.5px #ffffff, inset 0 -4px 8px rgba(218, 255, 134, 0.55);
     }
     .gel-btn.blue {
       color: #ffffff;
-      text-shadow: 0 1px 2px rgba(4, 30, 82, 0.8);
-      border: 1px solid rgba(208, 240, 255, 0.84);
-      background: linear-gradient(180deg, rgba(110, 198, 255, 0.84) 0%, rgba(26, 128, 238, 0.84) 49%, rgba(10, 88, 198, 0.88) 50%, rgba(56, 168, 252, 0.86) 100%);
-      box-shadow: 0 6px 16px rgba(10, 88, 196, 0.36), inset 0 1px 0.5px rgba(255, 255, 255, 0.92);
+      text-shadow: 0 1px 2px rgba(4, 30, 82, 0.82);
+      border: 1px solid rgba(212, 242, 255, 0.88);
+      background: linear-gradient(180deg, rgba(122, 208, 255, 0.84) 0%, rgba(26, 132, 242, 0.82) 49%, rgba(10, 90, 202, 0.86) 50%, rgba(62, 178, 255, 0.86) 100%);
+      box-shadow: 0 6px 16px rgba(10, 88, 196, 0.36), inset 0 1px 0.5px #ffffff, inset 0 -4px 8px rgba(136, 236, 255, 0.50);
     }
     .gel-btn.crystal {
       color: #ffffff;
       text-shadow: 0 1px 3px rgba(4, 28, 76, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.74);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.08) 49%, rgba(8, 48, 118, 0.24) 50%, rgba(255, 255, 255, 0.20) 100%);
-      box-shadow: 0 6px 14px rgba(6, 40, 102, 0.22), inset 0 1px 0.5px rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 49%, rgba(8, 52, 128, 0.18) 50%, rgba(255, 255, 255, 0.22) 100%);
+      box-shadow: 0 6px 14px rgba(6, 40, 102, 0.22), inset 0 1px 0.5px #ffffff, inset 0 -4px 8px rgba(164, 232, 255, 0.36);
     }
 
-    /* Выпадающее стеклянное меню выбора сортировки */
+    /* Прозрачно-стеклянное меню сортировки с вертикальным «жидким стеклом» под пальцем */
     .sort-menu {
       position: absolute;
       top: calc(100% + 8px);
       left: 50%;
       width: min(76vw, 248px);
       padding: 6px;
-      border-radius: 20px;
+      border-radius: 22px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      background: linear-gradient(180deg, rgba(12, 62, 152, 0.84) 0%, rgba(6, 36, 98, 0.90) 100%);
-      border: 1px solid rgba(206, 236, 255, 0.78);
-      box-shadow: 0 18px 40px rgba(2, 18, 56, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      gap: 3px;
+      overflow: hidden;
+      touch-action: none;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(196, 236, 255, 0.14) 48%,
+        rgba(14, 72, 164, 0.22) 52%,
+        rgba(205, 242, 255, 0.24) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.84);
+      box-shadow:
+        0 18px 42px rgba(2, 22, 66, 0.42),
+        0 0 0 1px rgba(8, 46, 112, 0.20),
+        inset 0 1.5px 0.5px #ffffff,
+        inset 0 -3px 10px rgba(176, 242, 255, 0.46);
+      backdrop-filter: blur(14px) saturate(215%) brightness(1.06);
+      -webkit-backdrop-filter: blur(14px) saturate(215%) brightness(1.06);
       transform: translate3d(-50%, -10px, 0) scale(0.92);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
       transition: transform 0.34s var(--spring-liquid), opacity 0.24s ease, visibility 0s linear 0.34s;
       z-index: 60;
+    }
+    .sort-menu::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      top: 1px;
+      height: 36%;
+      border-radius: 19px 19px 50% 50% / 14px 14px 12px 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      z-index: 0;
     }
     .sort-menu.open {
       transform: translate3d(-50%, 0, 0) scale(1);
@@ -530,39 +537,64 @@
       pointer-events: auto;
       transition: transform 0.36s var(--spring-liquid), opacity 0.24s ease, visibility 0s linear 0s;
     }
+
+    /* Вертикальная перетекающая жидкая линза внутри меню сортировки */
+    .sort-liquid {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 0;
+      height: 36px;
+      border-radius: 14px;
+      pointer-events: none;
+      z-index: 1;
+      border: 1px solid rgba(242, 255, 206, 0.94);
+      background: linear-gradient(180deg, rgba(236, 255, 164, 0.92) 0%, rgba(146, 238, 30, 0.86) 49%, rgba(98, 200, 4, 0.88) 50%, rgba(178, 255, 76, 0.92) 100%);
+      box-shadow:
+        0 6px 18px rgba(56, 162, 0, 0.36),
+        inset 0 1.5px 0.5px #ffffff,
+        inset 0 -3px 8px rgba(226, 255, 148, 0.55);
+      will-change: transform, height;
+      transition: transform 0.36s var(--spring-liquid), height 0.3s ease;
+    }
+    .sort-liquid.scrubbing {
+      transition: transform 0.11s linear, height 0.16s ease;
+      filter: brightness(1.06);
+    }
+
     .sort-opt {
+      position: relative;
+      z-index: 2;
       appearance: none;
       width: 100%;
       padding: 8px 12px;
-      border-radius: 13px;
+      border-radius: 14px;
       border: 1px solid transparent;
       background: transparent;
       color: #ffffff;
+      text-shadow: 0 1.5px 4px rgba(2, 20, 62, 0.92);
       font-family: var(--font-px);
-      font-size: 17px;
-      font-weight: 700;
+      font-size: 18px;
+      font-weight: 800;
       letter-spacing: 0.04em;
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
       text-align: left;
-      transition: background 0.16s ease, transform 0.14s ease;
+      transition: color 0.18s ease, text-shadow 0.18s ease;
     }
-    .sort-opt:active { transform: scale(0.97); }
-    .sort-opt.active {
-      background: linear-gradient(180deg, #e4ff88 0%, #86ec18 52%, #a8ff3e 100%);
+    .sort-opt.highlighted {
       color: #082800;
-      border-color: rgba(242, 255, 210, 0.9);
-      box-shadow: inset 0 1px 0 #ffffff;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.82);
     }
 
     /* ================= 3. ГАЛЕРЕЯ ================= */
     .gallery-panel {
-      padding: 13px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .series-wrap {
@@ -609,8 +641,8 @@
       cursor: pointer;
       color: #ffffff;
       text-shadow: 0 1px 3px rgba(4, 30, 80, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.54);
-      background: rgba(10, 56, 134, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      background: rgba(10, 56, 134, 0.22);
       transition: color 0.36s ease, border-color 0.36s ease, background 0.36s ease, transform 0.28s var(--spring-liquid);
     }
     .series-pill:active { transform: scale(0.94); }
@@ -628,7 +660,7 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
     .group-block {
       width: 100%;
@@ -636,15 +668,15 @@
     }
 
     .group-bar {
-      padding: 6px 13px;
+      padding: 5px 12px;
       border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 9px;
-      background: rgba(8, 42, 98, 0.32);
-      border: 1px solid rgba(255, 255, 255, 0.58);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      margin-bottom: 8px;
+      background: rgba(8, 44, 108, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
     }
     .group-bar strong {
       font-size: 19px;
@@ -663,7 +695,7 @@
       width: 100%;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      gap: 9px;
     }
     .photo-grid.one-col {
       grid-template-columns: minmax(0, 1fr);
@@ -674,15 +706,15 @@
       width: 100%;
       min-width: 0;
       overflow: hidden;
-      border-radius: 18px;
-      padding: 6px;
+      border-radius: 17px;
+      padding: 5px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 52%, rgba(8, 44, 104, 0.26) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.68);
-      box-shadow: 0 10px 22px rgba(4, 34, 88, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.90);
+      gap: 5px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 52%, rgba(8, 44, 104, 0.20) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.74);
+      box-shadow: 0 10px 20px rgba(4, 34, 88, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.94);
       transition: transform 0.34s var(--spring-liquid), opacity 0.3s ease;
       will-change: transform;
     }
@@ -691,10 +723,10 @@
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 5;
-      border-radius: 13px;
+      border-radius: 12px;
       overflow: hidden;
-      background: rgba(8, 42, 96, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.48);
+      background: rgba(8, 42, 96, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.52);
     }
     .photo-grid.one-col .photo-thumb { aspect-ratio: 3 / 2; }
     .photo-thumb img {
@@ -721,8 +753,8 @@
       min-width: 0;
       padding: 4px 7px 3px;
       border-radius: 10px;
-      background: rgba(5, 24, 64, 0.44);
-      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(5, 24, 64, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       display: flex;
       flex-direction: column;
       gap: 1px;
@@ -754,8 +786,8 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      background: rgba(6, 34, 84, 0.20);
-      border: 1px dashed rgba(255, 255, 255, 0.58);
+      background: rgba(6, 34, 84, 0.16);
+      border: 1px dashed rgba(255, 255, 255, 0.62);
     }
     .empty-glass span {
       font-size: 19px;
@@ -764,18 +796,16 @@
       text-shadow: 0 1px 4px rgba(4, 28, 76, 0.85);
     }
 
-    /* ================= 4. БЕСШОВНЫЙ HERO-ПЕРЕЛЁТ СО СТЕКЛЯННОЙ РАМКОЙ И ТЕНЬЮ ================= */
+    /* ================= 4. БЕСШОВНЫЙ HERO-ПЕРЕЛЁТ ================= */
     #hero-fly-wrap {
       position: fixed;
       z-index: 360;
       display: none;
       pointer-events: none;
       overflow: hidden;
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.44) 0%, rgba(164, 224, 255, 0.16) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.82);
-      box-shadow:
-        0 18px 42px rgba(2, 22, 62, 0.44),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.44) 0%, rgba(164, 224, 255, 0.14) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.84);
+      box-shadow: 0 16px 38px rgba(2, 22, 62, 0.40), inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
       will-change: left, top, width, height, padding, border-radius, box-shadow;
     }
     #hero-fly-img {
@@ -786,7 +816,7 @@
       display: block;
     }
 
-    /* ================= 5. НАТИВНЫЙ ПРОСМОТРЩИК: 1:1 КАРУСЕЛЬ + ПОЛНОЭКРАННЫЙ ЧЁРНЫЙ РЕЖИМ + ЗУМ ================= */
+    /* ================= 5. ПРОСМОТРЩИК: 1:1 КАРУСЕЛЬ + ПЛАВНЫЙ ЧЁРНЫЙ РЕЖИМ + МОРФИНГ EXIF ================= */
     #lightbox {
       position: fixed;
       inset: 0;
@@ -795,7 +825,7 @@
       flex-direction: column;
       justify-content: flex-start;
       align-items: center;
-      padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+      padding: max(8px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
       background: rgba(8, 42, 98, 0);
       backdrop-filter: blur(0px) saturate(100%);
       -webkit-backdrop-filter: blur(0px) saturate(100%);
@@ -804,28 +834,27 @@
       pointer-events: none;
       transition:
         opacity 0.42s var(--spring-lush),
-        background 0.44s var(--spring-lush),
-        padding 0.44s var(--spring-lush),
-        backdrop-filter 0.44s var(--spring-lush),
-        -webkit-backdrop-filter 0.44s var(--spring-lush),
+        background 0.46s var(--spring-lush),
+        padding 0.46s var(--spring-lush),
+        backdrop-filter 0.46s var(--spring-lush),
+        -webkit-backdrop-filter 0.46s var(--spring-lush),
         visibility 0s linear 0.46s;
     }
     #lightbox.open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      background: rgba(6, 36, 88, 0.34);
-      backdrop-filter: blur(18px) saturate(165%);
-      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      background: rgba(6, 36, 88, 0.30);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
       transition:
         opacity 0.40s var(--spring-lush),
-        background 0.44s var(--spring-lush),
-        padding 0.44s var(--spring-lush),
-        backdrop-filter 0.44s var(--spring-lush),
-        -webkit-backdrop-filter 0.44s var(--spring-lush),
+        background 0.46s var(--spring-lush),
+        padding 0.46s var(--spring-lush),
+        backdrop-filter 0.46s var(--spring-lush),
+        -webkit-backdrop-filter 0.46s var(--spring-lush),
         visibility 0s linear 0s;
     }
-    /* Полноэкранный контрастный чёрный режим по тапу на фото */
     #lightbox.open.immersive {
       background: #000000;
       backdrop-filter: none;
@@ -835,14 +864,14 @@
 
     .lb-shell {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       height: auto;
       max-height: 100%;
       display: flex;
       flex-direction: column;
       gap: 9px;
       will-change: transform, opacity;
-      transition: max-width 0.44s var(--spring-lush), gap 0.44s var(--spring-lush);
+      transition: max-width 0.46s var(--spring-lush), gap 0.46s var(--spring-lush);
     }
     #lightbox.immersive .lb-shell {
       max-width: 100vw;
@@ -850,7 +879,7 @@
       gap: 0;
     }
 
-    /* Настоящая синяя шапка окна Windows Aero / XP-7 */
+    /* Синяя Windows шапка */
     .lb-head {
       flex-shrink: 0;
       height: 40px;
@@ -862,25 +891,12 @@
       gap: 10px;
       position: relative;
       overflow: hidden;
-      background: linear-gradient(
-        180deg,
-        #6bc0ff 0%,
-        #2284f2 46%,
-        #0a58c8 50%,
-        #1e7ae8 86%,
-        #3ba4ff 100%
-      );
+      background: linear-gradient(180deg, #6bc0ff 0%, #2284f2 46%, #0a58c8 50%, #1e7ae8 86%, #3ba4ff 100%);
       border: 1px solid #093d8c;
-      box-shadow:
-        0 10px 24px rgba(2, 22, 64, 0.40),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.88),
-        inset 0 -1px 2px rgba(124, 218, 255, 0.55);
+      box-shadow: 0 10px 24px rgba(2, 22, 64, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.88);
       opacity: 0;
       transform: translate3d(0, -16px, 0);
-      transition:
-        transform 0.46s var(--spring-lush),
-        opacity 0.36s ease,
-        margin-top 0.44s var(--spring-lush);
+      transition: transform 0.44s var(--spring-lush), opacity 0.34s ease, margin-top 0.44s var(--spring-lush);
     }
     .lb-head::before {
       content: "";
@@ -933,7 +949,6 @@
       text-overflow: ellipsis;
       text-shadow: 0 1.5px 3px rgba(0, 20, 62, 0.85);
     }
-
     .lb-close {
       position: relative;
       z-index: 2;
@@ -957,7 +972,7 @@
     }
     .lb-close:active { transform: scale(0.9); }
 
-    /* ================= 1:1 КАРУСЕЛЬ С БОКОВЫМИ ФОТОГРАФИЯМИ ================= */
+    /* 1:1 карусель */
     .lb-viewport {
       position: relative;
       width: 100%;
@@ -969,6 +984,7 @@
     }
     #lightbox.immersive .lb-viewport {
       height: 100dvh !important;
+      transition: none;
     }
 
     .lb-track {
@@ -978,49 +994,34 @@
       transform: translate3d(-100%, 0, 0);
       will-change: transform;
     }
-
     .lb-slide {
       flex: 0 0 100%;
       width: 100%;
       height: 100%;
-      padding: 0 6px;
+      padding: 0 4px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      transition: padding 0.42s var(--spring-lush);
     }
     #lightbox.immersive .lb-slide {
       padding: 0;
     }
 
-    /* Стеклянная обводка вокруг фото в предпросмотре (исчезает в полноэкранном чёрном режиме) */
+    /* Стеклянная рамка фото (мгновенно и чисто растворяется в чёрном режиме без тёмного прямоугольника) */
     .lb-photo-frame {
       position: relative;
       max-width: 100%;
       max-height: 100%;
       padding: 5px;
       border-radius: 20px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(
-        155deg,
-        rgba(255, 255, 255, 0.48) 0%,
-        rgba(190, 234, 255, 0.16) 52%,
-        rgba(255, 255, 255, 0.34) 100%
-      );
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.42) 0%, rgba(190, 234, 255, 0.14) 52%, rgba(255, 255, 255, 0.30) 100%);
       border: 1px solid rgba(255, 255, 255, 0.84);
-      box-shadow:
-        0 18px 42px rgba(2, 22, 62, 0.44),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-        inset 0 -1px 3px rgba(154, 232, 255, 0.45);
-      transition:
-        padding 0.42s var(--spring-lush),
-        border-radius 0.42s var(--spring-lush),
-        border-color 0.36s ease,
-        background 0.36s ease,
-        box-shadow 0.36s ease;
+      box-shadow: 0 16px 38px rgba(2, 22, 62, 0.40), inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
     #lightbox.immersive .lb-photo-frame {
       padding: 0;
@@ -1030,6 +1031,7 @@
       border-color: transparent;
       background: transparent;
       box-shadow: none;
+      transition: none;
     }
 
     .lb-slide-img {
@@ -1044,7 +1046,6 @@
       -webkit-user-drag: none;
       transform-origin: center center;
       will-change: transform;
-      transition: border-radius 0.42s var(--spring-lush);
     }
     #lightbox.immersive .lb-slide-img {
       width: 100%;
@@ -1054,38 +1055,80 @@
       border-radius: 0;
     }
 
-    /* Нижняя панель EXIF (высококонтрастный белый и синий шрифт, плавно уходит вниз в полноэкранном режиме) */
+    /* ================= ЕДИНАЯ МОРФ-ПАНЕЛЬ EXIF (ПОЛНАЯ ⇄ КОМПАКТНАЯ В ЧЁРНОМ РЕЖИМЕ) ================= */
     .lb-bottom-glass {
       flex-shrink: 0;
       padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
       border-radius: 22px;
       opacity: 0;
       transform: translate3d(0, 22px, 0);
       transition: transform 0.46s var(--spring-lush), opacity 0.36s ease;
-      will-change: transform, opacity;
+      will-change: left, top, width, height, border-radius, transform, opacity;
     }
     #lightbox.ui-ready .lb-bottom-glass {
       opacity: 1;
       transform: translate3d(0, 0, 0);
     }
-    #lightbox.immersive .lb-bottom-glass {
-      opacity: 0;
-      transform: translate3d(0, 140%, 0);
-      pointer-events: none;
+
+    /* Трансформированное состояние в чёрном режиме: тонкая полоска чуть ниже к краю экрана */
+    #lightbox.open.immersive .lb-bottom-glass {
+      position: fixed;
+      left: 50%;
+      bottom: max(5px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100vw - 16px);
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: rgba(16, 20, 28, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 1;
+      z-index: 330;
+    }
+    #lightbox.open.immersive .lb-bottom-glass::before {
+      opacity: 0.25;
+    }
+
+    .lb-full-pane {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: opacity 0.22s ease;
+    }
+    .lb-compact-pane {
+      position: relative;
+      z-index: 2;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      font-family: var(--font-px);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      transition: opacity 0.22s ease;
+    }
+    #lightbox.immersive .lb-full-pane {
+      display: none;
+    }
+    #lightbox.immersive .lb-compact-pane {
+      display: flex;
     }
 
     .lb-exif {
-      position: relative;
-      z-index: 2;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 7px 12px;
       padding: 9px 12px;
       border-radius: 14px;
-      background: linear-gradient(180deg, rgba(6, 30, 78, 0.62) 0%, rgba(4, 20, 56, 0.70) 100%);
+      background: linear-gradient(180deg, rgba(6, 30, 78, 0.62) 0%, rgba(4, 20, 56, 0.72) 100%);
       border: 1px solid rgba(190, 230, 255, 0.56);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
       font-size: 17px;
@@ -1106,49 +1149,18 @@
       font-size: 13px;
       font-weight: 800;
       color: #ffffff;
-      opacity: 0.96;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       margin-bottom: 1px;
       text-shadow: 0 1px 3px rgba(10, 82, 204, 0.95);
     }
-
     .lb-foot {
-      position: relative;
-      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
     .lb-foot a { text-decoration: none; }
-
-    /* Минималистичная подпись даты в чёрном полноэкранном режиме */
-    .lb-min-bar {
-      position: fixed;
-      left: 50%;
-      bottom: max(14px, env(safe-area-inset-bottom));
-      transform: translate3d(-50%, 16px, 0);
-      z-index: 325;
-      padding: 4px 13px;
-      border-radius: 999px;
-      font-family: var(--font-px);
-      font-size: 15px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.88);
-      background: rgba(16, 18, 24, 0.64);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.34s ease, transform 0.38s var(--spring-lush);
-    }
-    #lightbox.open.immersive .lb-min-bar {
-      opacity: 1;
-      transform: translate3d(-50%, 0, 0);
-    }
 
     /* ================= ПОБУКВЕННЫЙ (МИН. 2 БУКВЫ) И ЭЛЕМЕНТНЫЙ ГЛИТЧ ================= */
     .px-char {
@@ -1211,6 +1223,7 @@
 
   <div id="wallpaper" aria-hidden="true"></div>
   <div id="retro-field" aria-hidden="true"></div>
+  <div id="retro-edge-field" aria-hidden="true"></div>
 
   <!-- Кликабельные Скрепка и кот -->
   <div id="agents-stage">
@@ -1222,7 +1235,7 @@
     </div>
   </div>
 
-  <!-- Бесшовный Hero-перелёт со стеклянной рамкой и тенью -->
+  <!-- Бесшовный Hero-перелёт -->
   <div id="hero-fly-wrap" aria-hidden="true">
     <img id="hero-fly-img" alt="" />
   </div>
@@ -1231,7 +1244,7 @@
 
   <main class="page-wrap">
 
-    <!-- 1. Профиль (тёмно-синий небесный Aero оттенок) -->
+    <!-- 1. Профиль -->
     <header class="aero-glass profile-card">
       <div class="profile-row">
         <div class="pfp-jewel dim-target" id="pfp-trigger">
@@ -1250,17 +1263,17 @@
       </div>
     </header>
 
-    <!-- 2. Три глянцевые Aqua-кнопки + выпадающее меню сортировки -->
+    <!-- 2. Три глянцевые Aqua-кнопки (без перетекания между ними) + стеклянное вертикальное меню сортировки -->
     <div class="dock-anchor">
       <nav class="aero-glass aqua-dock" id="aqua-dock" aria-label="Управление">
-        <div class="liquid-pill" id="dock-liquid"></div>
-        <button class="gel-btn green dim-target dock-selected" id="btn-add-jpg"><span class="px-split">+ Тест JPG</span></button>
+        <button class="gel-btn green dim-target" id="btn-add-jpg"><span class="px-split">+ Тест JPG</span></button>
         <button class="gel-btn blue dim-target" id="btn-sort"><span id="sort-label" class="px-split">Дата ↓</span></button>
         <button class="gel-btn crystal dim-target" id="btn-cols"><span id="cols-label" class="px-split">2 кол.</span></button>
       </nav>
 
       <div class="sort-menu" id="sort-menu" role="menu">
-        <button class="sort-opt active" data-sort="date_desc"><span>Дата: новые</span><span>↓</span></button>
+        <div class="sort-liquid" id="sort-liquid"></div>
+        <button class="sort-opt highlighted" data-sort="date_desc"><span>Дата: новые</span><span>↓</span></button>
         <button class="sort-opt" data-sort="date_asc"><span>Дата: старые</span><span>↑</span></button>
         <button class="sort-opt" data-sort="size_desc"><span>Вес: тяжелее</span><span>↓</span></button>
         <button class="sort-opt" data-sort="size_asc"><span>Вес: легче</span><span>↑</span></button>
@@ -1280,7 +1293,7 @@
 
   </main>
 
-  <!-- Нативный просмотрщик (1:1 карусель + Windows шапка + полноэкранный чёрный зум) -->
+  <!-- Нативный просмотрщик -->
   <div id="lightbox" role="dialog" aria-modal="true">
     <div class="lb-shell" id="lb-shell">
       <div class="lb-head" id="lb-head">
@@ -1305,21 +1318,23 @@
         </div>
       </div>
 
+      <!-- Единая панель, которая морфится в компактную полоску даты/EXIF в чёрном режиме -->
       <div class="aero-glass lb-bottom-glass" id="lb-bottom-glass">
-        <div class="lb-exif" id="lb-exif"></div>
-        <div class="lb-foot">
-          <div style="display:flex;gap:6px;">
-            <button class="gel-btn crystal dim-target" id="lb-prev"><span class="px-split">Пред</span></button>
-            <button class="gel-btn crystal dim-target" id="lb-next"><span class="px-split">След</span></button>
+        <div class="lb-full-pane" id="lb-full-pane">
+          <div class="lb-exif" id="lb-exif"></div>
+          <div class="lb-foot">
+            <div style="display:flex;gap:6px;">
+              <button class="gel-btn crystal dim-target" id="lb-prev"><span class="px-split">Пред</span></button>
+              <button class="gel-btn crystal dim-target" id="lb-next"><span class="px-split">След</span></button>
+            </div>
+            <a id="lb-orig-link" href="#" target="_blank" rel="noopener">
+              <button class="gel-btn green dim-target" type="button" id="lb-orig-btn"><span class="px-split">Оригинал</span></button>
+            </a>
           </div>
-          <a id="lb-orig-link" href="#" target="_blank" rel="noopener">
-            <button class="gel-btn green dim-target" type="button" id="lb-orig-btn"><span class="px-split">Оригинал</span></button>
-          </a>
         </div>
+        <div class="lb-compact-pane" id="lb-compact-pane"></div>
       </div>
     </div>
-
-    <div class="lb-min-bar" id="lb-min-bar"></div>
   </div>
 
   <script>
@@ -1352,10 +1367,10 @@
       };
       if (boot) {
         boot.addEventListener("click", removeBoot);
-        setTimeout(removeBoot, 1100);
+        setTimeout(removeBoot, 1080);
       }
 
-      /* 3. Побуквенная разметка (для парного глитча 2–3 букв) */
+      /* 3. Побуквенная разметка (парный глитч 2–3 букв) */
       function setPixelText(el, text) {
         if (!el) return;
         el.innerHTML = "";
@@ -1374,8 +1389,10 @@
       }
       document.querySelectorAll(".px-split").forEach(el => setPixelText(el, el.textContent));
 
-      /* 4. Ретро-ассеты в видимых промежутках, по бокам и с параллаксом при скролле */
+      /* 4. РЕТРО-ОБЪЕКТЫ: ЗА СТЕКЛОМ + ЛЁГКИЙ БОКОВОЙ НАХЛЁСТ НА БЛОКИ (ОЧЕНЬ МЯГКИЙ МИКРО-ПАРАЛЛАКС) */
       const retroField = document.getElementById("retro-field");
+      const retroEdgeField = document.getElementById("retro-edge-field");
+
       const VERIFIED_ICONS = [
         "https://commons.wikimedia.org/wiki/Special:FilePath/A_simple_globe.png?width=128",
         "https://commons.wikimedia.org/wiki/Special:FilePath/Crystal_Project_browser.png?width=128",
@@ -1386,27 +1403,30 @@
         "https://commons.wikimedia.org/wiki/Special:FilePath/Oxygen480-actions-document-save-all.svg"
       ];
 
-      /* Расстановка строго по боковым кромкам, в зазорах между шапкой/доком/галереей и в нижней зоне неба/травы */
-      const PROP_SLOTS = [
-        { side: "left",  x: -8, top: 15, size: 54, rot: -14, op: 0.92, spd: 0.22 },
-        { side: "right", x: -8, top: 14, size: 56, rot: 12,  op: 0.92, spd: 0.18 },
-        { side: "left",  x: 18, top: 24, size: 46, rot: 10,  op: 0.90, spd: 0.26 },
-        { side: "right", x: 16, top: 25, size: 48, rot: -11, op: 0.90, spd: 0.20 },
-        { side: "left",  x: -10, top: 38, size: 58, rot: 15, op: 0.90, spd: 0.28 },
-        { side: "right", x: -10, top: 42, size: 56, rot: -13, op: 0.90, spd: 0.24 },
-        { side: "left",  x: -6, top: 58, size: 54, rot: -16, op: 0.88, spd: 0.25 },
-        { side: "right", x: -6, top: 62, size: 52, rot: 11,  op: 0.88, spd: 0.21 },
-        { side: "left",  x: 22, top: 74, size: 50, rot: -9,  op: 0.90, spd: 0.16 },
-        { side: "right", x: 24, top: 73, size: 52, rot: 14,  op: 0.90, spd: 0.19 },
-        { side: "left",  x: 44, top: 82, size: 48, rot: 7,   op: 0.86, spd: 0.15 },
-        { side: "left",  x: -6, top: 88, size: 50, rot: -12, op: 0.88, spd: 0.22 },
-        { side: "right", x: -6, top: 92, size: 52, rot: 10,  op: 0.88, spd: 0.20 }
+      /* Задний слой (преломляется сквозь прозрачное стекло) */
+      const BACK_SLOTS = [
+        { side: "left",  x: 18, top: 10, size: 58, rot: -10, op: 0.88, spd: 0.045 },
+        { side: "right", x: 14, top: 18, size: 62, rot: 12,  op: 0.86, spd: 0.055 },
+        { side: "left",  x: 42, top: 34, size: 64, rot: -7,  op: 0.80, spd: 0.050 },
+        { side: "right", x: 26, top: 48, size: 58, rot: 11,  op: 0.82, spd: 0.042 },
+        { side: "left",  x: 20, top: 62, size: 56, rot: -13, op: 0.84, spd: 0.048 },
+        { side: "right", x: 18, top: 75, size: 54, rot: 9,   op: 0.86, spd: 0.040 },
+        { side: "left",  x: 44, top: 82, size: 48, rot: -8,  op: 0.84, spd: 0.036 }
+      ];
+
+      /* Боковой слой: слегка налазит на внешние края главных блоков, ловя внимание (pointer-events: none) */
+      const EDGE_SLOTS = [
+        { side: "right", x: -12, top: 13, size: 48, rot: 14,  op: 0.94, spd: 0.060 },
+        { side: "left",  x: -14, top: 24, size: 46, rot: -15, op: 0.94, spd: 0.052 },
+        { side: "right", x: -13, top: 43, size: 48, rot: -11, op: 0.92, spd: 0.065 },
+        { side: "left",  x: -14, top: 64, size: 46, rot: 13,  op: 0.92, spd: 0.055 },
+        { side: "right", x: -11, top: 79, size: 44, rot: 10,  op: 0.90, spd: 0.048 }
       ];
 
       const retroNodes = [];
-      {
+      function populateRetroLayer(container, slots, offsetIdx) {
         const frag = document.createDocumentFragment();
-        PROP_SLOTS.forEach((slot, i) => {
+        slots.forEach((slot, i) => {
           const wrap = document.createElement("div");
           wrap.className = "retro-prop dim-bg-target";
           if (slot.side === "left") wrap.style.left = `${slot.x}px`;
@@ -1421,14 +1441,17 @@
           img.alt = "";
           img.decoding = "async";
           img.onload = () => wrap.classList.add("ready");
-          img.src = VERIFIED_ICONS[i % VERIFIED_ICONS.length];
+          img.src = VERIFIED_ICONS[(i + offsetIdx) % VERIFIED_ICONS.length];
 
           wrap.appendChild(img);
           frag.appendChild(wrap);
           retroNodes.push({ wrap, img, slot });
         });
-        retroField.appendChild(frag);
+        container.appendChild(frag);
       }
+
+      populateRetroLayer(retroField, BACK_SLOTS, 0);
+      populateRetroLayer(retroEdgeField, EDGE_SLOTS, 3);
 
       (async () => {
         const queries = [
@@ -1466,19 +1489,16 @@
         });
       })();
 
-      /* Зацикленное плавное пролистывание фоновых иконок при скролле */
+      /* Микро-параллакс при скролле: еле заметный мягкий сдвиг до ±34px */
       let scrollRaf = false;
       window.addEventListener("scroll", () => {
         if (scrollRaf) return;
         scrollRaf = true;
         requestAnimationFrame(() => {
           const y = window.scrollY;
-          const vh = Math.max(400, window.innerHeight);
           for (let i = 0; i < retroNodes.length; i++) {
             const n = retroNodes[i];
-            const basePx = (n.slot.top / 100) * vh;
-            const shifted = ((basePx - y * n.slot.spd) % (vh + 90) + (vh + 90)) % (vh + 90) - 45;
-            const dy = shifted - basePx;
+            const dy = Math.max(-34, Math.min(34, -y * n.slot.spd));
             n.wrap.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) rotate(${n.slot.rot}deg)`;
           }
           scrollRaf = false;
@@ -1529,7 +1549,7 @@
 
         if (layer === "fg") fgActive++; else bgActive++;
 
-        const amp = force ? 1.4 : 1;
+        const amp = force ? 1.35 : 1;
         const rndOff = max => `${Math.round((Math.random() - 0.5) * 2 * max * amp)}px`;
         el.style.setProperty("--tx1", rndOff(9));
         el.style.setProperty("--ty1", rndOff(3));
@@ -1548,7 +1568,7 @@
           clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
           clone.classList.remove("dim-glitch-live");
           clone.classList.add("dim-ghost");
-          if (layer === "bg") clone.style.zIndex = "4";
+          if (layer === "bg") clone.style.zIndex = el.parentNode === retroEdgeField ? "25" : "4";
 
           const bandTop = g === 0 ? 4 : Math.floor(30 + Math.random() * 34);
           const bandBot = g === 0 ? Math.floor(38 + Math.random() * 24) : Math.floor(Math.random() * 22);
@@ -1561,7 +1581,7 @@
           clone.style.height = `${r.height}px`;
           clone.style.clipPath = `inset(${bandTop}% 0 ${bandBot}% 0)`;
           clone.style.filter = GHOST_PALETTES[Math.floor(Math.random() * GHOST_PALETTES.length)];
-          clone.style.opacity = layer === "bg" ? "0.74" : "0.86";
+          clone.style.opacity = layer === "bg" ? "0.76" : "0.86";
           clone.style.transform = `translate3d(${dx}px, ${dy}px, 0) skewX(${(g % 2 === 0 ? -1 : 1) * 7}deg)`;
           document.body.appendChild(clone);
           ghosts.push(clone);
@@ -1616,36 +1636,128 @@
       }
       scheduleBgLoop();
 
-      /* 6. Перетекающая капсула + меню выбора сортировки */
-      const dockEl = document.getElementById("aqua-dock");
-      const dockLiquid = document.getElementById("dock-liquid");
-      const dockBtns = [...dockEl.querySelectorAll("button.gel-btn")];
+      /* 6. ПРОЗРАЧНОЕ МЕНЮ СОРТИРОВКИ С ВЕРТИКАЛЬНЫМ LIQUID GLASS ПОД ПАЛЬЦЕМ */
       const sortMenu = document.getElementById("sort-menu");
+      const sortLiquid = document.getElementById("sort-liquid");
+      const sortOpts = [...sortMenu.querySelectorAll(".sort-opt")];
       const btnSort = document.getElementById("btn-sort");
+      const sortLabel = document.getElementById("sort-label");
 
-      function moveDockLiquid(targetBtn, animate = true) {
-        if (!targetBtn) return;
-        dockBtns.forEach(b => b.classList.toggle("dock-selected", b === targetBtn));
-        if (!animate) dockLiquid.style.transition = "none";
-        dockLiquid.style.width = `${targetBtn.offsetWidth + 4}px`;
-        dockLiquid.style.transform = `translate3d(${targetBtn.offsetLeft - 2}px, 0, 0)`;
+      const sortChipNames = {
+        date_desc: "Дата ↓",
+        date_asc: "Дата ↑",
+        size_desc: "Вес ↓",
+        size_asc: "Вес ↑",
+        name_asc: "Имя A-Z"
+      };
+
+      function positionSortLiquid(optEl, animate = true, fingerOffsetY = null) {
+        if (!optEl) return;
+        sortOpts.forEach(o => o.classList.toggle("highlighted", o === optEl));
+        const targetY = optEl.offsetTop;
+        const h = optEl.offsetHeight;
+        let finalY = targetY;
+
+        /* Живое магнитное притяжение жидкого стекла к пальцу во время скольжения */
+        if (fingerOffsetY !== null) {
+          const minY = sortOpts[0].offsetTop;
+          const maxY = sortOpts[sortOpts.length - 1].offsetTop;
+          const clampedFinger = Math.max(minY, Math.min(maxY, fingerOffsetY - h * 0.5));
+          finalY = targetY * 0.62 + clampedFinger * 0.38;
+        }
+
+        if (!animate) sortLiquid.style.transition = "none";
+        sortLiquid.style.height = `${h}px`;
+        sortLiquid.style.transform = `translate3d(0, ${finalY.toFixed(1)}px, 0)`;
         if (!animate) {
-          void dockLiquid.offsetWidth;
-          dockLiquid.style.transition = "";
+          void sortLiquid.offsetHeight;
+          sortLiquid.style.transition = "";
         }
       }
 
-      dockBtns.forEach(btn => {
-        btn.addEventListener("click", () => {
-          moveDockLiquid(btn, true);
-          if (btn !== btnSort) sortMenu.classList.remove("open");
-          if (Math.random() < 0.4) triggerDimensionalGlitch(btn, "fg", false);
+      function applySortOption(optEl) {
+        if (!optEl) return;
+        sortMode = optEl.dataset.sort;
+        positionSortLiquid(optEl, true);
+        setPixelText(sortLabel, sortChipNames[sortMode] || "Дата ↓");
+        render(true);
+        setTimeout(() => sortMenu.classList.remove("open"), 150);
+      }
+
+      function findSortOptAtY(clientY) {
+        const rect = sortMenu.getBoundingClientRect();
+        const relY = clientY - rect.top;
+        let best = sortOpts[0];
+        let bestDist = Infinity;
+        for (const opt of sortOpts) {
+          const center = opt.offsetTop + opt.offsetHeight * 0.5;
+          const dist = Math.abs(relY - center);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = opt;
+          }
+        }
+        return { opt: best, relY };
+      }
+
+      /* Проведение пальцем по вертикальному списку сортировки */
+      {
+        let scrubbing = false;
+        let hoveredOpt = null;
+        let lastScrubTouch = 0;
+
+        sortMenu.addEventListener("touchstart", e => {
+          if (!e.touches[0]) return;
+          scrubbing = true;
+          sortLiquid.classList.add("scrubbing");
+          const { opt, relY } = findSortOptAtY(e.touches[0].clientY);
+          hoveredOpt = opt;
+          positionSortLiquid(opt, true, relY);
+        }, { passive: true });
+
+        sortMenu.addEventListener("touchmove", e => {
+          if (!scrubbing || !e.touches[0]) return;
+          const { opt, relY } = findSortOptAtY(e.touches[0].clientY);
+          hoveredOpt = opt;
+          positionSortLiquid(opt, true, relY);
+        }, { passive: true });
+
+        const finishScrub = () => {
+          if (!scrubbing) return;
+          scrubbing = false;
+          lastScrubTouch = Date.now();
+          sortLiquid.classList.remove("scrubbing");
+          if (hoveredOpt) applySortOption(hoveredOpt);
+        };
+        sortMenu.addEventListener("touchend", finishScrub, { passive: true });
+        sortMenu.addEventListener("touchcancel", () => {
+          scrubbing = false;
+          sortLiquid.classList.remove("scrubbing");
+          const activeOpt = sortOpts.find(o => o.dataset.sort === sortMode) || sortOpts[0];
+          positionSortLiquid(activeOpt, true);
+        }, { passive: true });
+
+        /* Мышь / обычный клик (ПК) */
+        sortOpts.forEach(opt => {
+          opt.addEventListener("pointerenter", e => {
+            if (e.pointerType !== "touch") positionSortLiquid(opt, true);
+          });
+          opt.addEventListener("click", e => {
+            e.stopPropagation();
+            if (Date.now() - lastScrubTouch < 450) return;
+            applySortOption(opt);
+          });
         });
-      });
+      }
 
       btnSort.addEventListener("click", e => {
         e.stopPropagation();
-        sortMenu.classList.toggle("open");
+        const isOpen = sortMenu.classList.toggle("open");
+        if (isOpen) {
+          const activeOpt = sortOpts.find(o => o.dataset.sort === sortMode) || sortOpts[0];
+          requestAnimationFrame(() => positionSortLiquid(activeOpt, false));
+        }
+        if (Math.random() < 0.4) triggerDimensionalGlitch(btnSort, "fg", false);
       });
 
       document.addEventListener("click", e => {
@@ -1696,11 +1808,11 @@
       let lbIdx = 0;
       let lbOriginCard = null;
       let isAnimatingLB = false;
+      let morphCleanTimer = null;
 
       const groupsList = document.getElementById("groups-list");
       const statCount = document.getElementById("stat-count");
       const statMb = document.getElementById("stat-mb");
-      const sortLabel = document.getElementById("sort-label");
       const colsLabel = document.getElementById("cols-label");
       const jpgInput = document.getElementById("input-jpg");
 
@@ -1714,10 +1826,12 @@
       const imgCurr = document.getElementById("img-curr");
       const imgNext = document.getElementById("img-next");
       const frameCurr = document.getElementById("frame-curr");
+      const lbBottom = document.getElementById("lb-bottom-glass");
+      const lbFullPane = document.getElementById("lb-full-pane");
+      const lbCompactPane = document.getElementById("lb-compact-pane");
       const lbTitle = document.getElementById("lb-title");
       const lbExif = document.getElementById("lb-exif");
       const lbOrigLink = document.getElementById("lb-orig-link");
-      const lbMinBar = document.getElementById("lb-min-bar");
       const agentsStage = document.getElementById("agents-stage");
 
       function fmtDate(iso) {
@@ -1725,9 +1839,35 @@
         if (Number.isNaN(d.getTime())) return "—";
         return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "short", year: "numeric" });
       }
+      function fmtCompactDate(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "—";
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yy = String(d.getFullYear()).slice(-2);
+        return `${dd}.${mm}.${yy}`;
+      }
       function fmtTime(iso) {
         const d = new Date(iso);
         return Number.isNaN(d.getTime()) ? "" : d.toTimeString().slice(0, 5);
+      }
+
+      /* Компактная строка в чёрном режиме: 10.12.26 · f/2.4 · 1/25s · ISO 800 (без названия) */
+      function buildCompactMeta(item) {
+        const parts = [fmtCompactDate(item.takenAt)];
+        const s = String(item.settings || "");
+        if (s && s !== "EXIF не найден" && s !== "RAW / JPG") {
+          const tokens = s.split("·").map(t => t.trim()).filter(Boolean);
+          const aperture = tokens.find(t => /^f\//i.test(t));
+          const shutter = tokens.find(t => /s$/i.test(t) && !/^ISO/i.test(t));
+          const iso = tokens.find(t => /^ISO/i.test(t));
+          const picked = [aperture, shutter, iso].filter(Boolean);
+          if (picked.length) parts.push(...picked);
+          else parts.push(...tokens.slice(0, 3));
+        } else if (item.sizeMB) {
+          parts.push(`${Number(item.sizeMB).toFixed(1)} МБ`);
+        }
+        return parts.join(" · ");
       }
 
       function sortItems(arr) {
@@ -1739,24 +1879,6 @@
         else out.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
         return out;
       }
-
-      const sortChipNames = {
-        date_desc: "Дата ↓",
-        date_asc: "Дата ↑",
-        size_desc: "Вес ↓",
-        size_asc: "Вес ↑",
-        name_asc: "Имя A-Z"
-      };
-
-      sortMenu.querySelectorAll(".sort-opt").forEach(opt => {
-        opt.addEventListener("click", () => {
-          sortMode = opt.dataset.sort;
-          sortMenu.querySelectorAll(".sort-opt").forEach(o => o.classList.toggle("active", o === opt));
-          setPixelText(sortLabel, sortChipNames[sortMode] || "Дата ↓");
-          sortMenu.classList.remove("open");
-          render(true);
-        });
-      });
 
       function renderSeries(animatePill = true) {
         const list = ["ALL", ...new Set(items.map(i => i.series || "Архив"))];
@@ -1869,7 +1991,7 @@
               card.style.transition = "none";
               card.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
               requestAnimationFrame(() => {
-                card.style.transition = "transform 0.56s cubic-bezier(0.22, 1, 0.36, 1)";
+                card.style.transition = "transform 0.54s cubic-bezier(0.22, 1, 0.36, 1)";
                 card.style.transform = "translate3d(0, 0, 0) scale(1)";
               });
             } else {
@@ -1877,7 +1999,7 @@
               card.style.opacity = "0";
               card.style.transform = "translate3d(0, 16px, 0) scale(0.94)";
               setTimeout(() => {
-                card.style.transition = "transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease";
+                card.style.transition = "transform 0.50s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.40s ease";
                 card.style.opacity = "1";
                 card.style.transform = "translate3d(0, 0, 0) scale(1)";
               }, 20 + i * 30);
@@ -1886,7 +2008,7 @@
         }
       }
 
-      /* ================= 9. НАТИВНЫЙ ПРОСМОТРЩИК: 1:1 КАРУСЕЛЬ + ПЛАВНЫЙ ПЕРЕЕЗД EXIF + ЧЁРНЫЙ ЗУМ ================= */
+      /* ================= 9. ПРОСМОТРЩИК: ЖЁСТКАЯ ФИКСАЦИЯ ОСЕЙ + ЧИСТЫЙ МОРФ В ЧЁРНЫЙ РЕЖИМ ================= */
       let zoomScale = 1;
       let panX = 0;
       let panY = 0;
@@ -1915,10 +2037,26 @@
         panY = Math.max(-maxY, Math.min(maxY, panY));
       }
 
-      /* Плавный расчёт высоты сцены под пропорции фото (заставляет EXIF-бар плавно ездить вверх/вниз!) */
+      function clearMorphInline() {
+        clearTimeout(morphCleanTimer);
+        lbBottom.style.position = "";
+        lbBottom.style.left = "";
+        lbBottom.style.top = "";
+        lbBottom.style.width = "";
+        lbBottom.style.height = "";
+        lbBottom.style.bottom = "";
+        lbBottom.style.right = "";
+        lbBottom.style.margin = "";
+        lbBottom.style.transform = "";
+        lbBottom.style.borderRadius = "";
+        lbBottom.style.transition = "";
+        lbFullPane.style.opacity = "";
+        lbCompactPane.style.opacity = "";
+      }
+
       function syncViewportHeight(imgEl = imgCurr, animate = true) {
         if (lb.classList.contains("immersive")) return;
-        const maxW = Math.min(window.innerWidth - 20, 520) - 22;
+        const maxW = Math.min(window.innerWidth - 16, 540) - 18;
         const maxH = Math.max(150, Math.min(window.innerHeight * 0.57, window.innerHeight - 252));
         const nw = imgEl.naturalWidth || 4;
         const nh = imgEl.naturalHeight || 3;
@@ -1934,7 +2072,6 @@
         setTimeout(() => updateAgentsSmoothly(), animate ? 420 : 40);
       }
 
-      /* Плавный выезд/скрытие Скрепки и кота вместо резкого спавна */
       function updateAgentsSmoothly() {
         if (!lb.classList.contains("open")) {
           agentsStage.classList.remove("above-lb", "tucked-away");
@@ -1986,11 +2123,10 @@
           <div><b>Размер</b>${Number(curr.sizeMB || 0).toFixed(2)} МБ · ${curr.series || "—"}</div>
         `;
         lbOrigLink.href = curr.tgOriginalUrl || "#";
-        lbMinBar.textContent = `${fmtDate(curr.takenAt)} · ${curr.title}`;
+        lbCompactPane.textContent = buildCompactMeta(curr);
         lbOriginCard = groupsList.querySelector(`.photo-card[data-id="${curr.id}"]`) || lbOriginCard;
       }
 
-      /* Перелистывание карусели (кнопками или после свайпа) */
       function commitCarouselSlide(direction) {
         if (visibleFlat.length <= 1 || isAnimatingLB) return;
         isAnimatingLB = true;
@@ -2002,7 +2138,7 @@
           syncViewportHeight(targetImg, true);
         }
 
-        lbTrack.style.transition = "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)";
+        lbTrack.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
         lbTrack.style.transform = `translate3d(${targetShift}, 0, 0)`;
 
         setTimeout(() => {
@@ -2015,13 +2151,89 @@
             imgCurr.onload = () => { imgCurr.onload = null; syncViewportHeight(imgCurr, true); };
           }
           isAnimatingLB = false;
-        }, 395);
+        }, 375);
       }
 
-      /* Бесшовное Hero-раскрытие (рамка и тень морфятся вместе с картинкой!) */
+      /* Бесшовный морфинг в чёрный полноэкранный режим и обратно (без рывков, без зума рамки!) */
+      function toggleImmersive(forceState) {
+        if (isAnimatingLB) return;
+        const next = typeof forceState === "boolean" ? forceState : !lb.classList.contains("immersive");
+        if (next === lb.classList.contains("immersive")) return;
+
+        clearMorphInline();
+        const prevPanelRect = lbBottom.getBoundingClientRect();
+        const prevImgRect = imgCurr.getBoundingClientRect();
+
+        if (!next) resetZoom(false);
+
+        lb.classList.toggle("immersive", next);
+        if (!next) syncViewportHeight(imgCurr, false);
+
+        const nextPanelRect = lbBottom.getBoundingClientRect();
+        const nextImgRect = imgCurr.getBoundingClientRect();
+
+        /* 1. Плавный FLIP-переход самой фотографии (только картинка, без рамки и теней!) */
+        if (prevImgRect.width > 12 && nextImgRect.width > 12) {
+          const dx = (prevImgRect.left + prevImgRect.width * 0.5) - (nextImgRect.left + nextImgRect.width * 0.5);
+          const dy = (prevImgRect.top + prevImgRect.height * 0.5) - (nextImgRect.top + nextImgRect.height * 0.5);
+          const sc = prevImgRect.width / nextImgRect.width;
+
+          imgCurr.style.transition = "none";
+          imgCurr.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+          void imgCurr.offsetWidth;
+
+          imgCurr.style.transition = "transform 0.48s cubic-bezier(0.22, 1, 0.36, 1)";
+          imgCurr.style.transform = "translate3d(0, 0, 0) scale(1)";
+        }
+
+        /* 2. Плавный морфинг панели EXIF (большое стекло ⇄ компактная полоска снизу) */
+        if (prevPanelRect.width > 12 && nextPanelRect.width > 12) {
+          lbBottom.style.transition = "none";
+          lbBottom.style.position = "fixed";
+          lbBottom.style.left = `${prevPanelRect.left}px`;
+          lbBottom.style.top = `${prevPanelRect.top}px`;
+          lbBottom.style.width = `${prevPanelRect.width}px`;
+          lbBottom.style.height = `${prevPanelRect.height}px`;
+          lbBottom.style.bottom = "auto";
+          lbBottom.style.right = "auto";
+          lbBottom.style.margin = "0";
+          lbBottom.style.transform = "none";
+          lbBottom.style.borderRadius = next ? "22px" : "999px";
+
+          if (next) lbCompactPane.style.opacity = "0";
+          else lbFullPane.style.opacity = "0";
+
+          void lbBottom.offsetWidth;
+
+          lbBottom.style.transition =
+            "left 0.48s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "top 0.48s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "width 0.48s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "height 0.48s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "border-radius 0.48s cubic-bezier(0.22, 1, 0.36, 1)," +
+            "background 0.44s ease, border-color 0.44s ease";
+          lbBottom.style.left = `${nextPanelRect.left}px`;
+          lbBottom.style.top = `${nextPanelRect.top}px`;
+          lbBottom.style.width = `${nextPanelRect.width}px`;
+          lbBottom.style.height = `${nextPanelRect.height}px`;
+          lbBottom.style.borderRadius = next ? "999px" : "22px";
+
+          setTimeout(() => {
+            if (next) lbCompactPane.style.opacity = "1";
+            else lbFullPane.style.opacity = "1";
+          }, 120);
+
+          morphCleanTimer = setTimeout(clearMorphInline, 500);
+        }
+
+        updateAgentsSmoothly();
+      }
+
+      /* Открытие фото из миниатюры */
       function openLightbox(idx, sourceCard) {
         if (!visibleFlat.length || isAnimatingLB) return;
         isAnimatingLB = true;
+        clearMorphInline();
         sortMenu.classList.remove("open");
         resetZoom(false);
         lb.classList.remove("immersive");
@@ -2058,7 +2270,7 @@
               heroFlyWrap.style.width = `${fromRect.width}px`;
               heroFlyWrap.style.height = `${fromRect.height}px`;
               heroFlyWrap.style.padding = "0px";
-              heroFlyWrap.style.borderRadius = "13px";
+              heroFlyWrap.style.borderRadius = "12px";
               heroFlyWrap.style.boxShadow = "0 8px 18px rgba(4, 34, 88, 0.25)";
 
               void heroFlyWrap.offsetWidth;
@@ -2078,7 +2290,7 @@
               heroFlyWrap.style.height = `${toRect.height}px`;
               heroFlyWrap.style.padding = "5px";
               heroFlyWrap.style.borderRadius = "20px";
-              heroFlyWrap.style.boxShadow = "0 18px 42px rgba(2, 22, 62, 0.44), inset 0 1.5px 0 rgba(255, 255, 255, 0.96)";
+              heroFlyWrap.style.boxShadow = "0 16px 38px rgba(2, 22, 62, 0.40), inset 0 1.5px 0 rgba(255, 255, 255, 0.96)";
 
               setTimeout(() => {
                 frameCurr.style.visibility = "visible";
@@ -2104,17 +2316,18 @@
         }
       }
 
-      /* Бесшовное сворачивание обратно в миниатюру */
+      /* Закрытие фото обратно в миниатюру */
       function closeLightbox() {
         if (!lb.classList.contains("open") || isAnimatingLB) return;
         isAnimatingLB = true;
+        clearMorphInline();
         resetZoom(false);
         agentsStage.classList.add("tucked-away");
 
         const item = visibleFlat[lbIdx];
         const card = item ? groupsList.querySelector(`.photo-card[data-id="${item.id}"]`) : lbOriginCard;
         const dstThumb = card ? card.querySelector(".photo-thumb img") : null;
-        const fromRect = frameCurr.getBoundingClientRect();
+        const fromRect = (lb.classList.contains("immersive") ? imgCurr : frameCurr).getBoundingClientRect();
         const toRect = dstThumb ? dstThumb.getBoundingClientRect() : null;
         const thumbVisible = toRect && toRect.width > 10 && toRect.bottom > 0 && toRect.top < window.innerHeight;
 
@@ -2133,7 +2346,7 @@
           heroFlyWrap.style.height = `${fromRect.height}px`;
           heroFlyWrap.style.padding = "5px";
           heroFlyWrap.style.borderRadius = "20px";
-          heroFlyWrap.style.boxShadow = "0 18px 42px rgba(2, 22, 62, 0.44)";
+          heroFlyWrap.style.boxShadow = "0 16px 38px rgba(2, 22, 62, 0.40)";
 
           void heroFlyWrap.offsetWidth;
 
@@ -2150,7 +2363,7 @@
           heroFlyWrap.style.width = `${toRect.width}px`;
           heroFlyWrap.style.height = `${toRect.height}px`;
           heroFlyWrap.style.padding = "0px";
-          heroFlyWrap.style.borderRadius = "13px";
+          heroFlyWrap.style.borderRadius = "12px";
           heroFlyWrap.style.boxShadow = "0 6px 14px rgba(4, 34, 88, 0.22)";
 
           setTimeout(() => {
@@ -2171,24 +2384,14 @@
         }
       }
 
-      function toggleImmersive(forceState) {
-        const next = typeof forceState === "boolean" ? forceState : !lb.classList.contains("immersive");
-        lb.classList.toggle("immersive", next);
-        if (!next) {
-          resetZoom(true);
-          syncViewportHeight(imgCurr, true);
-        }
-        updateAgentsSmoothly();
-      }
-
       document.getElementById("lb-close").addEventListener("click", closeLightbox);
       lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
       document.getElementById("lb-prev").addEventListener("click", () => commitCarouselSlide(-1));
       document.getElementById("lb-next").addEventListener("click", () => commitCarouselSlide(1));
 
-      /* ================= 10. ЖЕСТЫ В ПРОСМОТРЩИКЕ: 1:1 КАРУСЕЛЬ, СВАЙП ВНИЗ, PINCH-ZOOM И ДВОЙНОЙ ТАП ================= */
+      /* ================= 10. СТРОГАЯ ФИКСАЦИЯ ОСЕЙ ЖЕСТОВ + ДОВОДЧИКИ + ЗУМ ================= */
       {
-        let mode = "idle"; // idle | swipeX | swipeDown | pan | pinch
+        let mode = "idle"; // idle | swipeX | swipeDown | pan | pinch | lockedOut
         let sx = 0, sy = 0, startTime = 0;
         let lastDx = 0, lastDy = 0;
         let pinchStartDist = 0, pinchStartScale = 1;
@@ -2196,6 +2399,20 @@
         let lastTapTime = 0, tapTimer = null, lastTouchEnd = 0;
 
         const touchDist = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+
+        function snapBackToRest() {
+          if (mode === "swipeX") {
+            lbTrack.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
+            lbTrack.style.transform = "translate3d(-100%, 0, 0)";
+          } else if (mode === "swipeDown") {
+            lbShell.style.transition = "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
+            lbShell.style.transform = "translate3d(0, 0, 0) scale(1)";
+          } else if (mode === "pinch" || mode === "pan") {
+            if (zoomScale < 1.06) resetZoom(true);
+            else { clampPan(); applyZoomTransform(true); }
+          }
+          mode = "idle";
+        }
 
         lbViewport.addEventListener("touchstart", e => {
           if (isAnimatingLB) return;
@@ -2234,7 +2451,7 @@
             return;
           }
 
-          if (e.touches.length !== 1) return;
+          if (e.touches.length !== 1 || mode === "lockedOut") return;
           const dx = e.touches[0].clientX - sx;
           const dy = e.touches[0].clientY - sy;
           lastDx = dx;
@@ -2248,23 +2465,29 @@
             return;
           }
 
+          /* Однократный выбор оси после порога 12px: потом ось НЕ переключается до отпускания пальца */
           if (mode === "idle") {
-            if (Math.hypot(dx, dy) < 8) return;
-            if (Math.abs(dx) >= Math.abs(dy)) {
+            if (Math.hypot(dx, dy) < 12) return;
+            if (Math.abs(dx) >= Math.abs(dy) * 0.95) {
               mode = "swipeX";
               lbTrack.style.transition = "none";
-            } else if (dy > 0) {
+            } else if (dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.4) {
               mode = "swipeDown";
               lbShell.style.transition = "none";
+            } else {
+              mode = "lockedOut";
+              return;
             }
           }
 
           if (mode === "swipeX") {
-            const dragX = visibleFlat.length > 1 ? dx : dx * 0.28;
+            /* При фиксации swipeX вертикальное смещение полностью игнорируется */
+            const dragX = visibleFlat.length > 1 ? dx : dx * 0.26;
             lbTrack.style.transform = `translate3d(calc(-100% + ${dragX.toFixed(1)}px), 0, 0)`;
           } else if (mode === "swipeDown") {
-            const sc = Math.max(0.76, 1 - dy / 920);
-            lbShell.style.transform = `translate3d(${(dx * 0.2).toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+            const clampedY = Math.max(0, dy);
+            const sc = Math.max(0.76, 1 - clampedY / 920);
+            lbShell.style.transform = `translate3d(0, ${clampedY.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
           }
         }, { passive: true });
 
@@ -2273,11 +2496,7 @@
           if (isAnimatingLB) return;
 
           if (mode === "pinch") {
-            if (e.touches.length === 0) {
-              if (zoomScale < 1.06) resetZoom(true);
-              else { clampPan(); applyZoomTransform(true); }
-              mode = "idle";
-            }
+            if (e.touches.length === 0) snapBackToRest();
             return;
           }
 
@@ -2295,40 +2514,38 @@
             const dt = Math.max(1, performance.now() - startTime);
             const vx = Math.abs(lastDx) / dt;
             const threshold = lbViewport.clientWidth * 0.22;
-            if (visibleFlat.length > 1 && (Math.abs(lastDx) > threshold || (vx > 0.45 && Math.abs(lastDx) > 32))) {
+            if (visibleFlat.length > 1 && (Math.abs(lastDx) > threshold || (vx > 0.42 && Math.abs(lastDx) > 30))) {
+              mode = "idle";
               commitCarouselSlide(lastDx < 0 ? 1 : -1);
             } else {
-              lbTrack.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)";
-              lbTrack.style.transform = "translate3d(-100%, 0, 0)";
+              snapBackToRest();
             }
-            mode = "idle";
             return;
           }
 
           if (mode === "swipeDown") {
-            if (lastDy > 88) {
+            if (lastDy > 90) {
+              mode = "idle";
               closeLightbox();
             } else {
-              lbShell.style.transition = "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
-              lbShell.style.transform = "translate3d(0, 0, 0) scale(1)";
+              snapBackToRest();
             }
-            mode = "idle";
             return;
           }
 
-          /* Одиночный или двойной тап по изображению */
-          if (Math.hypot(lastDx, lastDy) < 12 && performance.now() - startTime < 280) {
+          if (mode === "idle" && Math.hypot(lastDx, lastDy) < 12 && performance.now() - startTime < 280) {
             handleTap(e.changedTouches[0]);
           }
           mode = "idle";
         }, { passive: true });
+
+        lbViewport.addEventListener("touchcancel", snapBackToRest, { passive: true });
 
         function handleTap(touchPoint) {
           const now = Date.now();
           if (now - lastTapTime < 270) {
             clearTimeout(tapTimer);
             lastTapTime = 0;
-            /* Двойной тап: плавный зум 2.5x в точку касания / сброс в 1x */
             if (zoomScale > 1.1) {
               resetZoom(true);
             } else {
@@ -2345,22 +2562,22 @@
             }
           } else {
             lastTapTime = now;
-            tapTimer = setTimeout(() => {
-              toggleImmersive();
-            }, 260);
+            tapTimer = setTimeout(() => toggleImmersive(), 260);
           }
         }
 
-        /* Клик мышкой на ПК (игнорируется сразу после тача) */
-        lbViewport.addEventListener("click", e => {
+        lbViewport.addEventListener("click", () => {
           if (Date.now() - lastTouchEnd < 500 || isAnimatingLB) return;
           toggleImmersive();
         });
       }
 
       window.addEventListener("resize", () => {
-        moveDockLiquid(dockEl.querySelector(".dock-selected") || dockBtns[0], false);
         moveSeriesLiquid(seriesStrip.querySelector(".series-pill.active"), false);
+        if (sortMenu.classList.contains("open")) {
+          const activeOpt = sortOpts.find(o => o.dataset.sort === sortMode) || sortOpts[0];
+          positionSortLiquid(activeOpt, false);
+        }
         if (lb.classList.contains("open")) {
           syncViewportHeight(imgCurr, false);
           updateAgentsSmoothly();
@@ -2438,7 +2655,6 @@
       })();
 
       render(false);
-      requestAnimationFrame(() => moveDockLiquid(dockBtns[0], false));
       window.__triggerGlitch = (el) => triggerDimensionalGlitch(el, "bg", true);
     })();
   </script>
